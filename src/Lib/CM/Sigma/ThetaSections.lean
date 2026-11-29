@@ -811,30 +811,24 @@ f)(z) = exp(−π(zū + |u|²/2)/A)·f(z + u). -/
 lemma twistedTranslate_comp_mem [PrimeSevenModEight d] {δ u : ℂ} {N : ℕ}
     (h_isog : C.IsIsogeny C.periodPair (conj δ) N) (hu : δ * u ∈ C.Λ) :
     (fun z : ℂ ↦ C.twistedTranslate 1 u C.θ (conj δ * z)) ∈ C.sections N := by
-  -- Translate by a point l of Λ. The translation passes through the pull-back, and T_{δ̄l} commutes
-  -- with T_u because E(δ̄l, u) = E(l, δu) is an integer, E the Riemann form.
+  -- The translated theta section picks up a phase at each lattice point. After pullback
+  -- that phase is one, since the Riemann form pairs two lattice points integrally.
   refine C.mem_sections_iff_twistedTranslate.2 ⟨by fun_prop, fun l hl ↦ ?_⟩
   have hδl : conj δ * l ∈ C.Λ := h_isog.1 l hl
   obtain ⟨k, hk⟩ : ∃ k : ℤ, C.hermitianForm.riemannForm l (δ * u) = k :=
     isAppellHumbert_hermitianForm.le_dualLattice hl (δ * u) hu
   have h_int : (1 • C.hermitianForm).riemannForm (conj δ * l) u = k := by
     simp [← hk, riemannForm_hermitianForm, mul_left_comm, mul_assoc, -hermitianForm_apply]
-  have h_comm : C.twistedTranslate 1 (conj δ * l) (C.twistedTranslate 1 u C.θ) =
-      C.twistedTranslate 1 u (C.twistedTranslate 1 (conj δ * l) C.θ) := by
-    have h_phase : (1 • C.hermitianForm).riemannPhase (conj δ * l) u = 1 := by
-      rw [RealComplexForm.riemannPhase, h_int, coe_fourierChar_eq_exp, ofReal_intCast, mul_comm,
-        exp_int_mul_two_pi_mul_I]
-    rw [twistedTranslate, twistedTranslate, (C.isAppellHumbert_multiplier.nsmul 1).thetaShift_comm,
-      h_phase, one_smul]
-  calc C.twistedTranslate N l (fun z : ℂ ↦ C.twistedTranslate 1 u C.θ (conj δ * z))
-      = fun z : ℂ ↦
-          C.twistedTranslate 1 (conj δ * l) (C.twistedTranslate 1 u C.θ) (conj δ * z) := by
-        rw [← C.twistedTranslate_comp_isogeny h_isog, one_mul]
-    _ = fun z : ℂ ↦ C.multiplier (conj δ * l) * C.twistedTranslate 1 u C.θ (conj δ * z) := by
-        simp only [h_comm, C.twistedTranslate_theta_of_mem hδl, map_smul, Pi.smul_apply,
-          smul_eq_mul]
-    _ = C.multiplier l ^ N • fun z : ℂ ↦ C.twistedTranslate 1 u C.θ (conj δ * z) := by
-        simp [funext_iff, C.multiplier_mul_of_isIsogeny h_isog hl]
+  have h_phase : (1 • C.hermitianForm).riemannPhase (conj δ * l) u = 1 := by
+    rw [RealComplexForm.riemannPhase, h_int, coe_fourierChar_eq_exp, ofReal_intCast, mul_comm,
+      exp_int_mul_two_pi_mul_I]
+  have h_pull := C.twistedTranslate_comp_isogeny h_isog 1 (C.twistedTranslate 1 u C.θ) l
+  rw [one_mul] at h_pull
+  rw [h_pull]
+  funext z
+  have h_mem := (C.isAppellHumbert_multiplier.nsmul 1).thetaShift_mem C.theta_mem u
+  simpa only [twistedTranslate, h_phase, mul_one, pow_one, Pi.smul_apply, smul_eq_mul,
+    C.multiplier_mul_of_isIsogeny h_isog hl] using congrFun (thetaShift_of_mem h_mem hδl) (conj δ * z)
 
 end New.CMLattice
 
