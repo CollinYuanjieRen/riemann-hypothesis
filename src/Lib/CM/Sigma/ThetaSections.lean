@@ -827,8 +827,10 @@ lemma twistedTranslate_comp_mem [PrimeSevenModEight d] {δ u : ℂ} {N : ℕ}
   rw [h_pull]
   funext z
   have h_mem := (C.isAppellHumbert_multiplier.nsmul 1).thetaShift_mem C.theta_mem u
+  -- The middle term is C.multiplier (conj δ * l) * C.twistedTranslate 1 u C.θ (conj δ * z).
   simpa only [twistedTranslate, h_phase, mul_one, pow_one, Pi.smul_apply, smul_eq_mul,
-    C.multiplier_mul_of_isIsogeny h_isog hl] using congrFun (thetaShift_of_mem h_mem hδl) (conj δ * z)
+    C.multiplier_mul_of_isIsogeny h_isog hl] using
+    congrFun (thetaShift_of_mem h_mem hδl) (conj δ * z)
 
 end New.CMLattice
 
