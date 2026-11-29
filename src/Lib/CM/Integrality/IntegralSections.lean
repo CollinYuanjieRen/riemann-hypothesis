@@ -229,17 +229,13 @@ lemma norm_le_one_of_norm_le_naiveHeight_pow {F : ℂ → ℂ}
 
 variable [PrimeSevenModEight d]
 
-/-- Where `x = translatedX` is integral, so is `y = translatedY`: it is a root of the Weierstrass
-equation `y² + a₁ x y = x³ + x`, whose coefficients are integral. -/
+/-- Where `translatedX` is integral, the height bound for `translatedYThetaCube` gives
+integrality of `translatedY`. -/
 lemma norm_translatedY_le_one {z : ℂ} (hz : z + C.t ∉ C.Λ) (hx : ‖ιₚ (C.translatedX z)‖ ≤ 1) :
     ‖ιₚ (C.translatedY z)‖ ≤ 1 := by
-  have hx_mem : ιₚ (C.translatedX z) ∈ valRingCp p := hx
-  refine norm_le_of_sq_add_mul_eq (u := ιₚ C.a₁ * ιₚ (C.translatedX z))
-    (v := ιₚ (C.translatedX z) ^ 3 + ιₚ (C.translatedX z)) ?_ ?_ ?_
-  · exact mul_mem C.norm_a₁_le_one hx_mem
-  · rw [one_pow]
-    exact add_mem (pow_mem hx_mem 3) hx_mem
-  · simpa only [map_add, map_mul, map_pow] using congrArg ιₚ (C.weierstrass_equation hz)
+  apply C.norm_le_one_of_norm_le_naiveHeight_pow (f := C.translatedYThetaCube) (m := 3) _
+    (C.norm_translatedYThetaCube_le) hz hx
+  exact fun w hw ↦ (C.translatedYThetaCube_eq_translatedY_mul_theta_cube hw).trans (mul_comm _ _)
 
 /-- Let `C` be a CM lattice for a prime `d ≡ 7 mod 8`, with point `t` of order two, and let
 `ιₚ : ℂ → ℂ_p` be a `p`-adic place. Suppose `f z = θ z ^ m (P₀(x z) + y z · P₁(x z))` whenever
