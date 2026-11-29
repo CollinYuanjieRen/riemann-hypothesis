@@ -822,15 +822,17 @@ lemma twistedTranslate_comp_mem [PrimeSevenModEight d] {δ u : ℂ} {N : ℕ}
   have h_phase : (1 • C.hermitianForm).riemannPhase (conj δ * l) u = 1 := by
     rw [RealComplexForm.riemannPhase, h_int, coe_fourierChar_eq_exp, ofReal_intCast, mul_comm,
       exp_int_mul_two_pi_mul_I]
-  have h_pull := C.twistedTranslate_comp_isogeny h_isog 1 (C.twistedTranslate 1 u C.θ) l
-  rw [one_mul] at h_pull
-  rw [h_pull]
-  funext z
-  have h_mem := (C.isAppellHumbert_multiplier.nsmul 1).thetaShift_mem C.theta_mem u
-  -- The middle term is C.multiplier (conj δ * l) * C.twistedTranslate 1 u C.θ (conj δ * z).
-  simpa only [twistedTranslate, h_phase, mul_one, pow_one, Pi.smul_apply, smul_eq_mul,
-    C.multiplier_mul_of_isIsogeny h_isog hl] using
-    congrFun (thetaShift_of_mem h_mem hδl) (conj δ * z)
+  calc C.twistedTranslate N l (fun z : ℂ ↦ C.twistedTranslate 1 u C.θ (conj δ * z))
+      = fun z : ℂ ↦
+          C.twistedTranslate 1 (conj δ * l) (C.twistedTranslate 1 u C.θ) (conj δ * z) := by
+        rw [← C.twistedTranslate_comp_isogeny h_isog, one_mul]
+    _ = fun z : ℂ ↦ C.multiplier (conj δ * l) * C.twistedTranslate 1 u C.θ (conj δ * z) := by
+        have h_mem := (C.isAppellHumbert_multiplier.nsmul 1).thetaShift_mem C.theta_mem u
+        funext z
+        simpa only [twistedTranslate, h_phase, mul_one, pow_one, Pi.smul_apply, smul_eq_mul] using
+          congrFun (thetaShift_of_mem h_mem hδl) (conj δ * z)
+    _ = C.multiplier l ^ N • fun z : ℂ ↦ C.twistedTranslate 1 u C.θ (conj δ * z) := by
+        simp [funext_iff, C.multiplier_mul_of_isIsogeny h_isog hl]
 
 end New.CMLattice
 
