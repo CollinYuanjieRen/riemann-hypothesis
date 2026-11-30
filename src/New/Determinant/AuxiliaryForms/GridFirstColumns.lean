@@ -141,7 +141,7 @@ lemma diagonalPeriodForm_formRep (D : Data P) (ϑ : D.MFoldTwist) {j : ℕ} {hj 
     have h_mul : ι (γ * x) = γ' * ι x := by
       dsimp only [ι, γ']
       rw [← map_mul, ← map_mul]
-      simp
+      simp only [Prod.mk_mul_mk, one_mul]
     simp only [F, h_mul, mul_assoc, y.property.rat_mul _ hγ, φ.property.rat_mul _ hγ']
   have h_cont : Continuous F :=
     y.property.continuous.mul (φ.property.continuous.comp
