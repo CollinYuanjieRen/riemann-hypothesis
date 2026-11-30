@@ -1013,7 +1013,9 @@ lemma RealPlace.frameX₀Part_unipotentOf_inv_mul (γ : 𝔰.G₁) (q : 𝔰.Uni
     frameX₀Part ((unipotentOf q)⁻¹ * γ) =
       frameX₀Part γ + q.1ᴴ * Filling.isotropicRows (realFrameGram γ) := by
   -- `unipotentOf q` is unitary for `J₁`, which gives its inverse; then compare entries.
-  simp only [frameX₀Part, Subgroup.coe_mul, Units.val_mul, U.coe_inv mul_self]
+  have h_inv : (unipotentOf q).val.val⁻¹ = 𝔰.J₁ * (unipotentOf q).val.valᴴ * 𝔰.J₁ := by
+    simpa using U.coe_inv mul_self (unipotentOf q)
+  simp only [frameX₀Part, Subgroup.coe_mul, Units.val_mul, Subgroup.coe_inv, coe_units_inv, h_inv]
   simp [← ext_iff, inclMatrix, splitGram, middleGram, val_unipotentOf_coe,
     Matrix.mul_assoc, Matrix.mul_sub, Matrix.sub_mul, Matrix.mul_add, Matrix.add_mul,
     fromBlocks_multiply, fromCols_mul_fromRows, fromCols_mul_fromBlocks, fromBlocks_mul_fromRows,
