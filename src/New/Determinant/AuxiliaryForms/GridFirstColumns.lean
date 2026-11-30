@@ -139,15 +139,9 @@ lemma diagonalPeriodForm_formRep (D : Data P) (ϑ : D.MFoldTwist) {j : ℕ} {hj 
         reindex_equiv (D.gridDiagEquiv j)] at hγ ⊢
       simpa [-coe_units_inv, -RingHom.mem_range, fromBlocks_multiply] using hγ
     have h_mul : ι (γ * x) = γ' * ι x := by
-      have h_pair : (γ * x, ((1, (gridModulus ϑ).flipScalar ^ j) :
-            G D.E (fun _ : Unit ↦ (-1) ^ j))) =
-          (γ, 1) * (x, (1, (gridModulus ϑ).flipScalar ^ j)) :=
-        Prod.ext rfl (one_mul _).symm
-      exact (congrArg (G.reindex (D.gridDiagEquiv j)
-          (D.sumElim_gridSigns_comp_gridDiagEquiv_symm hj))
-        ((congrArg G.sum h_pair).trans (G.sum.map_mul _ _))).trans
-        ((G.reindex (D.gridDiagEquiv j)
-          (D.sumElim_gridSigns_comp_gridDiagEquiv_symm hj)).map_mul _ _)
+      dsimp only [ι, γ']
+      rw [← map_mul, ← map_mul]
+      simp
     simp only [F, h_mul, mul_assoc, y.property.rat_mul _ hγ, φ.property.rat_mul _ hγ']
   have h_cont : Continuous F :=
     y.property.continuous.mul (φ.property.continuous.comp
