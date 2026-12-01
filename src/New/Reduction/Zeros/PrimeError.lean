@@ -336,7 +336,7 @@ where `χ_K = (·/d)` is the Legendre symbol and `E_χ = entireL χ` is `L(s, χ
 is principal. -/
 lemma ofReal_re_logDerivMean_one (hd : d ≠ 2) (h_cop : q.Coprime d) :
     ((logDerivMean d q 1).re : ℂ) = logDerivMean d q 1 := by
-  -- The Dirichlet series has nonnegative real terms on (1, ∞).
+  -- Nonnegative series terms make `G_q` real for `x > 1`. Continuity gives reality at `1`.
   have h_real (x : ℝ) (hx : 1 < x) : (logDerivMean d q x).im = 0 := by
     have h_nonneg : 0 ≤ LSeries (fun n : ℕ ↦ (lambdaKResidueClass d q n : ℂ)) x :=
       tsum_nonneg fun n ↦ LSeries.term_nonneg
