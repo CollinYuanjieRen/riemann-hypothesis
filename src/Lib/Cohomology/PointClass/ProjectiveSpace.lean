@@ -258,17 +258,18 @@ def lineProductMap [CharZero k] : projSpace k d ⊗ projSpace k 1 ⟶ projSpace 
     (by
       rintro ⟨⟨v⟩, hv⟩ ⟨⟨w⟩, hw⟩ ⟨⟨w'⟩, hw'⟩ ⟨c, rfl⟩
       refine (mk_eq_mk_iff_exists_unit.mpr ⟨c, ?_⟩).symm
-      simp [_root_.funext_iff, Fin.forall_fin_succ, Units.smul_def, mul_sub, sub_mul,
-        mul_assoc, mul_left_comm])
+      simp only [Pi.smul_apply, mul_smul_comm, ← smul_sub, smul_mul_assoc]
+      exact Matrix.smul_cons c _ _)
     (by
       rintro ⟨⟨v⟩, hv⟩ ⟨⟨v'⟩, hv'⟩ ⟨⟨w⟩, hw⟩ ⟨c, rfl⟩
       refine (mk_eq_mk_iff_exists_unit.mpr ⟨c, ?_⟩).symm
-      simp [← Finset.mul_sum, _root_.funext_iff, Fin.forall_fin_succ, Units.smul_def, mul_left_comm])
+      simp only [Pi.smul_apply, ← Finset.smul_sum, mul_smul_comm]
+      exact Matrix.smul_cons c _ _)
   naturality A B f := by
     ext ⟨⟨v⟩, ⟨w⟩⟩
     refine mk_eq_mk_iff_exists_unit.mpr ⟨1, ?_⟩
     rw [one_smul, Fin.comp_cons]
-    simp [Function.comp_def]
+    simp only [map_mul, map_sum, map_sub, map_natCast, Function.comp_def]
 
 end New.Variety.projSpace
 
