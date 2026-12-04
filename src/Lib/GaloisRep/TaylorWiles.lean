@@ -463,15 +463,12 @@ lemma formsOfLevel_le_of_eigensystem {N : Submodule ℂ (V.forms κ)}
     · -- The level is kept: `f` is spherical at `w`, where the level elements are integral.
       have hf_sph : f ∈ sphericalAt (V.formTranslation κ) w :=
         levelSpace_le_sphericalAt hw_off hw_off' (formsOfLevel_le_levelSpace hf)
-      -- Apply level stability to the image of the principal level away from the base places.
-      let π : Gf E n →* Gf E n := componentOn n (Set.conjClosure D.places)ᶜ
-      have hK : (levelOf L ⊥).map π ≤ stdLevel E n := by
-        rintro _ ⟨k, hk, rfl⟩
-        exact componentOn_mem_stdLevel (levelOf_le_stdLevel hk)
-      have hfix : f ∈ levelSpace (V.formTranslation κ) ((levelOf L ⊥).map π) := by
-        rintro ⟨_, k, hk, rfl⟩
-        exact hf_lev ⟨k, hk⟩
-      exact fun k ↦ heckeSplit_mem_levelSpace hw j hf_sph hK hfix ⟨_, k, k.prop, rfl⟩
+      refine mem_levelSpace.mpr fun k ↦ ?_
+      have hk := componentOn_mem_stdLevel (S := (Set.conjClosure D.places)ᶜ)
+        (levelOf_le_stdLevel k.prop)
+      refine (heckeSplit_comm_of_atPlace_mem hw j hf_sph (mem_stdLevel_iff.mp hk w)).symm.trans ?_
+      change heckeSplit (V.formTranslation κ) hw j (D.repOff k f) = _
+      rw [mem_levelSpace.mp hf_lev k, map_smul]
   · refine span_le.mpr ?_
     rintro f ⟨hf, P, hP⟩
     obtain ⟨x, hfx, hf_ne⟩ : ∃ x : Isotypic V κ, f ∈ x.val ∧ f ≠ 0 :=
