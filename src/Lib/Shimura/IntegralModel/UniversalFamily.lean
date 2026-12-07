@@ -558,7 +558,7 @@ with the `𝓞 E`-action, level points and theta coordinates). The pull-back `x�
 noetherian local rings, global functions are constant on fibres and the coordinates span the
 sections. A case of the spanning of the sections of an ample bundle by theta functions.
 
-Reference: Mumford, {cite "mumford1966"}[§§1–2]. -/
+References: Mumford, {cite "mumford1966"}[§§1–2]; Shin, {cite "shin2012"}[Proposition 2.12]. -/
 lemma New.ThetaObject.TorusModel.hasSpanningCoords_of_specMap_comp_eq
     (a : y.TorusModel Y) {k : Type} [Field k] [IsAlgClosed k] (χ : O →+* k)
     {x₀ : ThetaObject X (Spec (CommRingCat.of k))} (hχ : specMap χ ≫ y = x₀) :
