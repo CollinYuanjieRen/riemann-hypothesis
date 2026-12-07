@@ -500,12 +500,16 @@ private lemma tau_mul_z_dvd_sub_one_apply (ht_fixes : c.FixesThetaZ t)
   simpa [mul_sub, ← mul_assoc, hZ', hG, smul_def (A := BPlus), apply_ite, Matrix.one_apply,
     Subalgebra.algebraMap_def, -isUnit_map_iff] using h_dvd
 
-/-- Radius lemma. Let t fix the image of Λ = W(F_{p^f}) in A_inf and θ(z), with z the chart
-coordinate (`c.FixesThetaZ`), and let tz = [ε]z. Let Z be a matrix over S_B (`c.bicommutant`) with
-Z′Z = E^h and tZ = ZG for some G over A_inf, and let 3e ≤ p^l and b ∈ ℕ. Then there are V invertible
-over `New.Period.Amax` and C over B⁺ with `IsRadiusFactorization`: C is fixed by every g that fixes
-Λ, φ^l(Z) = φ^l(E)^b·C·V, and, whenever e·A ≤ p^l·δ, the y with Vy natural modulo E^A span at least
-p^{4δ}S^d. -/
+set_option doc.verso true in
+set_option doc.verso.suggestions false in
+/-- Radius lemma. Let t fix the image of `Λ = W(F_{p^f})` in `A_inf` and θ(z), with z the chart
+coordinate (`c.FixesThetaZ`), and let `tz = [ε]z`. Let Z be a matrix over `S_B` (`c.bicommutant`)
+with Z′Z = E^h and tZ = ZG for some G over `A_inf`, and let 3e ≤ p^l and b ∈ ℕ. Then there are V
+invertible over `New.Period.Amax` and C over B⁺ with `IsRadiusFactorization`: C is fixed by every g
+that fixes Λ, φ^l(Z) = φ^l(E)^b·C·V, and, whenever e·A ≤ p^l·δ, the y with Vy natural modulo E^A
+span at least `p^{4δ}S^d`.
+
+Reference: Kisin, Crystalline representations and F-crystals, {cite "kisin2006"}[Lemma (1.2.6)]. -/
 lemma radius_lemma (ht_fixes : c.FixesThetaZ t)
     (ht_z : t • c.z.val = teichmuller p epsTilt * c.z.val) {Z Z' : Matrix d d BPlus}
     {h : ℕ} (hZ : ∀ i j : d, Z i j ∈ c.bicommutant) (hZ' : Z' * Z = c.E ^ h • 1)
