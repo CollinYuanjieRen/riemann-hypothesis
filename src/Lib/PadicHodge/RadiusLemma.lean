@@ -509,7 +509,8 @@ invertible over `New.Period.Amax` and C over B⁺ with `IsRadiusFactorization`: 
 that fixes Λ, φ^l(Z) = φ^l(E)^b·C·V, and, whenever e·A ≤ p^l·δ, the y with Vy natural modulo E^A
 span at least `p^{4δ}S^d`.
 
-Reference: Kisin, Crystalline representations and F-crystals, {cite "kisin2006"}[Lemma (1.2.6)]. -/
+References: Kisin, Crystalline representations and F-crystals, {cite "kisin2006"}[Lemma (1.2.6)];
+Kisin, Potentially semi-stable deformation rings, {cite "kisin2008"}[Lemma (2.2)]. -/
 lemma radius_lemma (ht_fixes : c.FixesThetaZ t)
     (ht_z : t • c.z.val = teichmuller p epsTilt * c.z.val) {Z Z' : Matrix d d BPlus}
     {h : ℕ} (hZ : ∀ i j : d, Z i j ∈ c.bicommutant) (hZ' : Z' * Z = c.E ^ h • 1)
