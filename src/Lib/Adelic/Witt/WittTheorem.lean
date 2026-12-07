@@ -195,11 +195,15 @@ lemma witt_of_quasiReflection_mem (hz : ∃ z : R, IsUnit (z - star z))
   obtain ⟨u, hu, rfl⟩ := h_sub hg
   exact ⟨u, hu, ext_col fun i ↦ h_map i⟩
 
+set_option doc.verso true in
+set_option doc.verso.suggestions false in
 /-- **Witt's theorem.** Let `R` be a field with an involution that is not the identity and let `J`
 be an invertible hermitian matrix. Left invertible `X`, `Y` with `Xᴴ * J * X = Yᴴ * J * Y` satisfy
 `g * X = Y` for some `g` in the unitary group `U J` of the `g` with `gᴴ * J * g = J`.
 
-Known result: Witt's extension theorem for hermitian forms. -/
+Known result: Witt's extension theorem for hermitian forms.
+
+Reference: First, {cite "first2015"}[Corollary 4.9]. -/
 lemma witt (hz : ∃ z : R, IsUnit (z - star z)) (hJ : Jᴴ = J) (hJ' : IsUnit J)
     (hX : HasLeftInv X) (hY : HasLeftInv Y) (h_gram : Xᴴ * J * X = Yᴴ * J * Y) :
     ∃ g : U J, (g : Matrix n n R) * X = Y :=
@@ -363,13 +367,17 @@ lemma exists_isUnit_mul_eq_and_conjTranspose_mul_eq {X Y : Matrix n k (Ô E)} (h
   · simp [ha₀_X, hM, Matrix.mul_assoc, Matrix.sub_mul, Matrix.add_mul]
   · simp [ha₀_Y, hL, Matrix.mul_assoc, Matrix.sub_mul, Matrix.add_mul]
 
+set_option doc.verso true in
+set_option doc.verso.suggestions false in
 /-- Witt's theorem over the ring `Ô E` of integral finite adeles of a CM field `E` that contains a
 primitive root of unity of order 5040: two `n × k` matrices `X`, `Y` with entries in `Ô E`, left
 inverses over `Ô E` and `Xᴴ X = Yᴴ Y` satisfy `g X = Y` for some `g` in `stdLevel E n`, the group of
 `g` in `GL_n(Ô E)` with `gᴴ g = 1`.
 
 An integral variant of Witt's extension theorem for hermitian forms. It treats only the standard
-form, not a general invertible hermitian matrix. -/
+form, not a general invertible hermitian matrix.
+
+Reference: First, {cite "first2015"}[Corollary 4.9]. -/
 lemma witt_Ô [HasEnoughRootsOfUnity E 5040] {X Y : Matrix n k (𝔸f E)}
     (hX : IsPrimitiveMatrix (Ô E) X) (hY : IsPrimitiveMatrix (Ô E) Y) (h_gram : Xᴴ * X = Yᴴ * Y) :
     ∃ g ∈ stdLevel E n, (g : Matrix n n (𝔸f E)) * X = Y := by
