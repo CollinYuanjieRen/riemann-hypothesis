@@ -23,6 +23,8 @@ of an infinite place `τ` (not the column count `D.columnCount τ h`).
 * `New.Data.card_stdClasses_le_exp_mul_log`, `New.Data.card_stdClasses_le_exp`: bounds for the
   number of classes of the definite unitary group at a level `K` that contains a given principal
   level.
+* `New.Data.card_stdClasses_chosenLevel_le_exp`: the resulting bound for the number of classes of
+  `U(1)` at the level `D.chosenLevel`.
 * `New.Data.sum_allowedLoss_mul_log_le`: the losses `New.Data.allowedLoss p`, weighted by `log p`,
   add up to at most `New.Data.errorUnit`.
 
@@ -257,6 +259,13 @@ lemma card_stdClasses_le_exp {n : Type} [Fintype n] [DecidableEq n] {K : Subgrou
     _ ≤ exp (D.x ^ 29 * (1 + .log ↑(D.M * D.N))) := D.card_stdClasses_le_exp_mul_log _
       (by lia) ((principalLevel_le_of_dvd h_dvd).trans hK)
     _ ≤ exp (D.x ^ 30) := by simpa using D.le_of_hasLogBound
+
+/-- The class number of `U(1)` at the level `D.chosenLevel` (the number of double cosets
+`StdClasses`) is at most `exp (x ^ 30)`. -/
+lemma card_stdClasses_chosenLevel_le_exp :
+    Nat.card (StdClasses (n := Unit) D.chosenLevel) ≤ exp (D.x ^ 30) :=
+  D.card_stdClasses_le_exp (D.principalLevel_le_chosenLevel (dvd_mul_right ..))
+    (Fintype.card_unit.trans_le D.nat_le_of_hasLogBound)
 
 /-! ### The sum of the allowed losses -/
 
