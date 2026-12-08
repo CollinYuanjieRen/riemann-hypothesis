@@ -313,7 +313,7 @@ lemma norm_iota_periodFactor_eq_one (hp : ¬p ∣ P.q₁ s) : ‖ιₚ (P.period
 the finite adele `α⁻¹ a` (`finiteImage id a`) lies in `Ô (P.E s)`. -/
 lemma finiteImage_coe_mem (a : 𝓞 (P.E s)) : finiteImage id (a : P.E s) ∈ Ô (P.E s) := by
   rw [finiteImage_id_eq_inv_alpha_mul]
-  exact mul_mem inv_alpha_mem (algebraMap_mem_Ô.2 a.isIntegral_coe)
+  exact mul_mem inv_alpha_mem (coe_mem_Ô a)
 
 /-- Two embeddings `Φ σ`, `Φ τ` of the CM type that agree on a primitive `q₁`-th root of unity
 belong to the same infinite place. -/
