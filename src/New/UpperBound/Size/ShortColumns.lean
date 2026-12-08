@@ -852,10 +852,9 @@ lemma span_isShort_eq_top :
       (6 * (D.k * D.f + D.f * D.a)) ≤ D.errorUnit.exp :=
     Real.le_exp_of_log_le <| D.le_of_hasLogBound (h_exp := by
       scale_grind D)
-  have h_rank : Fintype.card (D.X 0) = D.k := by rw [card_X, n, zero_mul, add_zero]
   refine New.span_isShort_eq_top D.classAut_levelX_zero_eq_bot P.conductor_mem_differentIdeal
     (Nat.add_le_add_left h_boxes _) ?_
-  rw [le_div_iff₀' (by positivity), h_const, h_rank]
+  rw [le_div_iff₀' (by positivity), h_const, D.card_X₀]
   exact h_bound
 
 /-- The ramified source forms `D.ramifiedSourceForms` are spanned by those that are `B`-short for
