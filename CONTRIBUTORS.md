@@ -173,6 +173,7 @@ Everyone with a merged pull request in this repository, by number of merged pull
 - [VarunVejalla](https://github.com/VarunVejalla): [2 merged](https://github.com/leanprover-community/riemann-hypothesis/pulls?q=is%3Apr+is%3Amerged+author%3AVarunVejalla)
 - [ved1j](https://github.com/ved1j): [2 merged](https://github.com/leanprover-community/riemann-hypothesis/pulls?q=is%3Apr+is%3Amerged+author%3Aved1j)
 - [Vilin97](https://github.com/Vilin97): [2 merged](https://github.com/leanprover-community/riemann-hypothesis/pulls?q=is%3Apr+is%3Amerged+author%3AVilin97)
+- [YalinMertDurmaz](https://github.com/YalinMertDurmaz): [2 merged](https://github.com/leanprover-community/riemann-hypothesis/pulls?q=is%3Apr+is%3Amerged+author%3AYalinMertDurmaz)
 - [ZachSchlosser](https://github.com/ZachSchlosser): [2 merged](https://github.com/leanprover-community/riemann-hypothesis/pulls?q=is%3Apr+is%3Amerged+author%3AZachSchlosser)
 - [ZatKav](https://github.com/ZatKav): [2 merged](https://github.com/leanprover-community/riemann-hypothesis/pulls?q=is%3Apr+is%3Amerged+author%3AZatKav)
 - [zhangye2077](https://github.com/zhangye2077): [2 merged](https://github.com/leanprover-community/riemann-hypothesis/pulls?q=is%3Apr+is%3Amerged+author%3Azhangye2077)
@@ -236,5 +237,4 @@ Everyone with a merged pull request in this repository, by number of merged pull
 - [vihdzp](https://github.com/vihdzp): [1 merged](https://github.com/leanprover-community/riemann-hypothesis/pulls?q=is%3Apr+is%3Amerged+author%3Avihdzp)
 - [VirtualMe64](https://github.com/VirtualMe64): [1 merged](https://github.com/leanprover-community/riemann-hypothesis/pulls?q=is%3Apr+is%3Amerged+author%3AVirtualMe64)
 - [YaelDillies](https://github.com/YaelDillies): [1 merged](https://github.com/leanprover-community/riemann-hypothesis/pulls?q=is%3Apr+is%3Amerged+author%3AYaelDillies)
-- [YalinMertDurmaz](https://github.com/YalinMertDurmaz): [1 merged](https://github.com/leanprover-community/riemann-hypothesis/pulls?q=is%3Apr+is%3Amerged+author%3AYalinMertDurmaz)
 - [zacn04](https://github.com/zacn04): [1 merged](https://github.com/leanprover-community/riemann-hypothesis/pulls?q=is%3Apr+is%3Amerged+author%3Azacn04)
