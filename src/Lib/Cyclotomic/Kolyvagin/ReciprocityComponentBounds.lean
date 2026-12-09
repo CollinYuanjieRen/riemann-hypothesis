@@ -855,12 +855,19 @@ private lemma sum_floorDiff_mul_eq_zero {a : ℕ} (hla : l.Coprime a) (ha : a �
       ← map_nsmul, hJ_level.ordRat_eq (h_tors _)] using (hμ u).symm
   simpa [h_ord, Algebra.smul_def, map_ofNat] using h_law
 
+set_option doc.verso true in
+set_option doc.verso.suggestions false in
 /-- An analogue of Stickelberger's theorem. Let `X` have the Stickelberger property
 `IsStickelbergerBound N e X` (a divisibility for each prime and a congruence for the Stickelberger
 sums), let `cyc ^ e ψ` be odd (its value at the complex conjugation `cmConj` is `-1`), and let
 `e ≠ 0`. Then `4 X²` kills every cocycle `z` in `component l e ψ ν`, the locally constant cocycles
 `Gal(Ω/ℚ) → O/l^ν` for `(cyc ^ e ψ)⁻¹` that vanish at `cmConj` and at the elements of
-`Gal(Ω/ℚ(μ_N))` lying in an inertia group at a place prime to `l` or in `shaLocalSet l ℚ 1`. -/
+`Gal(Ω/ℚ(μ_N))` lying in an inertia group at a place prime to `l` or in `shaLocalSet l ℚ 1`.
+
+References: {cite "coates-sinnott1974"}[Coates and Sinnott,
+_An analogue of Stickelberger's theorem for the higher K-groups_ (Theorem 1.2, p. 152)];
+{cite "coates-sinnott1974"}[Coates and Sinnott,
+_An analogue of Stickelberger's theorem for the higher K-groups_ (Theorem 2.1, p. 157)]. -/
 lemma nsmul_component_eq_zero (h_bound : IsStickelbergerBound N e X)
     (hc : cyclotomicPowDirichlet l e ψ cmConj = -1) (he_ne_zero : e ≠ 0)
     {z : Gal(Ω/ℚ) → QuotSpan (l ^ ν : O)} (hz : z ∈ component l e ψ ν) :
