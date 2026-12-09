@@ -311,6 +311,9 @@ lemma star_one_add_neighbourScale_mul (hπ : IsSplitSquarefree P (N : E) π) :
     idem (P : Set (FinPlace E)) * π.mul_inv +
     star (idem (P : Set (FinPlace E))) * star_mul_star_inv π
 
+/-- The element `normNegOne (E := E)` lies in the integral subring `Ô E` of `𝔸f E`, used in
+`liftsNeighbours_lastDoubleLift`, `normNegOne_mul_star_mem_iff`, and
+`exists_sum_finHeisenbergOp_neighbourTranslation_eq`. -/
 lemma normNegOne_mem : (normNegOne (E := E) : 𝔸f E) ∈ Ô E :=
   SetLike.coe_mem _
 
