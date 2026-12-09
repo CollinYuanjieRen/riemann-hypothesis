@@ -740,6 +740,7 @@ lemma commute_weylOn {p : ℕ → A} (hP : ∀ a : ℕ, P a → a < l) (hs : s �
   ext i j
   exact congrFun₂ comm i j
 
+/-- The Weyl element `weylElem 0 p` of length `0` is the identity in `T.G`. -/
 @[simp]
 lemma weylElem_zero : (weylElem 0 p : T.G) = 1 := by
   ext i k
