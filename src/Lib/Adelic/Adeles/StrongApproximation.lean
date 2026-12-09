@@ -127,6 +127,9 @@ lemma ratEmbed_inv_mul_embFin (γ : U V.J) (g : Gf E n) :
 instance fact_embFin_injective : Fact (Injective V.embFin) :=
   ⟨by simp [Injective, Gf.val_ext_iff, coe_embFin, GeneralLinearGroup.ext_iff]⟩
 
+/-- The rational embedding `V.ratEmbed` is injective (from `V.fact_embFin_injective`), used in
+`partialKernel_convIndicator_eq_sum`, `orbitalIntegral_unfold`, and
+`integral_conj_theta_mul_theta`. -/
 lemma ratEmbed_injective : Injective V.ratEmbed :=
   .of_comp (f := Prod.snd) V.fact_embFin_injective.out
 
