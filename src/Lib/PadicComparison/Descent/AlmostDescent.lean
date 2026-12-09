@@ -650,7 +650,6 @@ lemma exists_perfect_valuationRing_factor {ψ : a.obj →ₐ[S] d.obj} {k : d.ob
   let f : a.obj →ₐ[S] d.obj ⧸ RingHom.ker k := (mkₐ S (RingHom.ker k)).comp ψ
   let V : Subalgebra S (d.obj ⧸ RingHom.ker k) :=
     f.range.saturation (f.range.toSubmonoid ⊓ nonZeroDivisors _) inf_le_left
-  have : PerfectRing a.obj p := a.property
   have hV_perf : PerfectRing V p :=
     perfectRing_saturation_range natCast_eq_zero_of_algebra_oFlat f
   have hV_val : ValuationRing V := valuationRing_saturation_range f fun x y ↦
