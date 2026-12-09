@@ -234,6 +234,8 @@ lemma IsChar.comp (hχ : IsChar χ) {H : Type*} [Group H] (p : H →* G) : IsCha
 
 lemma IsChar.mem_virtualChars (hχ : IsChar χ) : χ ∈ virtualChars S G := subset_span hχ
 
+/-- Every group character `χ` is a class function (`IsClassFunction χ`), used in
+`isClassFunction_of_mem_virtualChars` and `exists_baseChange_hasLabel`. -/
 lemma IsChar.isClassFunction (hχ : IsChar χ) : IsClassFunction χ := by
   obtain ⟨V, rfl⟩ := hχ
   exact V.char_conj
