@@ -483,8 +483,7 @@ lemma GL.exists_weylGram_mul_eq_hookNumber_dual_smul
   -- The duality `J` is unimodular and carries the Gram matrix of `κ` to that of `κ'`, which the
   -- matrix `F` of Fock pairings inverts up to the hook number of `κ'`.
   obtain ⟨J, K, hJK, -, h_gram, -⟩ := exists_dual_isometry (rowEquivFin n) _ rfl hκ
-  let F : Matrix (WeylIndexFamily n κ') (WeylIndexFamily n κ') ℤ :=
-    of fun i j ↦ fockPairing ℤ (nablaBasis ℤ n κ' i) (nablaBasis ℤ n κ' j)
+  let F := fockPairingMatrix n κ'
   have h_fock : weylGram n κ' * F = hookNumber κ' (rankAt n) • 1 := weylGram_mul_fockPairing
   have h_inv : Kᵀ * Jᵀ = 1 := by rw [← transpose_mul, hJK, transpose_one]
   refine ⟨J * F * Jᵀ, ?_⟩
@@ -1148,8 +1147,7 @@ lemma exists_isDualPairing_of_isHCParam [Nonempty n] (hl : IsHCParam κ e l)
       _ = η.val g ⬝ᵥ A.map (↑) *ᵥ conjWeylRep κ e x (highestVector κ l) := by simp
   case left_inverse =>
     -- The matrix `F` of Fock pairings inverts `G` up to the hook number, and `J'` inverts `J`.
-    let F : Matrix (WeylIndex n κ') (WeylIndex n κ') ℤ := of fun i j ↦
-      fockPairing ℤ (nablaBasis ℤ (fun _ ↦ n) κ' i) (nablaBasis ℤ (fun _ ↦ n) κ' j)
+    let F := fockPairingMatrix (fun _ ↦ n) κ'
     have h_fock : Fᵀ * G = hookNumber κ' (rankAt fun _ ↦ n) • 1 :=
       transpose_injective (by simp [F, G, weylGram_isSymm.eq, weylGram_mul_fockPairing])
     have h_left : J' * Fᵀ * A = hookNumber κ' (rankAt fun _ ↦ n) • 1 := by
