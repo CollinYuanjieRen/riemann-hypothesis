@@ -101,21 +101,27 @@ lemma card_filter_dvd_Icc_le (c : ℤ) (n : ℕ) {q : ℕ} (hq : 0 < q) :
     simp only [sub_eq_neg_add _ (c - n), add_mul_ediv_left _ _ hq_pos.ne', add_right_inj] at h_eq
     rw [h_eq]
 
+/-- For a prime `p` and an integer `k` with `|k| ≤ H`, the `p`-adic valuation `v_p(k)` is at most
+the number of exponents `i < ⌊log_p H⌋` such that `p ^ (i + 1) ∣ k`. -/
+private lemma padicValInt_le_card_filter_pow_dvd {p H : ℕ} {k : ℤ} (hp : p.Prime)
+    (hk_le : k.natAbs ≤ H) :
+    padicValInt p k ≤ #{i ∈ range (p.log H) | ((p ^ (i + 1) : ℕ) : ℤ) ∣ k} := by
+  have : Fact p.Prime := ⟨hp⟩
+  have h_log : padicValInt p k ≤ p.log H :=
+    (multiplicity_le_nat_log _).trans (Nat.log_mono_right hk_le)
+  refine (card_range _).ge.trans (card_le_card fun i hi ↦ mem_filter.2 ⟨?_, ?_⟩)
+  · exact mem_range.2 ((mem_range.1 hi).trans_le h_log)
+  · exact_mod_cast (padicValInt_dvd_iff _ _).2 (.inr (mem_range.1 hi))
+
 /-- Let `p` be prime, `n ≤ p m` and `|c| + n ≤ H`. The valuations `v_p(k)` of the integers `k`
 within `n` of `c` add up to at most `4 m + ⌊log_p H⌋`, with `v_p(0) = 0`. -/
 lemma sum_padicValInt_Icc_le {n p m H : ℕ} {c : ℤ} (hp : p.Prime) (hn : n ≤ p * m)
     (hH : |c| + n ≤ H) : ∑ k ∈ Icc (c - n) (c + n), padicValInt p k ≤ 4 * m + p.log H := by
   -- The valuation of `k` is at most the number of `i < log_p H` with `p ^ (i + 1) ∣ k`. For each
   -- `i`, count the multiples of `p ^ (i + 1)` in the interval.
-  have : Fact p.Prime := ⟨hp⟩
   have h_val (k : ℤ) (hk : k ∈ Icc (c - n) (c + n)) :
-      padicValInt p k ≤ #{i ∈ range (p.log H) | ((p ^ (i + 1) : ℕ) : ℤ) ∣ k} := by
-    have hk_le : k.natAbs ≤ H := by grind
-    have h_log : padicValInt p k ≤ p.log H :=
-      (multiplicity_le_nat_log _).trans (Nat.log_mono_right hk_le)
-    refine (card_range _).ge.trans (card_le_card fun i hi ↦ mem_filter.2 ⟨?_, ?_⟩)
-    · exact mem_range.2 ((mem_range.1 hi).trans_le h_log)
-    · exact_mod_cast (padicValInt_dvd_iff _ _).2 (.inr (mem_range.1 hi))
+      padicValInt p k ≤ #{i ∈ range (p.log H) | ((p ^ (i + 1) : ℕ) : ℤ) ∣ k} :=
+    padicValInt_le_card_filter_pow_dvd hp (by grind)
   have h_count (i : ℕ) :
       #{k ∈ Icc (c - n) (c + n) | ((p ^ (i + 1) : ℕ) : ℤ) ∣ k} ≤ 2 * m / p ^ i + 1 := by
     refine (card_filter_dvd_Icc_le c n (pow_pos hp.pos _)).trans (Nat.add_le_add_right ?_ 1)

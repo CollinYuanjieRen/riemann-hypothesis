@@ -71,21 +71,24 @@ variable {Φ : Type} {R : Type _} [CommRing R] [Fintype Φ] [DecidableEq Φ]
   {n : Φ → Type} [∀ τ : Φ, Fintype (n τ)] [∀ τ : Φ, DecidableEq (n τ)] {κ : Φ → ℕ → ℕ}
   (ξ η : WeylIndexFamily n κ → R)
 
+/-- The matrix of integer Fock pairings of the basis products of minors. -/
+noncomputable def fockPairingMatrix (n : Φ → Type) [∀ τ, Fintype (n τ)] (κ : Φ → ℕ → ℕ) :
+    Matrix (WeylIndexFamily n κ) (WeylIndexFamily n κ) ℤ :=
+  of fun i j ↦ fockPairing ℤ (nablaBasis ℤ n κ i) (nablaBasis ℤ n κ j)
+
 omit [∀ τ : Φ, DecidableEq (n τ)] in
 /-- The Fock pairing of the polynomial Σ_i (Gξ)_i b_i attached to ξ with b_k is the coordinate k of
 HᵀGξ, where G is the Gram matrix and H the integer matrix of the Fock pairings ⟨b_i, b_j⟩. -/
 lemma fockPairing_toPoly_nablaBasis_eq_mulVec (k : WeylIndexFamily n κ) :
     fockPairing R (toPoly n κ ξ) (nablaBasis R n κ k) =
-      (((of fun i j : WeylIndexFamily n κ ↦
-          fockPairing ℤ (nablaBasis ℤ n κ i) (nablaBasis ℤ n κ j))ᵀ * weylGram n κ).map
-        (Int.cast : ℤ → R) *ᵥ ξ) k := by
+      (((fockPairingMatrix n κ)ᵀ * weylGram n κ).map (Int.cast : ℤ → R) *ᵥ ξ) k := by
   have h_entry (i : WeylIndexFamily n κ) :
       (fockPairing ℤ (nablaBasis ℤ n κ i) (nablaBasis ℤ n κ k) : R) =
         fockPairing R (nablaBasis R n κ i) (nablaBasis R n κ k) := by
     simpa using map_fockPairing (Int.castRingHom R) (nablaBasis ℤ n κ i) (nablaBasis ℤ n κ k)
   rw [map_mul_intCast, ← mulVec_mulVec, ← nablaCombination_weylGramOver_mulVec]
   simp [Fintype.linearCombination_apply, mulVec.eq_1 _ (weylGramOver *ᵥ ξ), dotProduct, h_entry,
-    mul_comm]
+    mul_comm, fockPairingMatrix]
 
 omit [DecidableEq Φ] [∀ τ : Φ, DecidableEq (n τ)] in
 /-- The kernel at the permutation array of the row numbering `rowEquivFin` is the product of the
@@ -155,13 +158,10 @@ private lemma hookNumber_eq_of_fockPairing_toPoly_nablaBasis {c : ℂ}
 times the matrix of Fock pairings ⟨b_i,b_j⟩ = b_i(∂)b_j(0) equals the hook number
 `hookNumber κ (rankAt n)` times the identity matrix. -/
 lemma weylGram_mul_fockPairing :
-    (weylGram n κ * of fun i j : WeylIndexFamily n κ ↦
-        fockPairing ℤ (nablaBasis ℤ n κ i) (nablaBasis ℤ n κ j)) =
-      hookNumber κ (rankAt n) • 1 := by
+    weylGram n κ * fockPairingMatrix n κ = hookNumber κ (rankAt n) • 1 := by
   -- Over `ℂ` let `T` be the map with `⟨ξ̂, P⟩ = (T ξ)(P)`. Both pairings make the Schur matrix of
   -- `g` adjoint to the substitution `P ↦ P(g ·)`, so `T` commutes with it and is a scalar `c`.
-  let H : Matrix (WeylIndexFamily n κ) (WeylIndexFamily n κ) ℤ :=
-    of fun i j : WeylIndexFamily n κ ↦ fockPairing ℤ (nablaBasis ℤ n κ i) (nablaBasis ℤ n κ j)
+  let H := fockPairingMatrix n κ
   let T : Matrix (WeylIndexFamily n κ) (WeylIndexFamily n κ) ℂ := (Hᵀ * weylGram n κ).map Int.cast
   have hT (ξ : WeylIndexFamily n κ → ℂ) (k : WeylIndexFamily n κ) :
       (T *ᵥ ξ) k = fockPairing ℂ (toPoly n κ ξ) (nablaBasis ℂ n κ k) :=
@@ -212,8 +212,7 @@ lemma exists_weylGram_mulVec_eq_hookNumber_smul (v : ColumnFilling n κ → ℤ)
     ∃ η : WeylIndexFamily n κ → ℤ,
       weylGram n κ *ᵥ η = hookNumber κ (rankAt n) • ((fillingMatrix n κ)ᵀ *ᵥ v) := by
   -- The matrix of Fock pairings is the hook number times the inverse of the Gram matrix.
-  refine ⟨(of fun i j ↦ fockPairing ℤ (nablaBasis ℤ n κ i) (nablaBasis ℤ n κ j)) *ᵥ
-    (fillingMatrix n κ)ᵀ *ᵥ v, ?_⟩
+  refine ⟨fockPairingMatrix n κ *ᵥ (fillingMatrix n κ)ᵀ *ᵥ v, ?_⟩
   rw [mulVec_mulVec, weylGram_mul_fockPairing, smul_mulVec, one_mulVec]
 
 end New
