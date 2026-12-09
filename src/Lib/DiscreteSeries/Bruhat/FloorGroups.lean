@@ -1184,18 +1184,14 @@ lemma mem_unitaryLevel_of_besselU_mul (hu : u ∈ besselU) (hh : h ∈ besselH)
       h⁻¹.val i j = (1 : Matrix 𝔰.BesselIndex 𝔰.BesselIndex R) i j := by
     rw [h_inv]
     exact besselH_apply_eq_or h_conj (inv_mem hh) i j
-  have h_one (i j : 𝔰.BesselIndex) : (1 : Matrix 𝔰.BesselIndex 𝔰.BesselIndex R) i j ∈ Q := by
-    simp only [Matrix.one_apply, apply_ite (· ∈ Q), one_mem, zero_mem, ite_self]
   obtain ⟨h_intGL, h_congr⟩ := mem_unitaryLevel_def.1 h_level
-  obtain ⟨h_int, h_inv_int⟩ : (∀ i j : 𝔰.BesselIndex, (u * h).val i j ∈ Q) ∧
-      ∀ i j : 𝔰.BesselIndex, (u * h)⁻¹.val i j ∈ Q := mem_intGL.1 h_intGL
   -- So integrality and the congruence modulo `g` pass from `u * h` to `h`, entry by entry.
   refine mem_unitaryLevel_def.2 ⟨mem_intGL.2 ⟨fun i j ↦ ?_, fun i j ↦ ?_⟩, fun i j ↦ ?_⟩
   · obtain h_eq | h_eq := besselH_apply_eq_or hu hh i j <;> rw [h_eq]
-    exacts [h_int i j, h_one i j]
+    exacts [h_intGL.isIntMatrix i j, IsIntMatrix.one i j]
   · rw [← Subgroup.coe_inv]
     obtain h_eq | h_eq := h_inv_entry i j <;> rw [h_eq]
-    exacts [h_inv_int i j, h_one i j]
+    exacts [h_intGL.isIntMatrix_inv i j, IsIntMatrix.one i j]
   · rw [Matrix.smul_apply, Matrix.sub_apply]
     obtain h_eq | h_eq := besselH_apply_eq_or hu hh i j <;> rw [h_eq]
     · exact h_congr i j
