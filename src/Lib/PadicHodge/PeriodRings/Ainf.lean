@@ -80,10 +80,6 @@ section Ainf
 open MulSemiringAction Variety Polynomial PreTilt IsOfFinOrder nonZeroDivisors WittVector Perfection
   NeZero Ideal.Quotient Fact ZMod ValuationRing Cardinal Complex IsPrimitiveRoot
 
-/-- The complex numbers and the algebraic closure of ℚ_p have the same cardinality. -/
-lemma _root_.New.mk_complex_eq_mk_padicAlgCl {p : ℕ} [Fact p.Prime] : #ℂ = #(PadicAlgCl p) :=
-  mk_complex.trans (TauCeti.Padic.cardinalMk_eq_continuum_of_isAlgebraic p (PadicAlgCl p)).symm
-
 variable {p : ℕ} [ThePrime p]
 
 open TauCeti.Huber TauCeti.Perfectoid in
@@ -761,8 +757,8 @@ lemma Ainf.exists_frobEnd_sub_xi_pow_mul_eq (n : ℕ) (x : Ainf) :
   have h_aic : IsAbsIntegrallyClosed OFlat := OFlat.isAbsIntegrallyClosed
   simpa only [frobEnd_eq_frobenius] using artin_schreier_witt (xi ^ n) x
 
-/-- Multiplication by a prime `q` can be cancelled against a power of `q` in the ideal
-`(q ^ (n + 1), d)` when `q` does not divide `d`. -/
+/-- In a domain, when `q` is prime and does not divide `d`, `q * x` lies in the ideal
+`(q ^ (n + 1), d)` if and only if `x` lies in `(q ^ n, d)`. -/
 lemma _root_.Prime.mul_mem_span_pair_pow_succ_iff {R : Type*} [CommRing R] [IsDomain R]
     {q d x : R} (hq : Prime q) (hd : ¬q ∣ d) (n : ℕ) :
     q * x ∈ Ideal.span {q ^ (n + 1), d} ↔ x ∈ Ideal.span {q ^ n, d} := by
@@ -839,6 +835,8 @@ lemma Ainf.isAdicComplete_span_pair (ha : ¬IsUnit a) (hc : ¬IsUnit c) :
   exact @PreTilt.isAdicComplete_span_pair_of_not_isUnit p _ ℂ_[p] _ _ hp_nonunit hcomplete
     (Nat.cast_ne_zero.mpr (Fact.out : Nat.Prime p).ne_zero) a c ha hc
 
+/-- Adic completeness of `Ainf` for nonunit principal ideals `span {a}`, used in
+`exists_chart_of_pow_mul_eq_neg`, `dvd_smul_sub_of_fixesLambda`, and `isUnit_geom_sum`. -/
 lemma Ainf.isAdicComplete_span_singleton (h : ¬IsUnit a) : IsAdicComplete (span {a}) Ainf := by
   simpa using isAdicComplete_span_pair h h
 

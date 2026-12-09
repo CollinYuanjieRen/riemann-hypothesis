@@ -186,10 +186,14 @@ lemma div_mem_idelesUnitOff_iff {b : (𝔸f K)ˣ} :
   rw [map_div, Units.val_div_eq_div_val, map_div₀]
   exact div_eq_one_iff_eq (by simp)
 
+/-- Monotonicity of `idelesUnitOff` in the excluded finite-place set, used in
+`ExistenceTheorem.lean`, `SelmerRelations.lean`, and `AuxiliaryPrimes.lean`. -/
 lemma idelesUnitOff_mono {T : Set (FinPlace K)} (h_sub : S ⊆ T) :
     idelesUnitOff S ≤ idelesUnitOff T :=
   biInf_mono fun _ hv ↦ Set.notMem_subset h_sub hv
 
+/-- Compactness of everywhere-unit ideles `idelesUnitOff ∅`, used in
+`isClosed_range_artinMap`, `ContinuationAtOne.lean`, and `ArtinMap.lean`. -/
 lemma isCompact_idelesUnitOff_empty : IsCompact (idelesUnitOff (K := K) ∅ : Set (𝔸f K)ˣ) := by
   rw [idelesUnitOff_empty]
   exact (Ô K).units_isCompact isCompact_Ô

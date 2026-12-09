@@ -233,15 +233,6 @@ lemma exists_depthScaling_mul_letterRep_eq {r : ℕ} {u : GL (Fin k) W}
   refine ⟨kroneckerPi fun s : ZMod N ↦ symPowMatrix n (of (A s)), ?_⟩
   simp only [depthScaling_eq_kroneckerPi, letterRep_apply, ← kroneckerPi_mul, ← map_mul, h_letter]
 
-omit [NeZero N] in
-/-- If `g` lies in the Levi subgroup of the labelling `τ`, then the matrix of `g` on the letter `s`,
-the image of `g` or of its inverse transpose, vanishes at `(i, j)` when `τ i ≠ τ j`. -/
-lemma letterMatrix_eq_zero_of_mem_levi {τ : Fin k → ℕ} {g : GL (Fin k) W} (hg : g ∈ levi W τ)
-    (s : ZMod N) {i j : Fin k} (hij : τ i ≠ τ j) : T.letterMatrix s g i j = 0 := by
-  have h_inv : g⁻¹ j i = 0 := inv_mem hg j i hij.symm
-  rw [letterMatrix_apply, Matrix.map_apply]
-  split_ifs <;> simp only [transpose_apply, hg i j hij, h_inv, map_zero]
-
 /-- The block diagonal subgroup preserves depth. Here `T` is a Frobenius cycle, with letters
 `s ∈ ℤ/N`, alternately even and odd, and `w = T.sqrtPrime` a square root of its prime. The matrix
 `T.letterRep n g` acts on the coefficient vectors of forms of degree `n` in each letter, in `k`
@@ -608,6 +599,29 @@ variable {N k n : ℕ} {W O : Type} [NeZero N] [CommRing W] [IsLocalRing W] [Com
 variable (T : FrobeniusCycle N W O) [IsDomain O] [CharZero O]
 variable {a r : Fin k}
 
+omit [IsDomain O] [CharZero O] in
+/-- The weight of `exponentOf δ` under the real-valued `deepIndicator r` is `T.depth k n r δ`. -/
+private lemma weight_deepIndicator_eq_depth (δ : Exponents N k n) :
+    (exponentOf δ).weight (fun x : Fin k × ZMod N ↦ (T.deepIndicator r x : ℝ)) =
+      T.depth k n r δ := by
+  simp [depth, Finsupp.weight_eq_sum]
+
+/-- If `w ^ m` divides `w ^ depth δ * (ρ(g) F) δ` for all `g` and `δ`, then every translate
+`T.polyAction γ (polyOfCoeffs (ρ(g) F))` lies in the `m`-th step of the Gauss filtration weighted by
+`deepIndicator r`. -/
+private lemma polyAction_polyOfCoeffs_mem_gaussFiltration {m : ℕ} {F : Exponents N k n → O}
+    (hF : ∀ (g : GL (Fin k) W) (β : Exponents N k n),
+      T.sqrtPrime ^ m ∣ T.sqrtPrime ^ T.depth k n r β * (T.letterRep n g *ᵥ F) β)
+    (g γ : GL (Fin k) W) :
+    T.polyAction γ (polyOfCoeffs (T.letterRep n g *ᵥ F)) ∈
+      gaussFiltration (adicFiltration T.sqrtPrime)
+        (fun x : Fin k × ZMod N ↦ (T.deepIndicator r x : ℝ)) m := by
+  rw [polyAction_polyOfCoeffs, mulVec_mulVec, ← map_mul, polyOfCoeffs, LinearMap.sum_apply]
+  refine _root_.sum_mem fun δ _ ↦ monomial_mem_gaussFiltration ?_
+  change T.sqrtPrime ^ ⌈m - (exponentOf δ).weight fun x ↦ (T.deepIndicator r x : ℝ)⌉₊ ∣ _
+  rw [weight_deepIndicator_eq_depth, Nat.ceil_sub_natCast, Nat.ceil_natCast]
+  exact pow_sub_dvd_of_pow_dvd_pow_mul T.sqrtPrime_ne_zero (hF (γ * g) δ)
+
 /-- A large defect forces a divisible coefficient. Let `O` be a domain of characteristic zero, `T` a
 Frobenius cycle and `w = T.sqrtPrime`, so `w ^ 2 = p`. Let `a < r` be indices of variables, so `a`
 is in the first and `r` in the second of the blocks `b < r`, `b ≥ r`. In a letter `s` let
@@ -624,24 +638,16 @@ lemma pow_add_dvd_of_le_defect {m j : ℕ} (i : ZMod N) (ha : a < r) {F : Expone
     (hβ : 3 * j ≤ (exponentOf β).weight (T.defectWeight i a r)) :
     T.sqrtPrime ^ (m + j) ∣ T.sqrtPrime ^ T.depth k n r β * (T.letterRep n g *ᵥ F) β := by
   -- The depth rises by `1` along the root `(a, r)` in each letter.
-  have h_depth (δ : Exponents N k n) : (exponentOf δ).weight (fun x : Fin k × ZMod N ↦
-      (T.deepIndicator r x : ℝ)) = T.depth k n r δ := by simp [depth, Finsupp.weight_eq_sum]
   have h_step (s : ZMod N) :
       (T.deepIndicator r (T.rootVar a r s) : ℝ) - T.deepIndicator r (T.rootVar r a s) = 1 := by
     by_cases h_even : T.isEven s <;> simp [deepIndicator, rootVar, h_even, ha]
-  have h_translates (γ : GL (Fin k) W) (_ : γ ∈ rootSL W a r) :
-      T.polyAction γ (polyOfCoeffs (T.letterRep n g *ᵥ F)) ∈
-        gaussFiltration (adicFiltration T.sqrtPrime)
-          (fun x : Fin k × ZMod N ↦ (T.deepIndicator r x : ℝ)) m := by
-    rw [polyAction_polyOfCoeffs, mulVec_mulVec, ← map_mul, polyOfCoeffs, LinearMap.sum_apply]
-    refine _root_.sum_mem fun δ _ ↦ monomial_mem_gaussFiltration ?_
-    change T.sqrtPrime ^ ⌈m - (exponentOf δ).weight fun x ↦ (T.deepIndicator r x : ℝ)⌉₊ ∣ _
-    rw [h_depth, Nat.ceil_sub_natCast, Nat.ceil_natCast]
-    exact pow_sub_dvd_of_pow_dvd_pow_mul T.sqrtPrime_ne_zero (hF (γ * g) δ)
+  have h_translates (γ : GL (Fin k) W) (_ : γ ∈ rootSL W a r) :=
+    T.polyAction_polyOfCoeffs_mem_gaussFiltration hF g γ
   -- Hence the depth may be lowered by a third of the defect.
   set defect : ℝ := (exponentOf β).weight (T.defectWeight i a r) with h_defect
   have h_gain : T.sqrtPrime ^ ⌈m - (T.depth k n r β - defect / 3)⌉₊ ∣ (T.letterRep n g *ᵥ F) β := by
-    simpa [h_defect, weight_sub_defectWeight_div_three, h_depth, polyOfCoeffs, coeff_sum] using
+    simpa [h_defect, weight_sub_defectWeight_div_three, weight_deepIndicator_eq_depth,
+      polyOfCoeffs, coeff_sum] using
       T.mem_gaussFiltration_sub_defect_div_three i h_step h_translates (exponentOf β)
   have h_exponent : m + j ≤ T.depth k n r β + ⌈m - (T.depth k n r β - defect / 3)⌉₊ := by
     rify

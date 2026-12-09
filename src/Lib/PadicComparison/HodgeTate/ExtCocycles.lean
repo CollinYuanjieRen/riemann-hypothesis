@@ -8,7 +8,7 @@ import Mathlib.RingTheory.Flat.Equalizer
 import Mathlib.RingTheory.PiTensorProduct
 public import TauCeti.Algebra.Homology.Ext.FunctorCocycle
 import TauCeti.Algebra.Homology.Ext.SignComm
-import TauCeti.LinearAlgebra.CliffordAlgebra.Contraction
+import TauCeti.LinearAlgebra.ExteriorAlgebra.Semilinear.Contraction
 public import Lib.Cohomology.Hodge.Site
 
 /-!
@@ -229,10 +229,7 @@ lemma cohomClass_comp_eq_extClass {S : ShortComplex (AbFunctor C)} (hS : ShortEx
   have h_nat := TauCeti.FunctorCocycle.extClass_comp_mk₀ D hS α β σ h_lift
     (fun {c d} f ↦ h_cocycle c d f)
   rw [D.extClass_toFunctorCocycle] at h_nat
-  change TotalH.comp (DirectSum.of _ 1 D.shortExact_extension.extClass) (DirectSum.of _ 0 (mk₀ β)) =
-    TotalH.comp (DirectSum.of _ 0 (mk₀ α)) (DirectSum.of _ 1 hS.extClass)
-  rw [comp_of (h := add_zero 1), comp_of (h := zero_add 1)]
-  exact congrArg (DirectSum.of (H F S.X₁) 1) h_nat
+  exact toTotalH_comp_homClass_eq h_nat
 
 /-- If `α : F ⟶ F'` and `β : G ⟶ G'` intertwine the cocycles `D` and `D'`, the class of `D`
 followed by `β` is `α` followed by the class of `D'`. -/
@@ -242,12 +239,7 @@ lemma cohomClass_naturality (D' : Cocycle F' G') (α : F ⟶ F') (β : G ⟶ G')
   have h_nat := TauCeti.FunctorCocycle.extClass_naturality D D' α β
     (fun {c d} f ↦ h_comm c d f)
   rw [D.extClass_toFunctorCocycle, D'.extClass_toFunctorCocycle] at h_nat
-  let e : H F G 1 := D.shortExact_extension.extClass
-  let e' : H F' G' 1 := D'.shortExact_extension.extClass
-  change TotalH.comp (DirectSum.of _ 1 e) (DirectSum.of _ 0 (mk₀ β)) =
-    TotalH.comp (DirectSum.of _ 0 (mk₀ α)) (DirectSum.of _ 1 e')
-  rw [comp_of (h := add_zero 1), comp_of (h := zero_add 1)]
-  exact congrArg (DirectSum.of (H F G') 1) h_nat
+  exact toTotalH_comp_homClass_eq h_nat
 
 /-- Restricting the class of `D` along a functor `φ : C ⥤ C` gives the class of the cocycle
 `f ↦ D(φ f)`. -/
@@ -296,24 +288,19 @@ noncomputable def contraction : ExteriorAlgebra T M →ₛₗ[a] ExteriorAlgebra
     dsimp only [Function.comp_apply]
     rw [exteriorMap_smul, map_smul, map_smul]
 
+/-- `contraction φ` agrees with Tau Ceti's `ExteriorAlgebra.semilinearContraction φ`. -/
+private lemma contraction_eq_semilinearContraction (x : ExteriorAlgebra T M) :
+    contraction φ x = ExteriorAlgebra.semilinearContraction φ x :=
+  (ExteriorAlgebra.semilinearContraction_apply φ x).symm
+
 @[simp]
-lemma contraction_one : contraction φ 1 = 0 := by
-  dsimp only [contraction, LinearMap.coe_mk, AddHom.coe_mk, Function.comp_apply]
-  rw [(exteriorMap φ).map_one, contractLeft_one, map_zero]
+lemma contraction_one : contraction φ 1 = 0 :=
+  (contraction_eq_semilinearContraction φ 1).trans (ExteriorAlgebra.semilinearContraction_one φ)
 
 /-- For semilinear φ: M→T'×M', the map of exterior algebras ΛM→ΛM' induced by the second
 component M→M' of φ. -/
 noncomputable abbrev exteriorMapSnd : ExteriorAlgebra T M →+* ExteriorAlgebra T' M' :=
   exteriorMap (LinearMap.snd T' T' M' ∘ₛₗ φ)
-
-/-- Projecting the exterior map of `φ` to the second factor gives the map induced by its
-second component. -/
-private lemma map_snd_exteriorMap (x : ExteriorAlgebra T M) :
-    ExteriorAlgebra.map (LinearMap.snd T' T' M') (exteriorMap φ x) = exteriorMapSnd φ x := by
-  have h : (ExteriorAlgebra.map (LinearMap.snd T' T' M')).toRingHom.comp (exteriorMap φ) =
-      exteriorMapSnd φ :=
-    ExteriorAlgebra.ringHom_ext (fun _ ↦ by simp [Algebra.algebraMap_eq_smul_one]) (fun _ ↦ by simp)
-  exact DFunLike.congr_fun h x
 
 /-- The recursion: contracting `m ∧ x` gives `φ₀ m` times the image of `x`, minus `φ₁ m ∧` the
 contraction of `x`. -/
@@ -321,10 +308,8 @@ contraction of `x`. -/
 lemma contraction_ι_mul (m : M) (x : ExteriorAlgebra T M) :
     contraction φ (ExteriorAlgebra.ι T m * x) =
       (φ m).1 • exteriorMapSnd φ x - ExteriorAlgebra.ι T' (φ m).2 * contraction φ x := by
-  dsimp only [contraction, LinearMap.coe_mk, AddHom.coe_mk, Function.comp_apply]
-  rw [(exteriorMap φ).map_mul, exteriorMap_iota, contractLeft_ι_mul, map_sub, map_smul, map_mul,
-    ExteriorAlgebra.map_apply_ι, map_snd_exteriorMap]
-  rfl
+  simpa only [contraction_eq_semilinearContraction, exteriorMapSnd, exteriorMap] using
+    ExteriorAlgebra.semilinearContraction_ι_mul φ m x
 
 /-- The graded Leibniz rule for `contraction φ` along the ring map `exteriorMapSnd φ`. The sign
 when the contraction passes `x` comes from the grade involution `exteriorMap s`, induced by the
@@ -333,16 +318,16 @@ lemma contraction_mul {s : M' →ₗ[T'] M'} (hs : ∀ m : M', s m = -m) (x y : 
     contraction φ (x * y) =
       exteriorMap s (exteriorMapSnd φ x) * contraction φ y +
         contraction φ x * exteriorMapSnd φ y := by
-  let proj := ExteriorAlgebra.map (LinearMap.snd T' T' M')
-  -- Projection carries the grade involution to the exterior map induced by negation.
-  have h_sign : proj.toRingHom.comp involute.toRingHom = (exteriorMap s).comp proj.toRingHom :=
-    ExteriorAlgebra.ringHom_ext (fun _ ↦ by simp [proj, Algebra.algebraMap_eq_smul_one])
-      (fun _ ↦ by simp [proj, hs, ExteriorAlgebra.ι])
-  have h_sign_x : proj (involute (exteriorMap φ x)) = exteriorMap s (proj (exteriorMap φ x)) :=
-    DFunLike.congr_fun h_sign _
-  dsimp only [contraction, LinearMap.coe_mk, AddHom.coe_mk, Function.comp_apply]
-  rw [(exteriorMap φ).map_mul, contractLeft_mul, map_add proj, map_mul proj, map_mul proj, h_sign_x,
-    map_snd_exteriorMap φ x, map_snd_exteriorMap φ y, add_comm]
+  -- The grade involution on `⋀ M'` is the exterior map induced by negation `s`.
+  have h_sign : (involute : ExteriorAlgebra T' M' →ₐ[T'] ExteriorAlgebra T' M').toRingHom =
+      exteriorMap s :=
+    ExteriorAlgebra.ringHom_ext (fun _ ↦ by simp [Algebra.algebraMap_eq_smul_one])
+      (fun _ ↦ by simp [hs, ExteriorAlgebra.ι])
+  have h_eq : involute (exteriorMapSnd φ x) = exteriorMap s (exteriorMapSnd φ x) :=
+    DFunLike.congr_fun h_sign (exteriorMapSnd φ x)
+  rw [← h_eq]
+  simpa only [contraction_eq_semilinearContraction, exteriorMapSnd, exteriorMap] using
+    ExteriorAlgebra.semilinearContraction_mul φ x y
 
 end New.Variety
 

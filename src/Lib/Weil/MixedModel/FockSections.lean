@@ -91,6 +91,7 @@ structure MixedModel where
 
 variable {ε' ε p} (h : MixedModel ε' ε p)
 
+open Norms.Operator in
 /-- Rapid decay in a mixed model: for all `N`, `M` there is a finite `C` with
 `(1 + ‖a‖) ^ M * fockMoment N (slice a v) ≤ C * fockMoment (N + M) v` for all `a` and `v`. -/
 lemma MixedModel.exists_fockMoment_slice_le (N M : ℕ) :
@@ -101,10 +102,6 @@ lemma MixedModel.exists_fockMoment_slice_le (N M : ℕ) :
   -- `exp (-|a + A y|²)` times the translate of the small vacuum by `W y`. The Gaussian turns the
   -- weight `(1 + ‖a‖) ^ M` into a multiple of `(1 + ‖A y‖) ^ M`.
   obtain ⟨A, W, B, h_span⟩ := h.exists_decomp
-  obtain ⟨cA, hcA, hA⟩ : ∃ c : ℝ≥0∞, c ≠ ⊤ ∧ ∀ y : ι' → ℂ, 1 + ‖A *ᵥ y‖ₑ ≤ c * (1 + ‖y‖ₑ) :=
-    ⟨_, by simp, one_add_enorm_mulVec_le A⟩
-  obtain ⟨cW, hcW, hW⟩ : ∃ c : ℝ≥0∞, c ≠ ⊤ ∧ ∀ y : ι' → ℂ, 1 + ‖W *ᵥ y‖ₑ ≤ c * (1 + ‖y‖ₑ) :=
-    ⟨_, by simp, one_add_enorm_mulVec_le W⟩
   have h_gauss (a b : p → ℂ) :
       (1 + ‖a‖ₑ) ^ M * ‖(-(star (a + b) ⬝ᵥ (a + b))).exp‖ₑ ≤
         .ofReal (.exp (M ^ 2)) * (1 + ‖b‖ₑ) ^ M := by
@@ -120,7 +117,8 @@ lemma MixedModel.exists_fockMoment_slice_le (N M : ℕ) :
     simpa (disch := bound) [ENNReal.ofReal_add] using
       ofReal_le_ofReal (pow_mul_realVac_le M h_tri (by positivity) (by positivity))
   set C : ℝ≥0∞ :=
-    .ofReal (.exp (M ^ 2)) * cA ^ M * (cW ^ N * fockMoment N (vacVector : fockSpace ε))
+    .ofReal (.exp (M ^ 2)) * (1 + ‖A‖ₑ) ^ M *
+      ((1 + ‖W‖ₑ) ^ N * fockMoment N (vacVector : fockSpace ε))
   have h_transl (a : p → ℂ) (y : ι' → ℂ) :
       (1 + ‖a‖ₑ) ^ M * fockMoment N (h.slice a (realHeisenbergOp y vacVector)) ≤
         C * (1 + ‖y‖ₑ) ^ (N + M) := by
@@ -129,12 +127,13 @@ lemma MixedModel.exists_fockMoment_slice_le (N M : ℕ) :
           fockMoment N (realHeisenbergOp (W *ᵥ y) (vacVector : fockSpace ε)) := by
         conv_lhs => rw [← h_span y, slice_realHeisenbergOp, slice_vac, map_smul]
         simp [fockMoment_smul, mul_assoc, ← ofReal_norm, Heisenberg.norm_eq_one]
-      _ ≤ .ofReal (.exp (M ^ 2)) * (cA * (1 + ‖y‖ₑ)) ^ M *
-          ((cW * (1 + ‖y‖ₑ)) ^ N * fockMoment N (vacVector : fockSpace ε)) := by
-        grw [h_gauss, fockMoment_realHeisenbergOp_le, hA, hW]
+      _ ≤ .ofReal (.exp (M ^ 2)) * ((1 + ‖A‖ₑ) * (1 + ‖y‖ₑ)) ^ M *
+          (((1 + ‖W‖ₑ) * (1 + ‖y‖ₑ)) ^ N * fockMoment N (vacVector : fockSpace ε)) := by
+        grw [h_gauss, fockMoment_realHeisenbergOp_le, one_add_enorm_mulVec_le A y,
+          one_add_enorm_mulVec_le W y]
       _ = _ := by simp only [C, mul_pow, pow_add, mul_assoc, mul_comm, mul_left_comm]
   refine ⟨C, ?_, fun a v ↦ ?_⟩
-  · simp [C, isSchwartzVector_vacVector N, mul_eq_top, hcA, hcW]
+  · simp [C, isSchwartzVector_vacVector N, mul_eq_top]
   · -- Integrate `h_transl` against `v`, with the finite non-zero weight moved to the right.
     obtain ⟨h_ne_zero, h_ne_top⟩ : (1 + ‖a‖ₑ) ^ M ≠ 0 ∧ (1 + ‖a‖ₑ) ^ M ≠ ⊤ := by simp
     rw [mul_le_iff_le_inv h_ne_zero h_ne_top, ← mul_assoc, isVacuum_realVac.map_eq_integral]
@@ -185,6 +184,55 @@ lemma exists_smooth_exponent_coherent {A : EuclideanSpace ℂ p → (ι → ℂ)
     have hr_ne : (r : ℂ) ≠ 0 := mod_cast hr.ne'
     simp [mulVec_smul, star_trivial, field]
 
+/-- Pointwise Gaussian decay for a coherent state centred at `A y` when `‖A‖ ≤ B` (`0 ≤ B`): for
+every `m : ℕ`, `y`, and `w`, the value of `realHeisenbergOp (A y) vacVector` at `w` has norm at
+most `rexp (m ^ 2) * (1 + B) ^ m * (1 + ‖y‖) ^ m / (1 + ‖y‖ + ‖w‖) ^ m`. -/
+private lemma norm_realHeisenbergOp_vacVector_le {A : (ι → ℂ) →L[ℝ] ι' → ℂ} {B : ℝ}
+    (hB_nonneg : 0 ≤ B) (hA : ‖A‖ ≤ B) (m : ℕ) (y : ι → ℂ) (w : ι' → ℂ) :
+    ‖(realHeisenbergOp (A y) vacVector : fockSpace ε') w‖ ≤
+      rexp (m ^ 2) * (1 + B) ^ m * (1 + ‖y‖) ^ m / (1 + ‖y‖ + ‖w‖) ^ m := by
+  set ρ : ℝ := 1 + ‖y‖ + ‖w‖
+  have ρ_pos : 0 < ρ := by positivity
+  have h_rho_le : ρ ≤ (‖w - A y‖ + 1) * ((1 + B) * (1 + ‖y‖)) := by
+    unfold ρ
+    grw [norm_le_norm_sub_add w (A y), le_opNorm, hA]
+    nlinarith [norm_nonneg y, norm_nonneg (w - A y), mul_nonneg hB_nonneg (norm_nonneg y)]
+  simpa [le_div_iff₀, mul_comm _ (ρ ^ m), mul_assoc, ← mul_pow, ρ_pos, norm_eq_one] using
+    pow_mul_realVac_le m h_rho_le ρ_pos.le (by positivity)
+
+omit [DecidableEq ι'] in
+/-- Rescaling step of non-stationary phase: if `q` is homogeneous of degree two in `t = (y, w)`
+(`q_homog`), the Fourier bound `hC` holds on the unit ball `‖s‖ ≤ 1, ‖a‖ ≤ 1`, and
+`‖cexp (q ((y, w), x))‖ ≤ D` on `tsupport d`, then at `ρ = 1 + ‖y‖ + ‖w‖` we have
+`(ρ⁻¹ ^ 2 * (1 + ‖b‖)) ^ M * ‖fourier (fun x ↦ d x * cexp (q ((y, w), x))) b‖ ≤ C * D`. -/
+private lemma rescaled_fourier_decay_of_homog {d : EuclideanSpace ℂ p → ℂ}
+    {q : ((ι → ℂ) × (ι' → ℂ)) × EuclideanSpace ℂ p → ℂ}
+    (q_homog : ∀ r > (0 : ℝ), ∀ (t : (ι → ℂ) × (ι' → ℂ)) (x : EuclideanSpace ℂ p),
+      q (r⁻¹ • t, x) / (r : ℂ)⁻¹ ^ 2 = q (t, x))
+    {M : ℕ} {C : ℝ}
+    (hC : ∀ (b : EuclideanSpace ℂ p) (s : (ι → ℂ) × (ι' → ℂ)) (a : ℂ) (D : ℝ),
+      ‖s‖ ≤ 1 → ‖a‖ ≤ 1 → (∀ x ∈ tsupport d, ‖cexp (q (s, x) / a)‖ ≤ D) →
+        (‖a‖ * (1 + ‖b‖)) ^ M *
+          ‖FourierTransform.fourier (fun x ↦ d x * cexp (q (s, x) / a)) b‖ ≤ C * D)
+    (b : EuclideanSpace ℂ p) (y : ι → ℂ) (w : ι' → ℂ) {D : ℝ}
+    (h_gauss : ∀ x ∈ tsupport d, ‖cexp (q ((y, w), x))‖ ≤ D) :
+    ((1 + ‖y‖ + ‖w‖)⁻¹ ^ 2 * (1 + ‖b‖)) ^ M *
+        ‖FourierTransform.fourier (fun x ↦ d x * cexp (q ((y, w), x))) b‖ ≤
+      C * D := by
+  set ρ : ℝ := 1 + ‖y‖ + ‖w‖ with hρ
+  have ρ_pos : 0 < ρ := by positivity
+  -- `‖y‖, ‖w‖ ≤ ρ` and `1 ≤ ρ`, so the rescaled point and the parameter lie in the unit ball.
+  have h_one_le : 1 ≤ ρ := by linarith [norm_nonneg y, norm_nonneg w, hρ]
+  have h_point : ‖ρ⁻¹ • (y, w)‖ ≤ 1 := by
+    rw [norm_smul, norm_inv, norm_of_nonneg ρ_pos.le, inv_mul_le_one₀ ρ_pos, Prod.norm_mk]
+    exact max_le (by linarith [norm_nonneg w, hρ]) (by linarith [norm_nonneg y, hρ])
+  have h_param : ‖(ρ : ℂ)⁻¹ ^ 2‖ ≤ 1 := by
+    simpa [abs_of_pos ρ_pos] using inv_le_one_of_one_le₀ (one_le_pow₀ (n := 2) h_one_le)
+  -- (`↓` applies the homogeneity of `q` before the default simp lemmas)
+  simpa [↓q_homog _ ρ_pos] using
+    hC b (ρ⁻¹ • (y, w)) ((ρ : ℂ)⁻¹ ^ 2) D h_point h_param
+      (by simpa only [q_homog _ ρ_pos] using h_gauss)
+
 /-- For `d` smooth of compact support and `A x` a smooth family of real-linear maps, the Fourier
 transform in `x` of `d x` times the value at `w` of the coherent state
 `realHeisenbergOp (A x y) vacVector` decays rapidly in `b` and `w`, with polynomial growth in `y`:
@@ -215,31 +263,16 @@ lemma exists_norm_fourier_coherent_le {d : EuclideanSpace ℂ p → ℂ} (d_smoo
   simp only [← exp_q]
   set f : ℂ := FourierTransform.fourier (fun x ↦ d x * cexp (q ((y, w), x))) b
   let D : ℝ := rexp (m ^ 2) * (1 + B) ^ m * (1 + ‖y‖) ^ m
-  set ρ : ℝ := 1 + ‖y‖ + ‖w‖ with hρ
+  set ρ : ℝ := 1 + ‖y‖ + ‖w‖
   have ρ_pos : 0 < ρ := by positivity
   -- The Gaussian centred at `A x y` is at most `D / ρ ^ m` at `w`, as `‖A x‖ ≤ B`.
   have h_gauss (x : EuclideanSpace ℂ p) (hx : x ∈ tsupport d) :
       ‖cexp (q ((y, w), x))‖ ≤ D / ρ ^ m := by
-    have h_rho_le : ρ ≤ (‖w - A x y‖ + 1) * ((1 + B) * (1 + ‖y‖)) := by
-      unfold ρ
-      grw [norm_le_norm_sub_add w (A x y), le_opNorm, hB _ ⟨x, hx, rfl⟩]
-      nlinarith [norm_nonneg y, norm_nonneg (w - A x y), mul_nonneg B_pos.le (norm_nonneg y)]
-    simpa [D, exp_q, le_div_iff₀, mul_comm _ (ρ ^ m), mul_assoc, ← mul_pow, ρ_pos,
-      norm_eq_one] using
-      pow_mul_realVac_le m h_rho_le ρ_pos.le (by positivity)
+    rw [exp_q]
+    exact norm_realHeisenbergOp_vacVector_le B_pos.le (hB _ ⟨x, hx, rfl⟩) m y w
   -- Non-stationary phase at the rescaled point `ρ⁻¹ • (y, w)`, with parameter `a = ρ⁻¹ ^ 2`.
-  have h_decay : (ρ⁻¹ ^ 2 * (1 + ‖b‖)) ^ M * ‖f‖ ≤ C * (D / ρ ^ m) := by
-    -- `‖y‖, ‖w‖ ≤ ρ` and `1 ≤ ρ`, so the rescaled point and the parameter lie in the unit ball.
-    have h_one_le : 1 ≤ ρ := by linarith [norm_nonneg y, norm_nonneg w, hρ]
-    have h_point : ‖ρ⁻¹ • (y, w)‖ ≤ 1 := by
-      rw [norm_smul, norm_inv, norm_of_nonneg ρ_pos.le, inv_mul_le_one₀ ρ_pos, Prod.norm_mk]
-      exact max_le (by linarith [norm_nonneg w, hρ]) (by linarith [norm_nonneg y, hρ])
-    have h_param : ‖(ρ : ℂ)⁻¹ ^ 2‖ ≤ 1 := by
-      simpa [abs_of_pos ρ_pos] using inv_le_one_of_one_le₀ (one_le_pow₀ (n := 2) h_one_le)
-    -- (`↓` applies the homogeneity of `q` before the default simp lemmas)
-    simpa [f, ↓q_homog _ ρ_pos] using
-      hC b (ρ⁻¹ • (y, w)) ((ρ : ℂ)⁻¹ ^ 2) (D / ρ ^ m) h_point h_param
-        (by simpa only [q_homog _ ρ_pos] using h_gauss)
+  have h_decay : (ρ⁻¹ ^ 2 * (1 + ‖b‖)) ^ M * ‖f‖ ≤ C * (D / ρ ^ m) :=
+    rescaled_fourier_decay_of_homog q_homog hC b y w h_gauss
   -- The choice `m = 2 * M + n` makes the powers of `ρ` match.
   calc
     _ ≤ (1 + ‖b‖) ^ M * ρ ^ n * ‖f‖ := by
