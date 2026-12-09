@@ -603,6 +603,7 @@ lemma weierstrass_division (n : ℕ) {N : ℕ} (hN : p ^ n * c.e = N) (s : c.S) 
     simp [G, ← map_dvd_iff c.seriesEquiv.symm, map_sub c.seriesEquiv.symm, -map_sub,
       ← aeval_algHom_apply, dvd_def, sub_eq_iff_eq_add,
       aeval_def X, eval₂_C_X_eq_coe]
+  -- `WittFq c.f` is complete for its maximal ideal `(p)`, so Weierstrass division applies.
   obtain ⟨q, r, H⟩ := exists_isWeierstrassDivision (c.seriesEquiv.symm s) hG
   -- The remainder `r` works, and any other remainder is a second Weierstrass division.
   refine ⟨⟨r, mem_degreeLT.mpr H.degree_lt⟩, (h_iff r).mpr ⟨q, H.eq_mul_add⟩, fun r' hr' ↦ ?_⟩
