@@ -622,6 +622,8 @@ def resolutionLinearForm (a : ℂ) (w : I → P.E s) (i : I × n) :
     (InfinitePlace (P.E s) × n → ℂ) →L[ℂ] ℂ :=
   ∑ τ : InfinitePlace (P.E s), (a * conj (Φ τ (w i.1))) • .proj (τ, i.2)
 
+/-- Evaluates `resolutionLinearForm a w i z` as the dot product `resolutionFormCoeff a w i ⬝ᵥ z`,
+used in `IsResolutionProduct.jetSeries_translate`. -/
 lemma resolutionLinearForm_apply_eq_dotProduct (a : ℂ) (w : I → P.E s) (i : I × n)
     (z : InfinitePlace (P.E s) × n → ℂ) :
       resolutionLinearForm a w i z = resolutionFormCoeff a w i ⬝ᵥ z := by
