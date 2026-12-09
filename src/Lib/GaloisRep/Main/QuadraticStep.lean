@@ -335,6 +335,42 @@ lemma apply_sqrt_eq_self_of_mem_pow {E : Type*} [Field E] [EmbeddedNumberField E
   rw [← intValuation_le_pow_iff_mem, ← valuation_of_algebraMap (K := E)] at hk hu
   exact hk (((hA.isEquiv ..).mp h_four).trans hu)
 
+/-- Single-place check for `exists_real_twist`: given `s` congruent to `α` (when `star w < w`) or
+`1` modulo `w ^ k` and `star s` congruent to `star α` (when `w < star w`) or `1`, either
+`α * (s * star s)` is the inverse of a square modulo `w ^ k`, or `star w = w` and `w` is prime to
+`2 * α * (s * star s)`. -/
+private lemma exists_real_twist_at {E : Type*} [Field E] [NumberField E] [IsCMField E]
+    [HasEnoughRootsOfUnity E 5040] [LinearOrder (FinPlace E)]
+    {k D : ℕ} (hk : k ≠ 0) {α i s : 𝓞 E} (hi : i * i = -1) (hα : α * star α = D)
+    (w : FinPlace E) (hD : ↑(D + 1) ∈ w.asIdeal ^ k)
+    (h_mod : s - (if star w < w then α else 1) ∈ w.asIdeal ^ k)
+    (h_mod_star : star s - (if w < star w then star α else 1) ∈ w.asIdeal ^ k) :
+    (∃ u : 𝓞 E, 1 - α * (s * star s) * u ^ 2 ∈ w.asIdeal ^ k) ∨
+      star w = w ∧ α * (s * star s) ∉ w.asIdeal ∧ 2 ∉ w.asIdeal := by
+  let π := Ideal.Quotient.mk (w.asIdeal ^ k)
+  have hπα : π α * π (star α) = -1 := by
+    rw [← _root_.map_mul, hα]
+    exact eq_neg_of_add_eq_zero_left
+      (by simpa [π] using Ideal.Quotient.eq_zero_iff_mem.mpr hD)
+  have hπs : π s = π (if star w < w then α else 1) := Ideal.Quotient.eq.mpr h_mod
+  have hπs' : π (star s) = π (if w < star w then star α else 1) := Ideal.Quotient.eq.mpr h_mod_star
+  rcases lt_trichotomy w (star w) with hlt | heq | hgt
+  · refine .inl ⟨i, Ideal.Quotient.eq_zero_iff_mem.mp <| show π _ = 0 from ?_⟩
+    have hπi : π i ^ 2 = -1 := by rw [sq, ← _root_.map_mul, hi, map_neg, map_one]
+    simp only [map_sub, map_one, _root_.map_mul, map_pow, hπs, hπs', hlt, hlt.not_gt, ↓reduceIte,
+      hπi]
+    linear_combination hπα
+  · refine .inr ⟨heq.symm, fun h ↦ one_notMem w.asIdeal ?_,
+      fun h_two ↦ HasEnoughRootsOfUnity.isSplit_of_two_mem h_two heq.symm⟩
+    have h_add : α * (s * star s) * star α + 1 ∈ w.asIdeal ^ k :=
+      Ideal.Quotient.eq_zero_iff_mem.mp <| show π _ = 0 from by
+        simp only [map_add, _root_.map_mul, map_one, hπs, hπs', ← heq, lt_irrefl, ↓reduceIte]
+        linear_combination hπα
+    simpa using sub_mem (pow_le_self hk h_add) (w.asIdeal.mul_mem_right (star α) h)
+  · refine .inl ⟨star α, Ideal.Quotient.eq_zero_iff_mem.mp <| show π _ = 0 from ?_⟩
+    simp only [map_sub, map_one, _root_.map_mul, map_pow, hπs, hπs', hgt, hgt.not_gt, ↓reduceIte]
+    linear_combination -(π α * π (star α) - 1) * hπα
+
 /-- Gluing at the places over `n`: let `α * star α = D` with `D ≡ -1 (mod w ^ k)` for all `w ∣ n`.
 Then there is a nonzero real `t` such that at every `w ∣ n` either `α * t` is the inverse of a
 square modulo `w ^ k`, or `star w = w` and `w` is prime to `2 * α * t`. -/
@@ -362,31 +398,8 @@ lemma exists_real_twist {E : Type*} [Field E] [NumberField E] [IsCMField E]
     by_cases hlt : star w < w
     · exact pow_le_self hk (neg_mem_iff.mp (by simpa [hs_zero, hlt.not_gt] using h_mod_star w hw))
     · exact pow_le_self hk (neg_mem_iff.mp (by simpa [hs_zero, hlt] using h_mod w hw))
-  refine ⟨s * star s, by simpa, by simp [mul_comm], fun w hw ↦ ?_⟩
-  let π := Ideal.Quotient.mk (w.asIdeal ^ k)
-  have hπα : π α * π (star α) = -1 := by
-    rw [← _root_.map_mul, hα]
-    exact eq_neg_of_add_eq_zero_left
-        (by simpa [π] using Ideal.Quotient.eq_zero_iff_mem.mpr (hD w hw))
-  have hπs : π s = π (if star w < w then α else 1) := Ideal.Quotient.eq.mpr (h_mod w hw)
-  have hπs' : π (star s) = π (if w < star w then star α else 1) :=
-    Ideal.Quotient.eq.mpr (h_mod_star w hw)
-  rcases lt_trichotomy w (star w) with hlt | heq | hgt
-  · refine .inl ⟨i, Ideal.Quotient.eq_zero_iff_mem.mp <| show π _ = 0 from ?_⟩
-    have hπi : π i ^ 2 = -1 := by rw [sq, ← _root_.map_mul, hi, map_neg, map_one]
-    simp only [map_sub, map_one, _root_.map_mul, map_pow, hπs, hπs', hlt, hlt.not_gt, ↓reduceIte,
-      hπi]
-    linear_combination hπα
-  · refine .inr ⟨heq.symm, fun h ↦ one_notMem w.asIdeal ?_,
-      fun h_two ↦ HasEnoughRootsOfUnity.isSplit_of_two_mem h_two heq.symm⟩
-    have h_add : α * (s * star s) * star α + 1 ∈ w.asIdeal ^ k :=
-      Ideal.Quotient.eq_zero_iff_mem.mp <| show π _ = 0 from by
-        simp only [map_add, _root_.map_mul, map_one, hπs, hπs', ← heq, lt_irrefl, ↓reduceIte]
-        linear_combination hπα
-    simpa using sub_mem (pow_le_self hk h_add) (w.asIdeal.mul_mem_right (star α) h)
-  · refine .inl ⟨star α, Ideal.Quotient.eq_zero_iff_mem.mp <| show π _ = 0 from ?_⟩
-    simp only [map_sub, map_one, _root_.map_mul, map_pow, hπs, hπs', hgt, hgt.not_gt, ↓reduceIte]
-    linear_combination -(π α * π (star α) - 1) * hπα
+  exact ⟨s * star s, by simpa, by simp [mul_comm], fun w hw ↦
+    exists_real_twist_at hk hi hα w (hD w hw) (h_mod w hw) (h_mod_star w hw)⟩
 
 /-- A place of `ℚ(√-D)` that contains `(D + 1) / 4` is split and prime to `D`. -/
 lemma IsSplitPrimeToDisc.of_mem {D : ℕ} [Fact (D % 4 = 3)] {v : FinPlace (QuadField D)}
