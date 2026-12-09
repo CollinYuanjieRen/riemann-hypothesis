@@ -286,6 +286,8 @@ lemma InScalarCoset.not_isOpenElement {ζ : Ô E} {s : S.ResidueGL} (hs : S.InSc
     simp [h_eq, apply_besselFrame_zero_of_mem_reducedImage ht, hj]
   exact hw ⟨1, Nat.succ_lt_succ hϱ⟩ (leadingMinor_frameGram_eq_zero _ hϱ h_col one_pos)
 
+/-- Every `s ∈ S.reducedImage besselS` satisfies `S.InScalarCoset 1 s`, used in
+`secondMoment_fixerOffScalarCosets_le` and `secondMoment_fixer_isOpenElement_le`. -/
 lemma inScalarCoset_one {s : S.ResidueGL} (hs : s ∈ S.reducedImage besselS) : S.InScalarCoset 1 s :=
   ⟨s, hs, by simp⟩
 
