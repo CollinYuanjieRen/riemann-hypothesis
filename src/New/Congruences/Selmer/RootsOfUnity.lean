@@ -105,11 +105,7 @@ theorem exists_rootsOfUnity_ellVal_eval_le_add (s₀ : ℕ) {ρ : ℚ≥0} (hρ 
   have heval (i : ι) (y : σ → intQpBar ℓ) :
       (MvPolynomial.eval (fun j ↦ e (y j)) (MvPolynomial.map e.toRingHom (P i)) : PadicAlgCl ℓ) =
         (MvPolynomial.eval y (P i) : PadicAlgCl ℓ) := by
-    have h1 : MvPolynomial.eval (fun j ↦ e (y j)) (MvPolynomial.map e.toRingHom (P i)) =
-        e (MvPolynomial.eval y (P i)) := by
-      rw [MvPolynomial.eval_map]
-      exact (MvPolynomial.hom_eval₂ (P i) (RingHom.id _) e.toRingHom y).symm
-    exact congrArg Subtype.val h1
+    exact congrArg Subtype.val (MvPolynomial.map_eval e.toRingHom y (P i)).symm
   obtain ⟨ζ', hpow', hval', heach'⟩ := hmain σ ι
     (fun i ↦ MvPolynomial.map e.toRingHom (P i)) (fun i j ↦ e (x i j)) hσ
     (fun i j ↦ by
