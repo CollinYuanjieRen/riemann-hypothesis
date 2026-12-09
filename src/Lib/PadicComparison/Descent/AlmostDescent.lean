@@ -452,6 +452,56 @@ variable {N} {z : H (relFreeAbOfHom φ) (moduleCoeff (perfectAlmostCoeff N ⋙ t
 
 /-! ### Reduction to valuation rings -/
 
+/-- For a preordered family of perfect `S`-algebras, the submonoid of families in the product that
+are eventually `1`. -/
+private def eventuallyOneSubmonoid {ι : Type} [Preorder ι] (B : ι → PerfectAlg p S) :
+    Submonoid (∀ t, (B t).obj) where
+  carrier := {y | ∀ᶠ t in atTop, y t = 1}
+  mul_mem' hx hy := hx.mp (hy.mono (by simp +contextual))
+  one_mem' := by simp
+
+/-- The localization of a product of perfect `S`-algebras at `eventuallyOneSubmonoid` is perfect,
+as the `p`-th root of an eventually-one family is again eventually one. -/
+private lemma perfectRing_localization_eventuallyOne {ι : Type} [Preorder ι]
+    (B : ι → PerfectAlg p S) :
+    PerfectRing (Localization (eventuallyOneSubmonoid B)) p := by
+  have h_frob : Bijective fun y : ∀ t, (B t).obj ↦ y ^ p :=
+    Bijective.piMap fun t ↦ (B t).property.bijective_frobenius
+  have h_reduced : IsReduced (∀ t, (B t).obj) := isReduced_of_perfectRing ⟨h_frob⟩
+  refine perfectRing_of_pow_surjective natCast_eq_zero_of_algebra_oFlat fun x ↦ x.ind ?_
+  rintro ⟨y, s, hs⟩
+  obtain ⟨y, rfl⟩ : ∃ r : ∀ t, (B t).obj, r ^ p = y := h_frob.surjective y
+  obtain ⟨s, rfl⟩ : ∃ r : ∀ t, (B t).obj, r ^ p = s := h_frob.surjective s
+  have hs_mem : s ∈ eventuallyOneSubmonoid B :=
+    hs.mono fun t ↦ (powMulEquiv (B t).obj p).map_eq_one_iff.mp
+  exact ⟨.mk y ⟨s, hs_mem⟩, mk_pow ..⟩
+
+/-- If pushing forward `z` along each `ψ t : a → B t` stays nonzero along a nonempty directed order,
+then pushing forward to `Localization (eventuallyOneSubmonoid B)` also keeps `z` nonzero. -/
+private lemma tensorPush_localization_eventuallyOne_ne_zero {ι : Type} [Preorder ι] [Nonempty ι]
+    [IsDirectedOrder ι] {B : ι → PerfectAlg p S} {ψ : ∀ t, a.obj →ₐ[S] (B t).obj}
+    (h_ne : ∀ t, tensorPush (ψ t).toLinearMap z ≠ 0) :
+    tensorPush ((algHom S _ (Localization (eventuallyOneSubmonoid B))).comp (.pi ψ)).toLinearMap z
+      ≠ 0 := by
+  intro h_zero
+  -- If `z` died, then by flat base change some `s ∈ eventuallyOneSubmonoid B` would kill its image
+  -- over the product; project to a factor where `s t = 1`.
+  let M := eventuallyOneSubmonoid B
+  let Ψ : a.obj →ₐ[S] ∀ t, (B t).obj := .pi ψ
+  have h1 := one_tmul_eq_zero_of_tensorPush (Φ := perfectAlmostCoeff N)
+    (V := ∀ t, (B t).obj) (A := Localization M) φ (tensorPush Ψ.toLinearMap z)
+    (tensorPush_comp.symm.trans h_zero)
+  obtain ⟨s, hs : tensorPush (mulLeft S s.val) (tensorPush Ψ.toLinearMap z) = 0⟩ :=
+    (IsLocalizedModule.eq_zero_iff M
+      (TensorProduct.mk (∀ t, (B t).obj) (Localization M) _ 1)).mp h1
+  obtain ⟨t, ht : s.val t = 1⟩ := (atTop_neBot (α := ι)).nonempty_of_mem s.property
+  have h_factor : (ψ t).toLinearMap = proj t ∘ₗ mulLeft S s.val ∘ₗ Ψ.toLinearMap := by
+    ext x
+    simp only [Ψ, LinearMap.comp_apply, AlgHom.toLinearMap_apply, AlgHom.pi_apply,
+      LinearMap.mulLeft_apply, LinearMap.proj_apply, Pi.mul_apply, ht, one_mul]
+  apply h_ne t
+  rw [h_factor, tensorPush_comp, tensorPush_comp, hs, map_zero]
+
 /-- Let z be a class in H^n(Q, D ↦ a ⊗_S D ⊗ N ⊗ 𝔪), Q = `New.Variety.relFreeAbOfHom φ`, and c a
 non-empty chain of relations on a, each t in c of the form f, g ↦ ψ_t(f) ∣ ψ_t(g) for a map
 ψ_t: a → B_t of perfect S-algebras whose push-forward keeps z nonzero. Then some map χ: a → L of
@@ -464,49 +514,21 @@ private lemma exists_tensorPush_ne_zero_of_isChain {c : Set (a.obj → a.obj →
       tensorPush χ.toLinearMap z ≠ 0 ∧ ∀ s ∈ c, s ≤ fun f g : a.obj ↦ χ f ∣ χ g := by
   classical
   -- `L` is the localisation of `∏ B t` at the families that are eventually one.
-  let M : Submonoid (∀ t, (B t).obj) :=
-    { carrier := {y | ∀ᶠ t in atTop, y t = 1}
-      mul_mem' hx hy := hx.mp (hy.mono (by simp +contextual))
-      one_mem' := by simp }
-  have h_frob : Bijective fun y : ∀ t, (B t).obj ↦ y ^ p :=
-    Bijective.piMap fun t ↦ (B t).property.bijective_frobenius
-  -- It is perfect, as the `p`-th root of an element of `M` is again eventually one.
-  have h_perf : PerfectRing (Localization M) p := by
-    have h_reduced : IsReduced (∀ t, (B t).obj) := isReduced_of_perfectRing ⟨h_frob⟩
-    refine perfectRing_of_pow_surjective natCast_eq_zero_of_algebra_oFlat fun x ↦ x.ind ?_
-    rintro ⟨y, s, hs⟩
-    obtain ⟨y, rfl⟩ : ∃ r : ∀ t, (B t).obj, r ^ p = y := h_frob.surjective y
-    obtain ⟨s, rfl⟩ : ∃ r : ∀ t, (B t).obj, r ^ p = s := h_frob.surjective s
-    have hs_mem : s ∈ M := hs.mono fun t ↦ (powMulEquiv (B t).obj p).map_eq_one_iff.mp
-    exact ⟨.mk y ⟨s, hs_mem⟩, mk_pow ..⟩
+  let M := eventuallyOneSubmonoid B
   let Ψ : a.obj →ₐ[S] ∀ t, (B t).obj := .pi ψ
-  refine ⟨⟨.of S (Localization M), h_perf⟩, (algHom S _ (Localization M)).comp Ψ,
-    fun h_zero ↦ ?_, fun s hs f g hfg ↦ ?_⟩
-  · -- If `z` died, then by flat base change some `s ∈ M` would kill its image over the product;
-    -- project to a factor where `s t = 1`.
-    have h1 := one_tmul_eq_zero_of_tensorPush (Φ := perfectAlmostCoeff N)
-      (V := ∀ t, (B t).obj) (A := Localization M) φ (tensorPush Ψ.toLinearMap z)
-      (tensorPush_comp.symm.trans h_zero)
-    obtain ⟨s, hs : tensorPush (mulLeft S s.val) (tensorPush Ψ.toLinearMap z) = 0⟩ :=
-      (IsLocalizedModule.eq_zero_iff M
-        (TensorProduct.mk (∀ t, (B t).obj) (Localization M) _ 1)).mp h1
-    have h_neBot : (atTop : Filter c).NeBot :=
-      atTop_neBot_iff.mpr ⟨hc_nonempty.to_subtype, hc_chain.directedOn.isDirectedOrder⟩
-    obtain ⟨t, ht : s.val t = 1⟩ := h_neBot.nonempty_of_mem s.property
-    have h_factor : (ψ t).toLinearMap = proj t ∘ₗ mulLeft S s.val ∘ₗ Ψ.toLinearMap := by
-      ext x
-      simp only [Ψ, LinearMap.comp_apply, AlgHom.toLinearMap_apply, AlgHom.pi_apply,
-        LinearMap.mulLeft_apply, LinearMap.proj_apply, Pi.mul_apply, ht, one_mul]
-    apply h_ne t
-    rw [h_factor, tensorPush_comp, tensorPush_comp, hs, map_zero]
-  · -- As `ψ t f ∣ ψ t g` for `t ≥ s`, the indicator `e` of the `t` where this holds lies in `M`.
-    have h_large (t : c) (ht : s ≤ t) : ψ t f ∣ ψ t g := by
-      rw [h_eq t] at ht
-      exact ht f g hfg
-    let e : ∀ t, (B t).obj := fun t ↦ if ψ t f ∣ ψ t g then 1 else 0
-    have he : e ∈ M := (eventually_ge_atTop ⟨s, hs⟩).mono fun t ht ↦ ite_eq_left (h_large t ht)
-    have h_dvd : Ψ f ∣ e * Ψ g := pi_dvd_iff.mpr fun t ↦ by simp [Ψ, e, apply_ite (ψ t f ∣ ·)]
-    exact (monoidOf M).map_dvd_map.mpr ⟨e, he, h_dvd⟩
+  have : Nonempty c := hc_nonempty.to_subtype
+  have : IsDirectedOrder c := hc_chain.directedOn.isDirectedOrder
+  refine ⟨⟨.of S (Localization M), perfectRing_localization_eventuallyOne B⟩,
+    (algHom S _ (Localization M)).comp Ψ,
+    tensorPush_localization_eventuallyOne_ne_zero φ h_ne, fun s hs f g hfg ↦ ?_⟩
+  -- As `ψ t f ∣ ψ t g` for `t ≥ s`, the indicator `e` of the `t` where this holds lies in `M`.
+  have h_large (t : c) (ht : s ≤ t) : ψ t f ∣ ψ t g := by
+    rw [h_eq t] at ht
+    exact ht f g hfg
+  let e : ∀ t, (B t).obj := fun t ↦ if ψ t f ∣ ψ t g then 1 else 0
+  have he : e ∈ M := (eventually_ge_atTop ⟨s, hs⟩).mono fun t ht ↦ ite_eq_left (h_large t ht)
+  have h_dvd : Ψ f ∣ e * Ψ g := pi_dvd_iff.mpr fun t ↦ by simp [Ψ, e, apply_ite (ψ t f ∣ ·)]
+  exact (monoidOf M).map_dvd_map.mpr ⟨e, he, h_dvd⟩
 
 /-- Let φ: b → d be a map of perfect S-algebras, a a perfect S-algebra, N an O^♭-module,
 Q = ℤ[h_b]/ℤ[im h_d] (`New.Variety.relFreeAbOfHom φ`) and z ≠ 0 a class in H^n(Q, D ↦ a ⊗_S
