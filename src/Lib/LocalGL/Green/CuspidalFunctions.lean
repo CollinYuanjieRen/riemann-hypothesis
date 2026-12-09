@@ -77,13 +77,6 @@ variable {k V K : Type*} [Field k] [Finite k] [AddCommGroup V] [Module k V] [Mod
 subspaces `W` is `1` in dimension `0` and `0` otherwise. -/
 lemma moebius_mul_constOne : moebius * constOne = (1 : Hall k) := by grind [isUnit_constOne]
 
-/-- At the class of `g`, the sum of `μ (g|W)` over the `g`-stable subspaces `W` is the value of the
-unit `1` of `New.Hall k` at the class of `g`. -/
-lemma sum_moebius_simClassOf_endOnSub :
-    ∑ W : StableSubspace g, moebius (simClassOf W.endOnSub) = (1 : Hall k) (simClassOf g) := by
-  rw [← moebius_mul_constOne]
-  simp [mul_simClassOf, finsum_eq_sum_of_fintype]
-
 private lemma hallEquiv_moebius :
     hallEquiv (moebius : Hall k) = TauCeti.HallAlgebra.moebius :=
   TauCeti.HallAlgebra.isUnit_constOne.mul_right_cancel <| by
