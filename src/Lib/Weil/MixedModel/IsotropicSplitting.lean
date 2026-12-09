@@ -481,6 +481,8 @@ lemma iCoord_mul_kAdelic : D.iCoord * D.kAdelic = 0 := by
   simpa [iCoord, kAdelic, iAdelic, ratMap, Matrix.mul_assoc, D.gram_ik] using
     congrArg (fun M ↦ stdForm E s₀ * (V₀.x.valᴴ * M)) (V.gram_at_point_eq_map D.i D.k)
 
+/-- Orthogonality of the `V₀`-coordinate projection `D.iCoord` against the isotropic
+frame `D.lAdelic`, dual to `iCoord_mul_kAdelic`. -/
 lemma iCoord_mul_lAdelic : D.iCoord * D.lAdelic = 0 :=
   D.symm.iCoord_mul_kAdelic
 

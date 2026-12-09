@@ -77,8 +77,6 @@ open MeasureTheory Matrix Finset Fintype Filling RealPlace DiscreteSeries Norms.
 
 variable {P : Parameters} (D : Data P)
 
-lemma card_X₀ : Fintype.card (D.X 0) = D.k := by grind [card_X, n]
-
 /-- Existence of an orthonormal frame with the signs of `Y₀`. -/
 lemma nonempty_unitarySignFrameY : Nonempty (UnitarySignFrame D.shape (D.signsY 0 ·)) := by
   -- For a string of length `2 ϱ + 1`, `exists_conjTranspose_mul_gradedGram_mul_eq_signMatrix` asks
@@ -399,7 +397,7 @@ private lemma exists_stationary_besselBallVolume_le (v : D.Φ) {l : HCParam (D.s
 
 /-- A cut pair `(F, besselCut D.b F)` for an irreducible representation `rep`, fixed by convolution
 with the discrete-series kernel of `l = toHCParam (D.signsY 0 ·) (D.paramW v)`, satisfies the Schur
-bound for all `P ≥ D.b ^ 5` and admits local bounds (`Floors.HasLocalBounds`). -/
+bound for all `P ≥ D.b ^ 5` and admits local bounds (`New.HasLocalBounds`). -/
 private lemma hasSchurBound_and_exists_hasLocalBounds (v : D.Φ)
     {l : HCParam (fun i : D.shape.BesselIndex ↦ D.signsY 0 i)}
     (hl : l = toHCParam _ (D.paramW v))
@@ -423,7 +421,7 @@ private lemma hasSchurBound_and_exists_hasLocalBounds (v : D.Φ)
       HasSchurBound F rep P (.ofReal l.formalDegree⁻¹ * card I) := by
     rw [← hF_norm]
     exact hF.hasSchurBound_of_convolve_eq h_gap h_abs' hF_int P hF_fix
-      (D.le_of_hasLogBound.trans hP)
+      ((D.le_of_hasLogBound (by scale_split D)).trans hP)
   have h_const : l.formalDegree * D.shape.scaledVolumeRatio ≤ D.b ^ (4 * D.shape.r ^ 2) := by
     grw [h_deg, D.weylDimensionPoly_mul_scaledVolumeRatio_le v h_abs]
   -- The local bounds use the norm of the matrix coefficient of `F` and the volume of balls.
@@ -433,8 +431,9 @@ private lemma hasSchurBound_and_exists_hasLocalBounds (v : D.Φ)
     rw [← hF_norm]
     exact hF.lintegral_enorm_sq_integral_inner_translate h_gap hF_int hF_fix
   exact Floors.exists_hasLocalBounds_of_isCutBessel ⟨h_tail, D.realPlaceSizes, h_irred⟩ h_deg_pos
-    h_coeff.le h_const (fun _ ↦ formalDegree_mul_volume_ball_le h_gap h_abs' D.le_of_hasLogBound
-      D.le_of_hasLogBound) D.nat_le_of_hasLogBound
+    h_coeff.le h_const (fun _ ↦ formalDegree_mul_volume_ball_le h_gap h_abs'
+      (D.le_of_hasLogBound (by scale_split D)) (D.le_of_hasLogBound (by scale_split D)))
+    (D.nat_le_of_hasLogBound (by scale_split D))
 
 /-- **Bessel functions at a real place**: for each infinite place `v : D.Φ` of the field of `D`
 there is a Bessel system `B : BesselSystem D.shape D.b D.f`. Such a system is a full Bessel function

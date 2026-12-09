@@ -636,12 +636,11 @@ lemma exists_schur_eq_symPowMatrix {P : Parameters} {D : Data P} (q : D.X 0 ≃ 
         (i j : WeylIndex (D.X 0) fun _ : Unit ↦ D.columnCount τ),
         c ^ b * schur (fun _ : Unit ↦ D.columnCount τ) (fun _ : Unit ↦ z) i j =
           symPowMatrix b (c • zᵀ.submatrix q.symm q.symm) (ψ j) (ψ i) := by
-  have h_card : Fintype.card (D.X 0) = D.k := by simpa using Fintype.card_congr q
   have h_row : ∀ i > 0, i < Fintype.card (D.X 0) → D.columnCount τ i = if i = 1 then b else 0 := by
     -- by the definition of the weight `D.columnCount`, given the value `hb` of `b`
-    grind only [columnCount]
+    grind only [columnCount, D.card_X₀]
   exact exists_equiv_schur_one_row_eq_symPowMatrix q.symm
-    ((D.nat_le_of_hasLogBound (by scale_grind D)).trans_eq h_card.symm) h_row
+    ((D.nat_le_of_hasLogBound (by scale_grind D)).trans_eq D.card_X₀.symm) h_row
 
 /-- Let `q` number the `D.k` coordinates `D.X 0`, and let `t` number a set `Q` of a-places among the
 infinite places `D.Φ` of `D.E`. At an a-place the weight `D.columnCount` is one row of length
@@ -663,14 +662,8 @@ lemma exists_weylIndex_equiv {P : Parameters} {D : Data P} {N : ℕ} [NeZero N] 
             kroneckerPi
               (fun s : ZMod N ↦ symPowMatrix D.a (c s • (z (t s))ᵀ.submatrix q.symm q.symm))
               (J j).1 (J i).1 := by
-  have h_place (s : ZMod N) :
-      ∃ ψ : WeylIndex (D.X 0) (fun _ : Unit ↦ D.columnCount (t s).val) ≃ Monomials (Fin D.k) D.a,
-        ∀ (c : ℂ) (z : Matrix (D.X 0) (D.X 0) ℂ)
-          (i j : WeylIndex (D.X 0) fun _ : Unit ↦ D.columnCount (t s).val),
-          c ^ D.a * schur (fun _ : Unit ↦ D.columnCount (t s).val) (fun _ : Unit ↦ z) i j =
-            symPowMatrix D.a (c • zᵀ.submatrix q.symm q.symm) (ψ j) (ψ i) :=
-    exists_schur_eq_symPowMatrix q (ite_eq_left (h_aPlace s))
-  choose ψ hψ using h_place
+  -- Choose the Schur-to-symmetric-power index equivalence at each selected place.
+  choose ψ hψ using fun s ↦ exists_schur_eq_symPowMatrix q (ite_eq_left (h_aPlace s))
   let J : WeylIndex (D.X 0) D.columnCount ≃
       Exponents N D.k D.a × WeylIndex (D.X 0) fun τ : {τ : D.Φ // ¬Q τ} ↦ D.columnCount τ :=
     (Equiv.piEquivPiSubtypeProd Q _).trans
