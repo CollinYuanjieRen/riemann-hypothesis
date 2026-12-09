@@ -645,8 +645,6 @@ lemma add_rowUnit_eq {q' : projLine B'} {a : Bˣ} {b : B'ˣ}
 /-- The point (x : 1) of the projective line over B. -/
 def affinePt (x : B) : projLine B := ⟨⟦(x - 1, 1)⟧⟩
 
-/-- Functoriality of `affinePt`: `projLine.map f (affinePt x) = affinePt (f x)`, used in
-`basePt`, `affineToLines`, and `rootPairsToProdLine`. -/
 lemma map_affinePt (x : B) : projLine.map f (affinePt x) = affinePt (f x) := by
   change (⟨⟦(f (x - 1), f 1)⟧⟩ : projLine B') = affinePt (f x)
   simp [affinePt]

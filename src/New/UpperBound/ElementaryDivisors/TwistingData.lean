@@ -72,8 +72,6 @@ def twoBlock (k r : ℕ) (b : Fin k) : ℕ := if (b : ℕ) < r then 0 else 1
 the square root of `p`. It is the unit in which later files state their thresholds for defects. -/
 def defectThreshold (k c : ℕ) : ℕ := 3 * k * c
 
-/-- Lower bound `3 * c ≤ defectThreshold k c` for `0 < k`, used in
-`allEdgesForms_le_defectConditions_of_threshold_le`. -/
 lemma three_mul_le_defectThreshold {k : ℕ} (hk : 0 < k) (c : ℕ) : 3 * c ≤ defectThreshold k c :=
   Nat.mul_le_mul_right c (Nat.le_mul_of_pos_right 3 hk)
 
@@ -230,8 +228,6 @@ lemma frobenius_pow_congr (x : W) : (T.p : R) ∣ T.embedding (s + n) x - T.embe
 variable {n r i a a' g x}
 
 omit [NeZero N] in
-/-- Non-vanishing of `T.sqrtPrime` in characteristic zero, used in `Edges.lean` and
-`ElementaryDivisorTheorem.lean` to cancel powers of `T.sqrtPrime`. -/
 lemma sqrtPrime_ne_zero [CharZero R] : T.sqrtPrime ≠ 0 := by
   intro hw
   have hp : (T.p : R) = 0 := by simp [← T.sqrtPrime_sq, hw]
@@ -370,7 +366,6 @@ lemma letterRep_map : (T.map φ).letterRep n g = (T.letterRep n g).map φ := by
   simp only [letterRep_apply, map_kroneckerPi, ← symPowMatrix_map]
   rfl
 
-/-- Index-shift identity in `ZMod N` used to simplify Frobenius-cycle exponent sums. -/
 @[simp]
 lemma one_add_val_sub_one_sub : 1 + (s - 1 - i).val = if s = i then N else (s - i).val := by
   zify

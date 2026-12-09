@@ -249,8 +249,6 @@ def hermitianPart (b : Matrix Unit Unit (𝔸 E)) : selfAdjoint (Matrix Unit Uni
 def radicalPoint (p : RadicalCoord E r) : G E t' := X.radicalElement p.1 p.2.val
 
 omit [WeilData E] in
-/-- Explicit formula `(hermitianPart b).val = toAdele (2⁻¹ : E) • (b + bᴴ)`, used in
-`hermitianPart_add`, `hermitianPart_selfAdjoint`, and `radicalPoint_hermitianPart`. -/
 lemma coe_hermitianPart (b : Matrix Unit Unit (𝔸 E)) :
     (hermitianPart b).val = toAdele (2⁻¹ : E) • (b + bᴴ) := by
   simp [hermitianPart, star_eq_conjTranspose, star_toAdele, smul_add]
@@ -337,8 +335,6 @@ lemma radicalElement_mem_radicalSubgroup (c : Matrix r Unit (𝔸 E)) (b : Matri
     X.radicalElement c b ∈ radicalSubgroup X :=
   (mem_radicalSubgroup_iff X _).2 ⟨c, b, rfl⟩
 
-/-- Closedness of `radicalSubgroup X` in `G E t'`, needed to equip the radical with its
-Haar measure and quotient structure. -/
 lemma isClosed_radicalSubgroup : IsClosed (radicalSubgroup X : Set (G E t')) :=
   (isClosedEmbedding_radicalPoint X).isClosed_range
 

@@ -90,8 +90,6 @@ homomorphisms. -/
 noncomputable def oddClassBound : ℕ :=
   (exists_length_shaOdd_le D.cyclotomicConductor D.t D.E D.algebraMap_mem_cycloField).choose
 
-/-- Nonvanishing of `oddClassBound D`, used in `ellVal_add_le_of_addVal_le`
-(`RibetElement.lean`) to apply `ellVal_natCast`. -/
 lemma oddClassBound_ne_zero : oddClassBound D ≠ 0 :=
   (exists_length_shaOdd_le D.cyclotomicConductor D.t D.E D.algebraMap_mem_cycloField).choose_spec.1
 
@@ -136,8 +134,6 @@ lemma denominatorError_eq_natCast :
           ℝ≥0∞) := by
   simp [denominatorError]
 
-/-- Finiteness `denominatorError D ℓ ≠ ⊤` in `ℝ≥0∞`, used in
-`add_denominatorError_le_mul_clearingBound`. -/
 lemma denominatorError_ne_top : denominatorError D ℓ ≠ ⊤ :=
   (denominatorError_eq_natCast D ℓ).trans_ne (ENNReal.natCast_ne_top _)
 
