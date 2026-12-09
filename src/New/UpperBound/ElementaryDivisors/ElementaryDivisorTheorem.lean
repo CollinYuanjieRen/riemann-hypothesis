@@ -280,6 +280,8 @@ def regroup (J : I ≃ L × H) : ((H × X) × L → O) →ₗ[O] X → I → O :
 lemma regroup_apply (J : I ≃ L × H) (F : (H × X) × L → O) (x : X) (i : I) :
     regroup J F x i = F (((J i).2, x), (J i).1) := rfl
 
+/-- Surjectivity of `regroup J : ((H × X) × L → O) → X → I → O` for `J : I ≃ L × H`,
+used in `elementary_divisors`. -/
 lemma regroup_surjective (J : I ≃ L × H) :
     Surjective (regroup J : ((H × X) × L → O) → X → I → O) :=
   fun G ↦ ⟨fun ((h, x), l) ↦ G x (J.symm (l, h)), by simp [funext_iff, regroup_apply]⟩
