@@ -210,6 +210,19 @@ abbrev jetTangent {T : FGModuleCat k} (v : W.obj (CommAlgCat.of k (TrivSqZeroExt
     (φ : T) : W.obj (CommAlgCat.of k k[ε]) :=
   W.map (ofHom (TrivSqZeroExt.map (Dual.eval k T φ))) v
 
+/-- Two `k[ε]`-morphisms from the coordinate ring of an étale chart that share the same base point
+and the same `ε`-coordinates are equal. -/
+private lemma EtaleChart.eq_of_fst_eq_of_snd_eq {X : CommAlg E ⥤ Type 1} (A : EtaleChart d X)
+    {α β : A.coordRing ⟶ (restrictAlg E k).obj (CommAlgCat.of k k[ε])}
+    (h_base : α ≫ (restrictAlg E k).map SqZeroExt.fst = β ≫ (restrictAlg E k).map SqZeroExt.fst)
+    (h_coord : (fun i : Fin d ↦ (α (A.coordinate i)).snd) =
+      fun i : Fin d ↦ (β (A.coordinate i)).snd) :
+    α = β := by
+  have h_sq : IsSquareZero ((restrictAlg E k).map (fst (M := k))) :=
+    fst_surjective_and_kerIdeal_sq_eq_bot (k := k) (M := k)
+  exact A.lift_unique h_sq h_base fun i ↦
+    TrivSqZeroExt.ext (ConcreteCategory.congr_hom h_base (A.coordinate i)) (congrFun h_coord i)
+
 section
 variable {X : CommAlg E ⥤ Type 1} (A : EtaleChart d X) {T : FGModuleCat k} (hT : finrank k T = d)
   (v : (restrictAlg E k ⋙ X).obj (CommAlgCat.of k (TrivSqZeroExt k (Dual k T))))
@@ -219,35 +232,21 @@ variable {X : CommAlg E ⥤ Type 1} (A : EtaleChart d X) {T : FGModuleCat k} (hT
 include hT hv h_inj
 
 /-- Let `v` be a jet of `X` with values in `k ⊕ T*`, where `T` has dimension `d`, whose base point
-lies in a chart `A` with `d` coordinates, and whose tangent vectors in distinct directions are
-distinct. Then every tangent vector at the base point is one of these, and the coordinates of the
-tangent vector in the direction `φ` are `D φ` for a linear isomorphism `D : T ≃ kᵈ`. Here `X` is
-a functor on `E`-algebras, read on `k`-algebras through `restrictAlg E k`. -/
-lemma EtaleChart.tangent_mem_range_of_jet :
-    (∀ w : (restrictAlg E k ⋙ X).obj (CommAlgCat.of k k[ε]),
-      (restrictAlg E k ⋙ X).map SqZeroExt.fst w = (restrictAlg E k ⋙ X).map SqZeroExt.fst v →
-        w ∈ range (jetTangent v)) ∧
+lies in a chart `A` and whose tangent vectors in distinct directions are distinct. Then there is a
+linear isomorphism `D : T ≃ kᵈ` such that every `α` representing `jetTangent v φ` in the chart has
+`ε`-parts of its coordinates equal to `D φ`. -/
+lemma EtaleChart.exists_linearEquiv_coordinate_jetTangent :
     ∃ D : T ≃ₗ[k] (Fin d → k), ∀ (φ : T) (α :
       A.coordRing ⟶ (restrictAlg E k).obj (CommAlgCat.of k k[ε])),
       X.map α A.point = jetTangent v φ → (fun i : Fin d ↦ (α (A.coordinate i)).snd) = D φ := by
-  -- By definition, `IsSquareZero` of the projection `k ⊕ M → k` is the statement of
+  -- By definition, `IsSquareZero` of the projection `k ⊕ T* → k` is the statement of
   -- `fst_surjective_and_kerIdeal_sq_eq_bot`.
-  have h_sq {M : Type} [AddCommGroup M] [Module k M] [Module kᵐᵒᵖ M] [IsCentralScalar k M] :
-      IsSquareZero ((restrictAlg E k).map (fst (M := M))) :=
-    fst_surjective_and_kerIdeal_sq_eq_bot (k := k) (M := M)
+  have h_sq : IsSquareZero ((restrictAlg E k).map (fst (M := Dual k T))) :=
+    fst_surjective_and_kerIdeal_sq_eq_bot (k := k) (M := Dual k T)
   -- The chart is open and contains the base point of `v`, so it contains `v`: `v` is given by a
   -- map `γ` from the ring of the chart.
   obtain ⟨⟨γ : A.coordRing ⟶ (restrictAlg E k).obj (.of k (TrivSqZeroExt k (Dual k T)))⟩,
     (rfl : X.map γ A.point = v)⟩ := A.isOpenSubfunctor.mem_of_isSquareZero _ h_sq v hv
-  -- The coordinates being étale, a tangent vector is determined by its base point and its
-  -- coordinates.
-  have h_uniq {α β : A.coordRing ⟶ (restrictAlg E k).obj (.of k k[ε])}
-      (h_base : α ≫ (restrictAlg E k).map fst = β ≫ (restrictAlg E k).map fst)
-      (h_coord : (fun i : Fin d ↦ (α (A.coordinate i)).snd) =
-        fun i : Fin d ↦ (β (A.coordinate i)).snd) :
-      α = β := by
-    exact A.lift_unique h_sq h_base fun i ↦
-      TrivSqZeroExt.ext (ConcreteCategory.congr_hom h_base (A.coordinate i)) (congrFun h_coord i)
   -- The tangent vector of `v` in the direction `φ` is given by the map `g φ`; all of them have the
   -- base point of `v`.
   let g (φ : T) : A.coordRing ⟶ (restrictAlg E k).obj (.of k k[ε]) :=
@@ -269,28 +268,13 @@ lemma EtaleChart.tangent_mem_range_of_jet :
     exact snd_map (Dual.eval k T φ) _
   have hL : Function.Injective L := by
     intro φ ψ h_eq
-    have hg : g φ = g ψ := h_uniq ((hg_base φ).trans (hg_base ψ).symm)
+    have hg : g φ = g ψ := A.eq_of_fst_eq_of_snd_eq ((hg_base φ).trans (hg_base ψ).symm)
       (by rw [hL_coord, hL_coord, h_eq])
     apply h_inj
     rw [h_jet_eq φ, h_jet_eq ψ, hg]
-  let D : T ≃ₗ[k] (Fin d → k) :=
-    L.linearEquivOfInjective hL (hT.trans (Module.finrank_fin_fun k).symm)
-  refine ⟨fun w hw ↦ ?_, D, fun φ α hα ↦ ?_⟩
-  · -- A tangent vector `w` at the base point is given by a map `α`; it is `g φ` for the `φ` with
-    -- the coordinates of `α`.
-    obtain ⟨⟨α : A.coordRing ⟶ (restrictAlg E k).obj (.of k k[ε])⟩, (rfl : X.map α A.point = w)⟩ :=
-      A.isOpenSubfunctor.mem_of_isSquareZero _ h_sq w (mem_of_eq_of_mem hw hv)
-    obtain ⟨φ, hφ⟩ := D.surjective fun i : Fin d ↦ (α (A.coordinate i)).snd
-    have h_base_eq : α ≫ (restrictAlg E k).map fst = γ ≫ (restrictAlg E k).map fst := by
-      apply A.injective
-      change X.map (α ≫ (restrictAlg E k).map fst) A.point =
-        X.map (γ ≫ (restrictAlg E k).map fst) A.point
-      rw [X.map_comp_apply, X.map_comp_apply]
-      exact hw
-    obtain rfl : g φ = α := h_uniq ((hg_base φ).trans h_base_eq.symm) ((hL_coord φ).trans hφ)
-    exact ⟨φ, h_jet_eq φ⟩
-  · obtain rfl : α = g φ := A.injective _ (hα.trans (h_jet_eq φ))
-    exact hL_coord φ
+  refine ⟨L.linearEquivOfInjective hL (hT.trans (Module.finrank_fin_fun k).symm), fun φ α hα ↦ ?_⟩
+  obtain rfl : α = g φ := A.injective _ (hα.trans (h_jet_eq φ))
+  exact hL_coord φ
 
 /-- Let `v` be a jet of `X` with values in `k ⊕ T*`, where `T` has dimension `d`, whose base point
 lies in a chart `A` and whose tangent vectors in distinct directions are distinct. Then every
@@ -299,17 +283,46 @@ lemma EtaleChart.mem_range_jetTangent_of_injective
     (w : (restrictAlg E k ⋙ X).obj (CommAlgCat.of k k[ε]))
     (hw : (restrictAlg E k ⋙ X).map SqZeroExt.fst w = (restrictAlg E k ⋙ X).map SqZeroExt.fst v) :
     w ∈ range (jetTangent v) := by
-  exact (A.tangent_mem_range_of_jet hT v hv h_inj).left w hw
+  -- Use the coordinate isomorphism `D` to pick the direction `φ` matching the `ε`-coordinates of
+  -- `w`; by étale uniqueness in `A`, `jetTangent v φ` equals `w`.
+  obtain ⟨D, hD⟩ := A.exists_linearEquiv_coordinate_jetTangent hT v hv h_inj
+  have h_sq : IsSquareZero ((restrictAlg E k).map (fst (M := k))) :=
+    fst_surjective_and_kerIdeal_sq_eq_bot (k := k) (M := k)
+  obtain ⟨⟨α : A.coordRing ⟶ (restrictAlg E k).obj (.of k k[ε])⟩, (rfl : X.map α A.point = w)⟩ :=
+    A.isOpenSubfunctor.mem_of_isSquareZero _ h_sq w (mem_of_eq_of_mem hw hv)
+  obtain ⟨φ, hφ⟩ := D.surjective fun i : Fin d ↦ (α (A.coordinate i)).snd
+  have h_jet_base :
+      (restrictAlg E k ⋙ X).map SqZeroExt.fst (jetTangent v φ) =
+        (restrictAlg E k ⋙ X).map SqZeroExt.fst v := by
+    have h_fst_map : ofHom (map (Dual.eval k T φ)) ≫ SqZeroExt.fst = SqZeroExt.fst :=
+      congrArg CommAlgCat.ofHom (TrivSqZeroExt.fstHom_comp_map (Dual.eval k T φ))
+    rw [jetTangent, ← Functor.map_comp_apply, h_fst_map]
+  obtain ⟨⟨β : A.coordRing ⟶ (restrictAlg E k).obj (.of k k[ε])⟩,
+      (hβ : X.map β A.point = jetTangent v φ)⟩ :=
+    A.isOpenSubfunctor.mem_of_isSquareZero _ h_sq (jetTangent v φ) (mem_of_eq_of_mem h_jet_base hv)
+  have h_base_eq : β ≫ (restrictAlg E k).map fst = α ≫ (restrictAlg E k).map fst := by
+    apply A.injective
+    change X.map (β ≫ (restrictAlg E k).map fst) A.point =
+      X.map (α ≫ (restrictAlg E k).map fst) A.point
+    rw [X.map_comp_apply, X.map_comp_apply, hβ]
+    exact h_jet_base.trans hw.symm
+  obtain rfl : β = α := A.eq_of_fst_eq_of_snd_eq h_base_eq ((hD φ β hβ).trans hφ)
+  exact ⟨φ, hβ.symm⟩
 
 /-- Let `v` be a jet of `X` with values in `k ⊕ T*`, where `T` has dimension `d`, whose base point
-lies in a chart `A` and whose tangent vectors in distinct directions are distinct. Then there is a
-linear isomorphism `D : T ≃ kᵈ` such that every `α` representing `jetTangent v φ` in the chart has
-`ε`-parts of its coordinates equal to `D φ`. -/
-lemma EtaleChart.exists_linearEquiv_coordinate_jetTangent :
+lies in a chart `A` with `d` coordinates, and whose tangent vectors in distinct directions are
+distinct. Then every tangent vector at the base point is one of these, and the coordinates of the
+tangent vector in the direction `φ` are `D φ` for a linear isomorphism `D : T ≃ kᵈ`. Here `X` is
+a functor on `E`-algebras, read on `k`-algebras through `restrictAlg E k`. -/
+lemma EtaleChart.tangent_mem_range_of_jet :
+    (∀ w : (restrictAlg E k ⋙ X).obj (CommAlgCat.of k k[ε]),
+      (restrictAlg E k ⋙ X).map SqZeroExt.fst w = (restrictAlg E k ⋙ X).map SqZeroExt.fst v →
+        w ∈ range (jetTangent v)) ∧
     ∃ D : T ≃ₗ[k] (Fin d → k), ∀ (φ : T) (α :
       A.coordRing ⟶ (restrictAlg E k).obj (CommAlgCat.of k k[ε])),
-      X.map α A.point = jetTangent v φ → (fun i : Fin d ↦ (α (A.coordinate i)).snd) = D φ := by
-  exact (A.tangent_mem_range_of_jet hT v hv h_inj).right
+      X.map α A.point = jetTangent v φ → (fun i : Fin d ↦ (α (A.coordinate i)).snd) = D φ :=
+  ⟨A.mem_range_jetTangent_of_injective hT v hv h_inj,
+    A.exists_linearEquiv_coordinate_jetTangent hT v hv h_inj⟩
 
 end
 
