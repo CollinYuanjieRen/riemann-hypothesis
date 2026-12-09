@@ -1144,11 +1144,9 @@ lemma exists_isDualPairing_of_isHCParam [Nonempty n] (hl : IsHCParam κ e l)
   case left_inverse =>
     -- The matrix `F` of Fock pairings inverts `G` up to the hook number, and `J'` inverts `J`.
     let F := fockPairingMatrix (fun _ ↦ n) κ'
-    have h_fock : Fᵀ * G = hookNumber κ' (rankAt fun _ ↦ n) • 1 :=
-      transpose_injective (by simp [F, G, weylGram_isSymm.eq, weylGram_mul_fockPairing])
     have h_left : J' * Fᵀ * A = hookNumber κ' (rankAt fun _ ↦ n) • 1 := by
-      rw [Matrix.mul_assoc, ← Fᵀ.mul_assoc, h_fock, smul_mul, Matrix.one_mul, J'.mul_smul,
-        h_left_inv]
+      rw [Matrix.mul_assoc, ← Fᵀ.mul_assoc, fockPairingMatrix_transpose_mul_weylGram,
+        smul_mul, Matrix.one_mul, J'.mul_smul, h_left_inv]
     refine ⟨J' * Fᵀ, fun v ↦ ?_⟩
     rw [← map_intCast_mul_mulVec, h_left]
     simp [← diagonal_intCast]

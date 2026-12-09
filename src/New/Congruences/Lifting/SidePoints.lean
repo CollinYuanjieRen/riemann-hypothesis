@@ -13,13 +13,15 @@ import Lib.PadicHodge.Kisin.FrameTheorem
 
 This file defines windows of integers in which the jumps of lattices in a Kummer chart are required
 to lie. It defines the gap condition that `p` divides no non-zero integer near 0, `b` or `-b`, and
-it bounds sums of `p`-adic valuations over two windows. For one side it defines deep elements of
-the extension, operators of a given cost and points of the extension over constants, and moves
-points by Frobenius. It also defines pairings of sides and the standard points, stops and rule
-bound used by the walk.
+the notion of a generic far window; it bounds sums of `p`-adic valuations over two windows. For one
+side it defines deep elements of the extension, operators of a given cost and points of the
+extension over constants, and moves points by Frobenius. It also defines pairings of sides and the
+standard points, stops and rule bound used by the walk.
 
 ## Main definitions and results
 
+* `New.Lift.IsGenericWindow`: the far window `[b, b + W]` ends at least `η` below `(p - 3) a`,
+  starts above `2 (a + η + W)`, and satisfies the gap condition.
 * `New.Lift.KummerChart.PairingSide.pointsOver`: points of the extension over `p ^ e c`, with
   orders and a depth.
 * `New.Lift.KummerChart.PairingSide.pointsOver_nonempty_of_killsCokernel`,
@@ -80,6 +82,17 @@ lemma NoMultipleNear.eq_zero_of_dvd {p n : ℕ} {b y : ℤ} (h_gap : NoMultipleN
     (hy : y ∈ twoWindows n b ∪ twoWindows n (-b)) (h_dvd : (p : ℤ) ∣ y) : y = 0 := by
   by_contra hy_ne
   exact h_gap y hy_ne (by grind) h_dvd
+
+/-- The far window `[b, b + W]` is generic for the prime `p`, the exponent `a` and the low window
+`[-η, η]`: it ends below `(p - 3) a`, starts far above the low window, and neither it nor the low
+window is near a nonzero multiple of `p`. -/
+structure IsGenericWindow (p a η W b : ℕ) : Prop where
+  /-- The window ends at least `η` below `(p - 3) a`. -/
+  le : b + W + η ≤ (p - 3) * a
+  /-- The window starts above `2 (a + η + W)`. -/
+  far : 2 * (a + η + W) < b
+  /-- No nonzero multiple of `p` lies within `2 (a + η + W)` of `0` or `± b`. -/
+  gap : NoMultipleNear p (2 * (a + η + W)) b
 
 /-- Among the integers within `n` of `c` at most `2 n / q + 1` are multiples of `q`. -/
 lemma card_filter_dvd_Icc_le (c : ℤ) (n : ℕ) {q : ℕ} (hq : 0 < q) :
