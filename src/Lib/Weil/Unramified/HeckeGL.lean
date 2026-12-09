@@ -194,6 +194,9 @@ def HasSimpleZero (g : GL n (LocField w)) : Prop :=
 abbrev residueKer (z : Matrix m n (LocField w)) : Submodule (ResField w) (n → ResField w) :=
   (z.map residueOrZero).mulVecLin.ker
 
+/-- On an integral element `y : LocInt w`, `residueOrZero y.val` equals `residue (LocInt w) y`,
+used in `keepsLineMod_lineElement`, `Rows.liftFn_eq_residueDatum`, and
+`mem_residueKer_firstCoordsProj`. -/
 lemma residueOrZero_coe (y : LocInt w) : residueOrZero y.val = residue (LocInt w) y :=
   dite_eq_left y.prop
 
