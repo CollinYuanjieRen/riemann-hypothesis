@@ -203,7 +203,9 @@ be an invertible hermitian matrix. Left invertible `X`, `Y` with `Xᴴ * J * X =
 
 Known result: Witt's extension theorem for hermitian forms.
 
-Reference: First, {cite "first2015"}[Corollary 4.9]. -/
+Reference:
+{cite "first2015"}[First, _Witt's extension theorem for quadratic spaces over semiperfect rings_
+(Corollary 4.9)]. -/
 lemma witt (hz : ∃ z : R, IsUnit (z - star z)) (hJ : Jᴴ = J) (hJ' : IsUnit J)
     (hX : HasLeftInv X) (hY : HasLeftInv Y) (h_gram : Xᴴ * J * X = Yᴴ * J * Y) :
     ∃ g : U J, (g : Matrix n n R) * X = Y :=
@@ -377,7 +379,9 @@ inverses over `Ô E` and `Xᴴ X = Yᴴ Y` satisfy `g X = Y` for some `g` in `st
 An integral variant of Witt's extension theorem for hermitian forms. It treats only the standard
 form, not a general invertible hermitian matrix.
 
-Reference: First, {cite "first2015"}[Corollary 4.9]. -/
+Reference:
+{cite "first2015"}[First, _Witt's extension theorem for quadratic spaces over semiperfect rings_
+(Corollary 4.9)]. -/
 lemma witt_Ô [HasEnoughRootsOfUnity E 5040] {X Y : Matrix n k (𝔸f E)}
     (hX : IsPrimitiveMatrix (Ô E) X) (hY : IsPrimitiveMatrix (Ô E) Y) (h_gram : Xᴴ * X = Yᴴ * Y) :
     ∃ g ∈ stdLevel E n, (g : Matrix n n (𝔸f E)) * X = Y := by

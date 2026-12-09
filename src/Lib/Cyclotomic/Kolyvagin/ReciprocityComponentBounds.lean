@@ -864,8 +864,10 @@ sums), let `cyc ^ e ψ` be odd (its value at the complex conjugation `cmConj` is
 `Gal(Ω/ℚ) → O/l^ν` for `(cyc ^ e ψ)⁻¹` that vanish at `cmConj` and at the elements of
 `Gal(Ω/ℚ(μ_N))` lying in an inertia group at a place prime to `l` or in `shaLocalSet l ℚ 1`.
 
-References: Coates–Sinnott, {cite "coates-sinnott1974"}[Theorem 1.2, p. 152];
-{cite "coates-sinnott1974"}[Theorem 2.1, p. 157]. -/
+References: {cite "coates-sinnott1974"}[Coates and Sinnott,
+_An analogue of Stickelberger's theorem for the higher K-groups_ (Theorem 1.2, p. 152)];
+{cite "coates-sinnott1974"}[Coates and Sinnott,
+_An analogue of Stickelberger's theorem for the higher K-groups_ (Theorem 2.1, p. 157)]. -/
 lemma nsmul_component_eq_zero (h_bound : IsStickelbergerBound N e X)
     (hc : cyclotomicPowDirichlet l e ψ cmConj = -1) (he_ne_zero : e ≠ 0)
     {z : Gal(Ω/ℚ) → QuotSpan (l ^ ν : O)} (hz : z ∈ component l e ψ ν) :

@@ -573,8 +573,9 @@ theorem exists_splitPlaces_forall_exists_mem_relations {p : ℕ} [NeZero p] (hp 
 
 set_option doc.verso true in
 set_option doc.verso.suggestions false in
-/-- A case of the formula of Greenberg and Wiles (Darmon–Diamond–Taylor,
-{cite "darmon-diamond-taylor1995"}[Theorem 2.19]), giving only
+/-- A case of the formula of Greenberg and Wiles
+({cite "darmon-diamond-taylor1995"}[Darmon, Diamond and Taylor, _Fermat's Last Theorem_
+(Theorem 2.19)]), giving only
 a lower bound. Let `K` be totally complex, `M` finite and killed by `ℓ ^ r` with `r ≠ 0`, and let
 `σ` fix the `ℓ`-power roots of unity, be central modulo `U` and fix no nonzero element of `M`. If
 `p` can be avoided, there is a finite set `T ⊇ S` of primes not dividing `p` with `#Z(∅) · #M ^

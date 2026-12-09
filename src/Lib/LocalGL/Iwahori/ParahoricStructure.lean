@@ -619,8 +619,8 @@ entrywise action on `GL_n(F)` is surjective, and let `t` be diagonal with `v (t 
 increasing in `i`. Let `K = proIwahori` be the pro-`p` Iwahori subgroup. Every `g` in `K t K`
 satisfies `k⁻¹ g σ(k) = t d` for some `k ∈ K` and some `d` diagonal in `K`.
 
-Reference: Görtz–Haines–Kottwitz–Reuman,
-{cite "goertz-haines-kottwitz-reuman2010"}[Theorem 1.1.5]. -/
+Reference: {cite "goertz-haines-kottwitz-reuman2010"}[Görtz, Haines, Kottwitz and Reuman,
+_Affine Deligne–Lusztig varieties in affine flag varieties_ (Theorem 1.1.5)]. -/
 lemma exists_inv_mul_mul_map_eq_diagGL_mul [CompactSpace 𝒪[F]]
     (ht : StrictMono fun i : Fin N ↦ v (t i : F)) (σ : F →+* F)
     (hσ : ∀ x : F, v (σ x) = v x)
