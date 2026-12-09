@@ -105,38 +105,35 @@ section Budgets
 variable (D : Data P)
 
 /-- Let `natB` be the weight `b` of the data `D` as a natural number, and `halfGap = r ^ 8`. The
-product of the natural numbers `k` with `natB - 30 halfGap³ < k ≤ natB + 30 halfGap³` (truncated
+product of the natural numbers `k` with `natB - 5 halfGap³ < k ≤ natB + 5 halfGap³` (truncated
 subtraction), which enters the crystalline loss `crystallineLoss`, is at most
-`(natB + 30 halfGap³) ^ (60 halfGap³)`. -/
+`(natB + 5 halfGap³) ^ (10 halfGap³)`. -/
 lemma prod_Ioc_natB_le_pow :
-    ∏ k ∈ Finset.Ioc (D.natB - 30 * D.halfGap ^ 3) (D.natB + 30 * D.halfGap ^ 3), k ≤
-      (D.natB + 30 * D.halfGap ^ 3) ^ (60 * D.halfGap ^ 3) := by
+    ∏ k ∈ Finset.Ioc (D.natB - 5 * D.halfGap ^ 3) (D.natB + 5 * D.halfGap ^ 3), k ≤
+      (D.natB + 5 * D.halfGap ^ 3) ^ (10 * D.halfGap ^ 3) := by
   have h_pos : 0 < D.halfGap := Nat.zero_lt_of_lt D.k_add_t_add_one_le_halfGap
-  set hCube : ℕ := D.halfGap ^ 3
-  have h_card : #(Finset.Ioc (D.natB - 30 * hCube) (D.natB + 30 * hCube)) ≤ 60 * hCube := by
-    rw [Nat.card_Ioc]
-    omega
-  calc _ ≤ (D.natB + 30 * hCube) ^ #(Finset.Ioc (D.natB - 30 * hCube) (D.natB + 30 * hCube)) :=
-      prod_le_pow_card _ _ _ fun k hk ↦ (Finset.mem_Ioc.1 hk).2
-    _ ≤ (D.natB + 30 * hCube) ^ (60 * hCube) := Nat.pow_le_pow_right (by positivity) h_card
+  refine (prod_le_pow_card _ _ _ fun k hk ↦ (Finset.mem_Ioc.1 hk).2).trans ?_
+  apply Nat.pow_le_pow_right (by positivity)
+  rw [Nat.card_Ioc]
+  omega
 
 /-- Let `m` be the number of lifts, `r` the rank of the target, `k = r + 1 - m` the rank of the
 source, `b = D.natB` the weight as a natural number, `h = D.halfGap = r ^ 8`, and `M = D.M` the
 product of the two level primes. The local loss `defectBound D l` is
 `10⁶ (m / k) (b v_l(M) + v_l((2 b)! Π ^ h³))`, where `v_l` is the `l`-adic valuation and `Π` is the
-product of the positive integers in `(b - 30 h³, b + 30 h³]`. Summed over any finite set `T` of
+product of the positive integers in `(b - 5 h³, b + 5 h³]`. Summed over any finite set `T` of
 primes `l` with weights `log l`, these losses are at most
-`10⁶ (m / k) (b log M + log ((2 b)! (b + 30 h³) ^ (60 h⁶)))`. -/
+`10⁶ (m / k) (b log M + log ((2 b)! (b + 5 h³) ^ (10 h⁶)))`. -/
 lemma sum_defectBound_mul_log_le (T : Finset ℕ) (hT : ∀ l ∈ T, l.Prime) :
     ∑ l ∈ T, (defectBound D l : ℝ) * log l ≤
       10 ^ 6 * ((D.m : ℝ) / D.k) * (D.natB * log D.M +
         log ((2 * D.natB).factorial *
-          ((D.natB + 30 * D.halfGap ^ 3) ^ (60 * D.halfGap ^ 3)) ^ D.halfGap ^ 3 : ℕ)) := by
+          ((D.natB + 5 * D.halfGap ^ 3) ^ (10 * D.halfGap ^ 3)) ^ D.halfGap ^ 3 : ℕ)) := by
   -- `defectBound` is a combination of two valuations; bound each weighted sum by a logarithm
   set hCube : ℕ := D.halfGap ^ 3
   let N : ℕ := (2 * D.natB).factorial *
-    (∏ k ∈ Finset.Ioc (D.natB - 30 * hCube) (D.natB + 30 * hCube), k) ^ hCube
-  have hN : N ≤ (2 * D.natB).factorial * ((D.natB + 30 * hCube) ^ (60 * hCube)) ^ hCube :=
+    (∏ k ∈ Finset.Ioc (D.natB - 5 * hCube) (D.natB + 5 * hCube), k) ^ hCube
+  have hN : N ≤ (2 * D.natB).factorial * ((D.natB + 5 * hCube) ^ (10 * hCube)) ^ hCube :=
     Nat.mul_le_mul_left _ (Nat.pow_le_pow_left (prod_Ioc_natB_le_pow D) _)
   calc ∑ l ∈ T, (defectBound D l : ℝ) * log l
       = 10 ^ 6 * ((D.m : ℝ) / D.k) * (D.natB * ∑ l ∈ T, (padicValNat l D.M : ℝ) * log l +
@@ -158,7 +155,7 @@ lemma sum_localDefectBound_mul_log_le (T : Finset ℕ) (hT : ∀ l ∈ T, l.Prim
     ∑ l ∈ T, (localDefectBound D l : ℝ) * log l ≤
       4 * 10 ^ 6 * exp 180 * (D.f * ((D.m : ℝ) / D.k) * D.b * D.logB) := by
   have h_bracket : D.natB * log D.M + log ((2 * D.natB).factorial *
-      ((D.natB + 30 * D.halfGap ^ 3) ^ (60 * D.halfGap ^ 3)) ^ D.halfGap ^ 3 : ℕ) ≤
+      ((D.natB + 5 * D.halfGap ^ 3) ^ (10 * D.halfGap ^ 3)) ^ D.halfGap ^ 3 : ℕ) ≤
         exp 180 * D.b * D.logB := by
     push_cast
     exact D.le_of_hasLogBound (by scale_grind D)
@@ -188,7 +185,7 @@ lemma isNegligible_padicValNat_oddClassBound :
         simp only [Nat.cast_mul, Nat.cast_pow, Nat.cast_add, Nat.cast_ofNat]
     _ ≤ 4 * (D.cyclotomicConductor + D.t + 3) ^ 27 * log 2 + D.x ^ 30 :=
       add_le_add_right D.log_classNumber_le _
-    _ ≤ D.x ^ 2000 := D.le_of_hasLogBound
+    _ ≤ D.x ^ 2000 := D.le_of_hasLogBound (by scale_split D)
 
 /-- The numbers `twistError l D = (4 f + 3) r v_l(D.chosenGroupOrder) + 2⁻ˡ` are negligible with
 the exponent `999`: with weights `log l` they sum to at most `D.x ^ 999` over every finite set of
@@ -225,7 +222,7 @@ lemma isNegligible_denominatorError :
     _ ≤ D.t * D.x ^ 2000 + c * log D.chosenGroupOrder := by
         grw [(isNegligible_padicValNat_oddClassBound D).sum_mul_log_le T hT,
           sum_padicValNat_mul_log_le T hT le_rfl]
-    _ ≤ D.x ^ 4000 := D.le_of_hasLogBound
+    _ ≤ D.x ^ 4000 := D.le_of_hasLogBound (by scale_split D)
 
 /-- The `l`-adic valuations of the class number of `U(1)` at the level `D.chosenLevel` (the number
 of double cosets `StdClasses`) are negligible with the exponent `30`: with weights `log l` they sum
@@ -234,13 +231,11 @@ lemma isNegligible_padicValNat_card_stdClasses :
     D.IsNegligible 30 fun l : ℕ ↦
       padicValNat l (Nat.card (StdClasses (n := Unit) D.chosenLevel)) := by
   refine ⟨fun T hT ↦ ?_⟩
-  have h_classes : (Nat.card (StdClasses (n := Unit) D.chosenLevel) : ℝ) ≤ exp (D.x ^ 30) :=
-    D.card_stdClasses_le_exp (D.principalLevel_le_chosenLevel (dvd_mul_right ..))
-      (Fintype.card_unit.trans_le D.nat_le_of_hasLogBound)
   calc ∑ l ∈ T, (padicValNat l (Nat.card (StdClasses (n := Unit) D.chosenLevel)) : ℝ) * log l
       ≤ log (Nat.card (StdClasses (n := Unit) D.chosenLevel)) :=
         sum_padicValNat_mul_log_le T hT le_rfl
-    _ ≤ D.x ^ 30 := (log_le_iff_le_exp (Nat.cast_pos.2 Nat.card_pos)).2 h_classes
+    _ ≤ D.x ^ 30 := (log_le_iff_le_exp (Nat.cast_pos.2 Nat.card_pos)).2
+      D.card_stdClasses_chosenLevel_le_exp
 
 /-- The number `clearingBound D l` is the bound for the exponent of `l` in the denominator of a
 projection to lifts, per dimension and per unit of rank of the source: a sum of the local loss
@@ -271,7 +266,7 @@ lemma sum_clearingBound_add_padicValNat_le (T : Finset ℕ) (hT : ∀ l ∈ T, l
           (isNegligible_denominatorError D).sum_mul_log_le T hT,
           sum_padicValNat_mul_log_le T hT (a := D.chosenGroupOrder) le_rfl,
           (isNegligible_padicValNat_card_stdClasses D).sum_mul_log_le T hT]
-    _ ≤ D.denominatorBudget := D.le_of_hasLogBound
+    _ ≤ D.denominatorBudget := D.le_of_hasLogBound (by scale_split D)
 
 end Budgets
 

@@ -136,13 +136,12 @@ lemma atUniformizer_star (hψ_w : ψ w = 1) (hψ_star : ψ (star w) = 1) :
     ν.baseChange.atUniformizer (star w) = (ν.baseChange.atUniformizer w)⁻¹ := by
   have h_unr : CharUnramifiedAt ν.baseChange.finPart (star w) :=
     h.charUnramifiedAt hψ_star (by rwa [star_star])
-  -- Conjugation inverts `x / x̄`, so it inverts the value of the base change.
-  have h_div (x : (𝔸f E)ˣ) :
-      divStar (.map (.inr (NumberField.InfinitePlace E → ℂ) (𝔸f E)) (star x) : (𝔸 E)ˣ) =
-        (divStar (.map (.inr (NumberField.InfinitePlace E → ℂ) (𝔸f E)) x))⁻¹ :=
-    Subtype.ext (Prod.ext (star_mul_star _ _) (star_mul' _ _)).symm
+  have h_incl (x : (𝔸f E)ˣ) : finIdeleIncl (star x) = star (finIdeleIncl x) :=
+    Units.ext (Prod.ext (star_one _).symm rfl)
   have h_star (x : (𝔸f E)ˣ) : ν.baseChange.finPart (star x) = (ν.baseChange.finPart x)⁻¹ := by
-    simp [HeckeChar.finPart, baseChange_apply_coe_toFun, h_div, Units.ext_iff]
+    change Circle.toUnits (ν.baseChange.val (finIdeleIncl (star x))) = _
+    rw [h_incl, ν.baseChange_star, map_inv]
+    rfl
   -- The conjugate of the uniformiser at `w` is a uniformiser at `star w`, where `ν.baseChange` is
   -- unramified.
   simpa [star_locIdele, h_unr.apply_locIdele_eq_zpow (.map _ _), HeckeChar.atUniformizer,
@@ -280,6 +279,7 @@ noncomputable def AlgHeckeChar.baseChange [Algebra K₀ E] (ω : AlgHeckeChar K�
       _ = ∏ s : K₀ →+* ℂ, s (Algebra.norm K₀ x.val) ^ (-ω.val.2.toAdd s) := ω.property.2 _
       _ = _ := prod_norm_zpow x.val _
 
+/-- The `ℓ`-adic cyclotomic character on `Gal(Ω/E)` valued in `(PadicAlgCl ℓ)ˣ` is continuous. -/
 @[fun_prop]
 lemma Selmer.continuous_cyclotomicCharIn :
   Continuous (cyclotomicCharIn (Γ := Gal(Ω/E)) (PadicAlgCl ℓ) Ω ℓ) :=

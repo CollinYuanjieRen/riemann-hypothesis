@@ -5,9 +5,10 @@ public import Mathlib.Algebra.Category.Grp.Biproducts
 import Mathlib.Algebra.Category.Grp.Zero
 import Mathlib.CategoryTheory.Abelian.CommSq
 import Mathlib.CategoryTheory.Limits.Types.Multicoequalizer
-import Mathlib.RingTheory.LocalProperties.Reduced
+import TauCeti.RingTheory.Idempotents.Product
 public import TauCeti.CategoryTheory.Abelian.FunctorCohomology.ZariskiDescent
 public import Lib.Cohomology.Etale.BijectiveComparisons
+import TauCeti.CategoryTheory.Subfunctor.MayerVietoris
 
 /-!
 # Dense subfunctors, Mayer–Vietoris and partitions along idempotents
@@ -24,7 +25,8 @@ partitions along idempotents are dense. Locally constant coefficients on test ri
 
 ## Main definitions and results
 
-* `New.Variety.mayer_vietoris_shortExact`: 0 → ℤ[U ∩ V] → ℤ[U] ⊕ ℤ[V] → ℤ[U ∪ V] → 0 is short exact.
+* `Subfunctor.shortExact_mayerVietorisShortComplex`: the sequence
+  0 → ℤ[U ∩ V] → ℤ[U] ⊕ ℤ[V] → ℤ[U ∪ V] → 0 is short exact.
 * `New.Variety.IsCohomDense.isCohomEquiv`: the inclusion of a dense subfunctor is an equivalence.
 * `New.Variety.IsClosedClass.freeAb_iSup`: if a closed class contains ℤ[V] for all V in a set of
   subfunctors closed under intersection, it contains ℤ[-] of their finite unions (Mayer–Vietoris).
@@ -65,31 +67,6 @@ variable {C : Type _} [Category C] {F} {Y E : C ⥤ Type 1} {U V : Subfunctor Y}
 monomorphism. -/
 lemma mono_of_app_injective (h : ∀ A : C, Function.Injective (g A)) : Mono g := by
   simpa [g.mono_iff_mono_app, mono_iff_injective] using h
-
-/-- Mayer–Vietoris: for subfunctors U, V of Y, the sequence 0 → ℤ[U∩V] → ℤ[U] ⊕ ℤ[V] → ℤ[U∪V] →
-0, with maps x ↦ (x,−x) and (x,y) ↦ x+y, is short exact. -/
-lemma mayer_vietoris_shortExact :
-    ∃ w : biprod.lift (freeAb.map ((U ⊓ V).homOfLe inf_le_left))
-          (-freeAb.map (homOfLe inf_le_right)) ≫
-        biprod.desc (freeAb.map (homOfLe le_sup_left)) (freeAb.map (homOfLe le_sup_right)) = 0,
-      ShortExact
-        ⟨biprod.lift (freeAb.map ((U ⊓ V).homOfLe inf_le_left))
-            (-freeAb.map (homOfLe inf_le_right)),
-          biprod.desc (freeAb.map (homOfLe le_sup_left)) (freeAb.map (homOfLe le_sup_right)),
-          w⟩ := by
-  -- The square of `U ⊓ V`, `U`, `V`, `U ⊔ V` is a pushout at each object, and stays one after
-  -- passing to free abelian groups.
-  have h_push :
-      IsPushout (freeAb.map ((U ⊓ V).homOfLe inf_le_left)) (freeAb.map (homOfLe inf_le_right))
-        (freeAb.map (homOfLe le_sup_left)) (freeAb.map (homOfLe le_sup_right)) :=
-    of_forall_isPushout_app fun _ ↦ (isPushout_of_bicartSq ⟨rfl, rfl⟩).map AddCommGrpCat.free
-  refine ⟨h_push.shortComplex.zero, .mk' h_push.exact_shortComplex ?_ (epi_shortComplex_g h_push)⟩
-  -- the first map is a monomorphism, because its first component is
-  have h_mono : Mono (freeAb.map ((U ⊓ V).homOfLe inf_le_left)) := by
-    -- free abelian groups preserve injections; the instance is found once `freeAb` is unfolded
-    delta freeAb
-    infer_instance
-  exact mono_of_mono_fac (biprod.lift_fst _ _)
 
 /-- A monomorphism g : E → Y with image U is an equivalence for F exactly when the inclusion
 U → Y is one. -/
@@ -204,26 +181,9 @@ lemma IsClosedClass.freeAb_iSup (hP : IsClosedClass P) (S : Set (Subfunctor Y))
     (hPS : ∀ V ∈ S, P (freeAb V.toFunctor)) (hS : ∀ V ∈ S, ∀ W ∈ S, V ⊓ W ∈ S) {ι : Type}
     [Finite ι] {U : ι → Subfunctor Y} (hU : ∀ i : ι, U i ∈ S) :
     P (freeAb (iSup U).toFunctor) := by
-  obtain ⟨h_zero, h_ses⟩ : (∀ N : AbFunctor C, 𝟙 N = 0 → P N) ∧
-      ∀ S : ShortComplex (AbFunctor C), ShortExact S → P S.X₁ → (P S.X₂ ↔ P S.X₃) := hP
-  induction ι using Finite.induction_empty_option with
-  | of_equiv e ih => simpa only [iSup_comp e] using ih fun i ↦ hU (e i)
-  | h_empty =>
-    -- the empty union has no points, so its free abelian functor is zero
-    exact h_zero _ (freeAb.hom_ext nofun)
-  | h_option ih =>
-    -- Write the union as V ∪ W with V the union of the `U (some i)` and W = `U none`.
-    -- By induction `P` holds for ℤ[V] and for ℤ[V ∩ W], as V ∩ W is the union of the Uᵢ ∩ W.
-    have h_union : P (freeAb.obj (⨆ i, U (some i)).toFunctor) := ih fun i ↦ hU (some i)
-    have h_inter : P (freeAb.obj ((⨆ i, U (some i)) ⊓ U none).toFunctor) := by
-      simpa only [iSup_min] using ih fun i ↦ hS _ (hU (some i)) _ (hU none)
-    -- the split sequence ℤ[V] → ℤ[V] ⊕ ℤ[W] → ℤ[W] gives `P` for the direct sum
-    have h_sum : P (freeAb.obj (⨆ i, U (some i)).toFunctor ⊞ freeAb.obj (U none).toFunctor) :=
-      (h_ses _ (ofHasBinaryBiproduct _ _).shortExact h_union).mpr (hPS (U none) (hU none))
-    -- Mayer–Vietoris: ℤ[V ∩ W] → ℤ[V] ⊕ ℤ[W] → ℤ[V ∪ W] is short exact
-    obtain ⟨h_mv_comp, h_mv⟩ := mayer_vietoris_shortExact (U := ⨆ i, U (some i)) (V := U none)
-    rw [iSup_option, sup_comm]
-    exact (h_ses _ h_mv h_inter).mp h_sum
+  have : ObjectProperty.IsClosedClass P :=
+    ⟨fun hZ ↦ hP.1 _ (hZ.eq_of_src _ _), fun hS h₁ ↦ hP.2 _ hS h₁⟩
+  exact ObjectProperty.IsClosedClass.prop_free_iSup hS hPS hU
 
 /-- If P is a closed class of functors C → Ab and Φ is an exact functor from functors D → Ab to
 functors C → Ab, then the class of all N with Φ(N) in P is closed. -/
@@ -441,8 +401,9 @@ lemma _root_.CategoryTheory.HasPartitions.isCohomDense_partition (hF : HasPartit
     bijective_map_prod_map_of_idempotent e he π_kill π_surj π_ker ρ_kill ρ_surj ρ_ker
   -- Mayer–Vietoris: `0 → freeAb[U ∩ V] → freeAb[U] ⊕ freeAb[V] → freeAb[U ∪ V] → 0` for the two
   -- pieces `U`, `V`.
-  obtain ⟨h_mv_comp, h_mv⟩ :=
-    mayer_vietoris_shortExact (U := elemKillingMaps e) (V := elemKillingMaps (1 - e))
+  have h_mv := (elemKillingMaps e).shortExact_mayerVietorisShortComplex (elemKillingMaps (1 - e))
+  change ShortComplex.ShortExact ⟨biprod.lift (freeAb.map _) (-freeAb.map _),
+    biprod.desc (freeAb.map _) (freeAb.map _), _⟩ at h_mv
   -- Degree zero: test a section on the union by its values at `π` and `ρ`.
   let ev (w : freeAb.obj (elemKillingMaps e ⊔ elemKillingMaps (1 - e)).toFunctor ⟶ F) :
       F.obj B × F.obj E :=
@@ -474,6 +435,36 @@ lemma _root_.CategoryTheory.HasPartitions.isCohomDense_partition (hF : HasPartit
     exact (isCohomEquiv_quotient_of_acyclic h_mv (hF.eq_zero_of_zero_ring h_inter_zero)
       _).injective.subsingleton
 
+/-- If `U` is Zariski-locally everything at `y ∈ Y.obj A` and `η : ι ⟶ κ` satisfies
+`IsComparableRing (η A)`, then `elemKillingMaps 1 ⊔ U.preimage (pointMap y)` is dense for `F`. -/
+private lemma isCohomDense_elemKillingMaps_one_sup (hF : HasPartitions ι F)
+    {κ : C ⥤ CommRingCat} (η : ι ⟶ κ) {A : C} (h_compare : IsComparableRing (η A))
+    {Y : C ⥤ Type 1} {U : Subfunctor Y} (y : Y.obj A)
+    (hU : ∀ m : Ideal (κ.obj A), m.IsMaximal →
+      ∃ g ∉ m, ∀ (B : C) (f : A ⟶ B), IsUnit (κ.map f g) → Y.map f y ∈ U B) :
+    IsCohomDense F (elemKillingMaps (1 : κ.obj A) ⊔ U.preimage (pointMap y)) := by
+  let U_y : Subfunctor (reprBy A) := U.preimage (pointMap y)
+  -- The `a` in the ring `κ.obj A` such that `U_y` together with the maps that kill `a` is dense
+  -- form an ideal, since density passes to intersections and larger subfunctors.
+  have h_zero_top : ⊤ ≤ elemKillingMaps (0 : κ.obj A) ⊔ U_y := by aesop
+  let I : Ideal (κ.obj A) :=
+    .ofLinearComb {a | IsCohomDense F (elemKillingMaps a ⊔ U_y)} ⟨0, of_top_le h_zero_top⟩
+      fun a₁ ha₁ a₂ ha₂ c₁ c₂ ↦ (ha₁.inf ha₂).mono fun _ _ ↦ by simp +contextual [or_imp]
+  -- No maximal ideal `m` contains `I`: take `g ∉ m` whose inversion puts `y` into `U`, and an
+  -- idempotent `e` whose image lies outside `m` and is divisible by `g`; that image is in `I`.
+  have hI : I = ⊤ := by
+    refine ne_top_iff_exists_maximal.not_right.mpr fun ⟨m, hm, hIm⟩ ↦ ?_
+    obtain ⟨g, hg, hgU⟩ := hU m hm
+    obtain ⟨e, he_notMem, he, hg_dvd⟩ := exists_dvd_idempotent_of_notMem h_compare hm hg
+    refine he_notMem (hIm ((hF.isCohomDense_partition e he).mono ?_))
+    rintro B f (hf | hf)
+    · -- `f` kills `e` in `ι`, so it kills `η e` in `κ`
+      exact .inl (by simpa using congrArg (η.app B) hf : κ.map f.down (η A e) = 0)
+    · -- If `f` kills `1 - e` then it sends `e` to `1`, so it inverts `g`.
+      refine .inr (hgU B f.down (isUnit_of_dvd_unit (map_dvd _ hg_dvd) ?_))
+      simp [← η.naturality_apply, ← (sub_mem_ker_iff _).mp hf]
+  exact (eq_top_iff_one I).mp hI
+
 /-- Zariski descent. Let `F` satisfy `CategoryTheory.HasPartitions` for the rings `ι`: idempotents
 of ι(A) cut A into two pieces, and F of A is the product of F over the pieces. Let `η : ι ⟶ κ` be a
 map of ring-valued functors such that (a) each `η.app A` is injective (has trivial kernel) and (b)
@@ -488,29 +479,9 @@ lemma _root_.CategoryTheory.HasPartitions.hasZariskiDescent (hF : HasPartitions 
     (h_compare : ∀ A : C, IsComparableRing (η A)) :
     HasZariskiDescent κ F := by
   intro Y U hU A y
-  let U_y : Subfunctor (reprBy A) := U.preimage (pointMap y)
-  -- The `a` in the ring `κ.obj A` such that `U_y` together with the maps that kill `a` is dense
-  -- form an ideal, since density passes to intersections and larger subfunctors.
-  have h_zero_top : ⊤ ≤ elemKillingMaps (0 : κ.obj A) ⊔ U_y := by aesop
-  let I : Ideal (κ.obj A) :=
-    .ofLinearComb {a | IsCohomDense F (elemKillingMaps a ⊔ U_y)} ⟨0, of_top_le h_zero_top⟩
-      fun a₁ ha₁ a₂ ha₂ c₁ c₂ ↦ (ha₁.inf ha₂).mono fun _ _ ↦ by simp +contextual [or_imp]
-  -- No maximal ideal `m` contains `I`: take `g ∉ m` whose inversion puts `y` into `U`, and an
-  -- idempotent `e` whose image lies outside `m` and is divisible by `g`; that image is in `I`.
-  have hI : I = ⊤ := by
-    refine ne_top_iff_exists_maximal.not_right.mpr fun ⟨m, hm, hIm⟩ ↦ ?_
-    obtain ⟨g, hg, hgU⟩ : ∃ g ∉ m, ∀ (B : C) (f : A ⟶ B), IsUnit (κ.map f g) → Y.map f y ∈ U B :=
-      hU A y m hm
-    obtain ⟨e, he_notMem, he, hg_dvd⟩ := exists_dvd_idempotent_of_notMem (h_compare A) hm hg
-    refine he_notMem (hIm ((hF.isCohomDense_partition e he).mono ?_))
-    rintro B f (hf | hf)
-    · -- `f` kills `e` in `ι`, so it kills `η e` in `κ`
-      exact .inl (by simpa using congrArg (η.app B) hf : κ.map f.down (η A e) = 0)
-    · -- If `f` kills `1 - e` then it sends `e` to `1`, so it inverts `g`.
-      refine .inr (hgU B f.down (isUnit_of_dvd_unit (map_dvd _ hg_dvd) ?_))
-      simp [← η.naturality_apply, ← (sub_mem_ker_iff _).mp hf]
   -- So `elemKillingMaps 1 ⊔ U_y` is dense, and it remains to see that `U_y` is dense in it.
-  have h_one : IsCohomDense F (elemKillingMaps 1 ⊔ U_y) := (eq_top_iff_one I).mp hI
+  have h_one : IsCohomDense F (elemKillingMaps (1 : κ.obj A) ⊔ U.preimage (pointMap y)) :=
+    isCohomDense_elemKillingMaps_one_sup hF η (h_compare A) y (hU A y)
   refine isCohomEquiv (h_one.trans ?_)
   rintro B ⟨f, hf | hf⟩
   · -- If `f` kills `1`, all rings under `B` are zero and both cohomology groups vanish.
@@ -570,18 +541,12 @@ open PrimeSpectrum ULift CommRingCat Ideal Quotient
 
 namespace New.Variety
 
-/-- In a test ring (a ring satisfying `IsTest`; the proof uses only that such a ring is reduced) the
-ideal generated by an idempotent is radical. -/
+/-- In a test ring the ideal generated by an idempotent is radical. -/
 lemma IsTest.isRadical_span_idempotent {A : Type*} [CommRing A] (h : IsTest A) {e : A}
     (he : IsIdempotentElem e) :
     (span {e}).IsRadical := by
-  -- `A ⧸ (e)` is the localisation of the reduced ring `A` away from `1 - e`, hence reduced.
-  have h_loc : IsLocalization.Away (1 - e) (A ⧸ span {e}) :=
-    IsLocalization.away_of_isIdempotentElem he.one_sub
-      (by rw [Ideal.Quotient.algebraMap_eq, Ideal.mk_ker, sub_sub_cancel])
-      Ideal.Quotient.mk_surjective
-  exact (isRadical_iff_quotient_reduced _).mpr
-    (isReduced_localizationPreserves (.powers (1 - e)) _ h.isReduced)
+  let : IsReduced A := h.isReduced
+  exact he.isRadical_span_singleton
 
 /-- Here `testIncl` is the inclusion of the full category of test rings (commutative rings
 satisfying `IsTest`) into commutative rings. Test rings can be cut along idempotents, and locally
@@ -592,7 +557,7 @@ lemma hasPartitions_locConstCoeff {Λ : Ab} :
   · -- cut along `e` by the quotient `A ⧸ (e)`, a test ring because `(e)` is radical; it kills `e`,
     -- is onto, has kernel `(e)` and is universal (shown below)
     refine ⟨⟨_, A.property.quotient (A.property.isRadical_span_idempotent he)⟩,
-      ⟨ofHom (mk (span {e}))⟩, mk_singleton_self _, exists_rep, by simp, fun B f hf ↦ ?_⟩
+      ⟨ofHom (mk (span {e}))⟩, mk_singleton_self _, exists_rep, by simp, fun B f _ ↦ ?_⟩
     -- `f` kills `e`, hence the ideal `(e)`, so it factors through the quotient
     exact ⟨⟨ofHom (lift _ f.hom.hom (by simp_all [mem_span_singleton']))⟩, by aesop⟩
   · -- the spectrum of `A ≃ B₁ × B₂` is the disjoint union of the two spectra

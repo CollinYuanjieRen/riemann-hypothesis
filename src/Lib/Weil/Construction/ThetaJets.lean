@@ -229,11 +229,15 @@ lemma entireTheta_translate_finiteImage (V : Space E n ε)
 /-! ### The product formula -/
 
 omit [Fintype n] [DecidableEq n] in
+/-- Scalar multiplication by `c : E` acts on the archimedean embedding `realImage` coordinatewise
+via the complex embedding `Φ p.1 c`. -/
 lemma realImage_smul_apply (c : E) (p : InfinitePlace E × n) :
     realImage (c • γ) p = Φ p.1 c * realImage γ p := by
   simp [realImage, realCoord, fieldEq]
 
 omit [Fintype n] [DecidableEq n] in
+/-- Scalar multiplication by `c : E` acts on the finite adelic embedding `finiteImage`
+coordinatewise via `algebraMap E (𝔸f E) c`. -/
 lemma finiteImage_smul_apply (c : E) (j : n) :
     finiteImage (c • γ) j = algebraMap E (𝔸f E) c * finiteImage γ j := by
   simp [finiteImage, mul_left_comm]
@@ -271,6 +275,7 @@ private lemma canonicalMultiplier_neg_realImage_eq_realHeisenberg_beta :
   simp [hS, realHeisenberg, dotProduct, signMatrix, realImage_smul_apply, mul_assoc, mul_comm,
     mul_left_comm]
 
+omit [DecidableEq n] in
 /-- Let `B l z = l* z` and let `b` multiply the coordinates at each place `τ` (embedding `Φ τ`) by
 the conjugate of `τ(t)`, with `t = traceOne`. The semicharacter `ψ₀(t x* x / 2)`, with
 `ψ₀ = selfDualAddChar E`, at the finite image `x` of `γ` is the inverse of the canonical multiplier
@@ -278,6 +283,7 @@ the conjugate of `τ(t)`, with `t = traceOne`. The semicharacter `ψ₀(t x* x /
 for the cocycle `β(t γ, γ)`. -/
 lemma semichar_finiteImage :
     semichar (finiteImage γ) = (canonicalMultiplier B b (-realImage γ))⁻¹ := by
+  classical
   -- The adelic cocycle is trivial on the rational vectors `t • γ` and `γ`, and it is the product
   -- of the real and the finite cocycle; these two are the factors of the statement.
   have real_part : canonicalMultiplier B b (-realImage γ) =

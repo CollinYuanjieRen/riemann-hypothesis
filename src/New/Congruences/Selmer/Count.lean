@@ -54,11 +54,15 @@ variable {ℓ : ℕ} [ThePrime ℓ] {E : Type} [Field E] [EmbeddedNumberField E]
   {S₀ : Finset (FinPlace E)} {g₀ : Gal(Ω/E)} {O n ι : Type} [CommRing O] [PadicIntegerRing O ℓ]
   [Fintype n] [DecidableEq n] (T : SelmerDatum ℓ S₀ g₀ O n) {M N : ℕ} {a : O}
 
+/-- The `O / ℓ ^ M`-module structure on `O / a` induced by `a ∣ ℓ ^ M`. -/
+private abbrev quotSpanModule (ha : a ∣ ℓ ^ M) :
+    Module (QuotSpan (ℓ ^ M : O)) (QuotSpan a) :=
+  IsTorsionBy.module (smul_quot_eq_zero_of_dvd ha)
+
 /-- An element that acts trivially on `T / ℓ ^ M` fixes `T / a` for `a ∣ ℓ ^ M`. -/
 lemma smul_eq_self_of_reduceModPow_eq_one (ha : a ∣ ℓ ^ M) {g : Gal(Ω/E)}
     (hg : reduceModPow ℓ M T.ρ g = 1) (b : n → QuotSpan a) : T.ρ g • b = b := by
-  let : Module (QuotSpan (ℓ ^ M : O)) (QuotSpan a) :=
-    IsTorsionBy.module (smul_quot_eq_zero_of_dvd ha)
+  let := quotSpanModule ha
   change reduceModPow ℓ M T.ρ g • b = b
   rw [hg, one_smul]
 
@@ -66,8 +70,7 @@ lemma smul_eq_self_of_reduceModPow_eq_one (ha : a ∣ ℓ ^ M) {g : Gal(Ω/E)}
 factors through the action on `T / ℓ ^ M`. -/
 lemma isLocallyConstant_smul (ha : a ∣ ℓ ^ M) (b : n → QuotSpan a) :
     IsLocallyConstant fun g : Gal(Ω/E) ↦ T.ρ g • b := by
-  let : Module (QuotSpan (ℓ ^ M : O)) (QuotSpan a) :=
-    IsTorsionBy.module (smul_quot_eq_zero_of_dvd ha)
+  let := quotSpanModule ha
   change IsLocallyConstant fun g : Gal(Ω/E) ↦ reduceModPow ℓ M T.ρ g • b
   exact (T.isLocallyConstant M).comp fun B ↦ B • b
 
@@ -124,6 +127,14 @@ lemma mem_obeying_tieRelations_iff {q : ℕ} {x : FinPlace E → AuxPrimeData E 
   rw [mem_obeying, tieRelations, Set.forall_mem_range]
   simp [sub_eq_zero]
 
+/-- The slope gives the tame value from the Frobenius value at a tied prime and its conjugate. -/
+lemma apply_tameGenerator_eq {R : Finset (FinPlace E)} {c : Gal(Ω/E) → n → QuotSpan a}
+    (hc : c ∈ T.tiedSelmer R J x i a) {v : FinPlace E} (hv : v ∈ J) (b : Bool) :
+    c (idOrConjInv b (x v).1.tameGenerator) = (x v).2 i • c (idOrConjInv b (x v).1.frob) :=
+  mem_obeying_tieRelations_iff.1
+    (mem_selmerModule_iff.1 (mem_selmerModule_of_subset hc Set.subset_union_right .rfl)).2.2.1
+    v hv b
+
 /-- Let `J` be a set of tied primes, where each `g` with `V i g` acts trivially on `T / ℓ ^ M`, and
 let `a ∣ ℓ ^ M`. Then the coboundary of `b ∈ T / a` obeys the ties on `J`: the tame generators `γ_v`
 fix `T / a`, and so do the Frobenius elements `φ_v` at the primes whose slope `s_v` is not zero. -/
@@ -154,7 +165,7 @@ lemma coboundary_mem_selmerModule (hp : IsTiedPrimes ℓ S₀ V W N P₀ J x)
     (b : n → QuotSpan a) :
     (fun g : Gal(Ω/E) ↦ T.ρ g • b - b) ∈
       selmerModule T.ρ T.places (T.localRelations ∪ tieRelations J x i) (QuotSpan a) := by
-  refine mem_selmerModule_iff.2 ⟨fun g h ↦ by simp [mul_smul, smul_sub],
+  refine mem_selmerModule_iff.2 ⟨fun g _ ↦ by simp [mul_smul, smul_sub],
     fun g hg ↦ by simp [T.unramified g hg], mem_obeying.2 ?_,
     (T.isLocallyConstant_smul ha b).sub (.const b)⟩
   rintro f (hf | hf)
@@ -168,8 +179,7 @@ lemma apply_first_tameGenerator_eq_zero_of_mem_tiedSelmer (hp : IsTiedPrimes ℓ
     {R : Finset (FinPlace E)} {z : Gal(Ω/E) → n → QuotSpan a} (hz : z ∈ T.tiedSelmer R J x i a)
     (side : Bool) :
     z (idOrConjInv side (x P₀).1.tameGenerator) = 0 := by
-  obtain ⟨-, -, h_obeys, -⟩ := mem_selmerModule_iff.1 hz
-  simpa [hp.first_slope] using mem_obeying.1 h_obeys _ (.inr ⟨(⟨P₀, hp.first_mem⟩, side), rfl⟩)
+  simpa [hp.first_slope] using T.apply_tameGenerator_eq hz hp.first_mem side
 
 /-- Let `w` be an auxiliary prime away from `ℓ`, and let `v = w` or `v = star w` lie outside
 `T.places`. If a Selmer cocycle modulo `a ∣ ℓ ^ M` vanishes at the chosen tame generator of `w`
@@ -200,7 +210,7 @@ lemma mem_selmerModule_erase (hp : IsTiedPrimes ℓ S₀ V W N P₀ J x) (ha : a
     {R : Finset (FinPlace E)} {z : Gal(Ω/E) → n → QuotSpan a} (hz : z ∈ T.tiedSelmer R J x i a) :
     z ∈ selmerModule T.ρ (unionWithConj T.places (R.erase P₀))
       (T.classRelations ∪ tieRelations J x i) (QuotSpan a) := by
-  refine mem_selmerModule_of_eq_zero_on_inertiaAbove hz .rfl fun v hv ↦ ?_
+  refine mem_selmerModule_of_eq_zero_on_inertiaAbove hz .rfl fun v _ ↦ ?_
   obtain ⟨hvS, hv₀⟩ : v ∉ T.places ∧ (v = P₀ ∨ v = star P₀) := by
     grind only [unionWithConj, = mem_union, = mem_image, = mem_erase, = Set.mem_sdiff, = mem_coe]
   exact T.eq_zero_on_inertiaAbove_of_tame_pair (hp.isAuxPrimeDataAt P₀ hp.first_mem) ha hvS hv₀ hz
@@ -242,8 +252,7 @@ def tiedSetting (hp : IsTiedPrimes ℓ S₀ V W N P₀ J x)
     exact ⟨fun g ↦ T.ρ g • b - b, mem_selmerModule_of_subset
       (T.coboundary_mem_selmerModule hp (fun g ↦ (hV g).mp) ha b) .rfl (Set.subset_univ _), hb⟩
 
-open scoped Classical
-
+open scoped Classical in
 /-- Let `J` be a set of tied primes with first prime `P₀`, where `V i g` says that `g` acts
 trivially on `T / ℓ ^ M`, let `M < N` and `a ∣ ℓ ^ M`, and let `A v` be a place over each prime `v`.
 Put `S' = T.places ∪ I ∪ Ī` with `I = J \ {P₀}`. Let `c` be a locally constant cocycle with values
@@ -286,6 +295,7 @@ lemma tiedSetting_avoids (hp : IsTiedPrimes ℓ S₀ V W N P₀ J x)
   obtain hv | hv | ⟨w, hw, rfl⟩ := hv
   exacts [h_places_notMem hv, h_later hv, mt star_mem_placesDividing.1 (h_later hw)]
 
+open scoped Classical in
 /-- The dual `Sel^*(J)` of the tied Selmer group modulo `a`, given as the module of relations off
 `R \ {P₀, P̄₀}`, for a finite set `R` of primes. These are the equivariant homomorphisms from
 `U = T.reductionKer M N` to the character module of `T / a` that are unramified outside that set, so
@@ -364,6 +374,7 @@ lemma length_add_length_tiedSelmer_le (hp : IsTiedPrimes ℓ S₀ V W N P₀ J x
   rw [← length_map_add_length_inf_ker Z ev, h_onto, length_top]
   exact add_le_add_right (length_mono h_ker) _
 
+open scoped Classical in
 /-- A case of the Greenberg–Wiles inequality. Let `J` be a set of tied primes, where `V i g` says
 that `g` acts trivially on `T / ℓ ^ M`, let `M < N` and `a ∣ ℓ ^ M`, and let `A v` be a place over
 each prime `v`. Put `S' = T.places ∪ I ∪ Ī` with `I = J \ {P₀}`. For a suitable finite set `R` of
@@ -475,6 +486,7 @@ lemma sum_length_localCocycles_placeOver_le (ha : a ≠ 0) :
       (length_mono (T.localCocycles_le_of_relations_subset (Set.empty_subset _))).trans
         (tsub_le_iff_left.1 (le_iSup₂_of_le a ha le_rfl))
 
+open scoped Classical in
 /-- Let `J` be a set of tied primes with first prime `P₀` and let `a ∣ ℓ ^ M`. Put `S' = S ∪ I ∪ Ī`
 with `S = T.places` and `I = J \ {P₀}`. For suitable places `A v` over the primes `v`, the modules
 at `A v`, for `v ∈ S'`, of local cocycles that obey the local conditions `T.localRelations` and the

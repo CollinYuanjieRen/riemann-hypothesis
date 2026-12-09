@@ -102,9 +102,8 @@ open NumberField Space in
 (κ, e), through its components at the infinite places and `New.conjWeylRep`. A component acts
 through its entrywise conjugate, which for signs all 1 is its inverse transpose. -/
 @[simps! -isSimp apply]
-def Space.weightRep {E n : Type} [Field E] [CMType E] [Fintype n] [DecidableEq n]
-    (κ : InfinitePlace E → ℕ → ℕ) (e : InfinitePlace E → ℤ) {s : n → ℤˣ}
-    (V : Space E n s) : Representation ℂ (U V.J) (WeylIndex n κ → ℂ) :=
+def Space.weightRep {E : Type} [Field E] [CMType E] (κ : InfinitePlace E → ℕ → ℕ)
+    (e : InfinitePlace E → ℤ) (V : Space E n s) : Representation ℂ (U V.J) (WeylIndex n κ → ℂ) :=
   (conjWeylRep κ e).comp ((MonoidHom.fst (InfinitePlace E → USign s) (Gf E n)).comp V.ratEmbed)
 
 /-! ### Highest vector and Harish-Chandra parameter -/
@@ -193,39 +192,9 @@ open MeasureTheory Matrix ComplexConjugate Finset Fintype Fin Norms.Operator New
 
 namespace New
 
-variable {Φ n : Type} [Fintype Φ] [DecidableEq Φ] [Fintype n] [DecidableEq n]
+variable {Φ n : Type} [Fintype Φ] [Fintype n]
   {κ : Φ → ℕ → ℕ} {e : Φ → ℤ} {l : Φ → n → ℤ} {s : n → ℤˣ}
 
-/-- The index type `WeylIndex n κ` is never empty: it indexes the coordinates of a vector of norm
-one. -/
-instance : Nonempty (WeylIndex n κ) := by
-  by_contra! h_empty
-  simpa [weylNormSq] using weylNormSq_weylEval_permArray (κ := κ) (rowEquivFin fun _ ↦ n)
-
-omit [DecidableEq Φ] [DecidableEq n] in
-/-- For any integer labels `l w : n → ℤ` of the rows at each place `w`, `highestVector κ l` is the
-complex evaluation vector of weight `κ` at the array whose block `w` has entry 1 in row `a` exactly
-at column `#{j : l w j > l w a}`, and 0 elsewhere. This highest vector has real (integer)
-coordinates: it is its own complex conjugate. -/
-lemma star_highestVector : star (highestVector κ l) = highestVector κ l := by
-  refine (star_weylEval _).trans ?_
-  rcongr
-  simp [permArray]
-
-/-- The form `gramForm` is hermitian: swapping the arguments conjugates the value. -/
-lemma conj_gramForm (ξ η : WeylIndex n κ → ℂ) : conj (gramForm ξ η) = gramForm η ξ :=
-  weylGramOver_posDef.1.star_dotProduct_mulVec_comm ξ η
-
-open ComplexOrder in
-/-- The Gram form is non-degenerate: a vector is determined by its pairings with all vectors. -/
-lemma ext_gramForm_left {ξ η : WeylIndex n κ → ℂ}
-    (h : ∀ ζ : WeylIndex n κ → ℂ, gramForm ζ ξ = gramForm ζ η) : ξ = η := by
-  have h_self : star (ξ - η) ⬝ᵥ weylGramOver *ᵥ (ξ - η) = 0 := by
-    rw [← gramForm_apply, map_sub, h, sub_self]
-  by_contra h_ne
-  exact (weylGramOver_posDef.dotProduct_mulVec_pos (sub_ne_zero.2 h_ne)).ne' h_self
-
-omit [DecidableEq n] in
 /-- For injective l, the position in decreasing order is a bijection onto {0, …, |n| − 1}, and
 that for −l is the reversed one. -/
 lemma exists_equiv_decreasingPosition {l : n → ℤ} (hl : l.Injective) :
@@ -238,6 +207,43 @@ lemma exists_equiv_decreasingPosition {l : n → ℤ} (hl : l.Injective) :
   refine ⟨e.symm, e.forall_congr_right.1 fun a ↦ ?_⟩
   simp [decreasingPosition, card_filter, ← e.sum_comp, filter_gt_eq_Iio, he, filter_lt_eq_Ioi,
     Nat.sub_sub, add_comm 1]
+
+/-- For any integer labels `l w : n → ℤ` of the rows at each place `w`, `highestVector κ l` is the
+complex evaluation vector of weight `κ` at the array whose block `w` has entry 1 in row `a` exactly
+at column `#{j : l w j > l w a}`, and 0 elsewhere. This highest vector has real (integer)
+coordinates: it is its own complex conjugate. -/
+lemma star_highestVector : star (highestVector κ l) = highestVector κ l := by
+  refine (star_weylEval _).trans ?_
+  rcongr
+  simp [permArray]
+
+variable [DecidableEq Φ] [DecidableEq n]
+
+omit [DecidableEq Φ] [DecidableEq n] in
+/-- The index type `WeylIndex n κ` is never empty: it indexes the coordinates of a vector of norm
+one. -/
+@[instance]
+theorem instNonemptyWeylIndex : Nonempty (WeylIndex n κ) := by
+  classical
+  by_contra! h_empty
+  simpa [weylNormSq] using weylNormSq_weylEval_permArray (κ := κ) (rowEquivFin fun _ ↦ n)
+
+omit [DecidableEq n] in
+/-- The form `gramForm` is hermitian: swapping the arguments conjugates the value. -/
+lemma conj_gramForm (ξ η : WeylIndex n κ → ℂ) : conj (gramForm ξ η) = gramForm η ξ := by
+  classical
+  exact weylGramOver_posDef.1.star_dotProduct_mulVec_comm ξ η
+
+omit [DecidableEq n] in
+open ComplexOrder in
+/-- The Gram form is non-degenerate: a vector is determined by its pairings with all vectors. -/
+lemma ext_gramForm_left {ξ η : WeylIndex n κ → ℂ}
+    (h : ∀ ζ : WeylIndex n κ → ℂ, gramForm ζ ξ = gramForm ζ η) : ξ = η := by
+  classical
+  have h_self : star (ξ - η) ⬝ᵥ weylGramOver *ᵥ (ξ - η) = 0 := by
+    rw [← gramForm_apply, map_sub, h, sub_self]
+  by_contra h_ne
+  exact (weylGramOver_posDef.dotProduct_mulVec_pos (sub_ne_zero.2 h_ne)).ne' h_self
 
 /-- For each vector `ξ`, the map `g ↦ conjWeylRep κ e g ξ` is continuous on the product of unitary
 groups of signs `s`. -/
@@ -318,6 +324,23 @@ lemma weylRep_coeff_eq_prod_weightMinors {n : Φ → Type} [∀ τ, Fintype (n �
   congr with i j
   simp [permArray, ε, val_eq_val]
 
+/-- Schur's lemma for `conjWeylMatrix`: any matrix commuting with `conjWeylMatrix κ e y` for every
+`y : Φ → USign (1 : n → ℤˣ)` is a scalar matrix. -/
+private lemma mem_range_scalar_of_commute_conjWeylMatrix (e : Φ → ℤ)
+    {B : Matrix (WeylIndex n κ) (WeylIndex n κ) ℂ}
+    (h_comm : ∀ y : Φ → USign (1 : n → ℤˣ), B * conjWeylMatrix κ e y = conjWeylMatrix κ e y * B) :
+    B ∈ Set.range (scalar (WeylIndex n κ)) := by
+  -- For unitary `g`, each `(g τ).map conj` is unitary, and `conjWeylMatrix` there is a unit
+  -- multiple of `schur κ g`; so `B` commutes with `schur κ g`.
+  refine mem_range_scalar_of_commute_schur fun g hg ↦ ?_
+  have h_conj_unitary (τ : Φ) :
+      ((g τ).map conj)ᴴ * signMatrix (1 : n → ℤˣ) * (g τ).map conj = signMatrix 1 := by
+    simpa [← conjTranspose_map (conj : ℂ → ℂ) fun _ ↦ rfl, Matrix.map_mul] using
+      congrArg (Matrix.map · conj) (hg τ)
+  let u : Φ → USign (1 : n → ℤˣ) := fun τ ↦ U.of (by simp) ((g τ).map conj) (h_conj_unitary τ)
+  change B * schur κ g = schur κ g * B
+  simpa [u, smul_left_cancel_iff, weylRep, Function.comp_def] using h_comm u
+
 /-- Schur orthogonality for the representation ρ = `New.conjWeylRep` of weight (κ, e) of the compact
 group U(n)^Φ: for f linear into ℂ and any vectors a, b, c, ∫ ⟨a, ρ(x⁻¹)b⟩ f(ρ(x)c) dx = (dim ρ)⁻¹
 ⟨a, c⟩ f(b), with ⟨·,·⟩ = `New.gramForm`, and dx the Haar measure `volume`, of total mass one. -/
@@ -338,28 +361,20 @@ lemma schur_orthogonality (e : Φ → ℤ) (f : (WeylIndex n κ → ℂ) →ₗ[
       B * conjWeylMatrix κ e y = conjWeylMatrix κ e y * B, h_mean⟩ :=
     exists_intertwining_mean volume (conjWeylMatrix κ e) (conjWeylMatrix κ e)
       ((gramForm a).smulRight c).toMatrix' h_cont
-  -- For unitary `g`, each `(g τ).map conj` is unitary, and `conjWeylMatrix` there is a unit
-  -- multiple of `schur κ g`; so `B` commutes with `schur κ g`.
-  have h_commute (g : (τ : Φ) → Matrix n n ℂ) (hg : ∀ τ : Φ, (g τ)ᴴ * g τ = 1) :
-      Commute B (schur κ g) := by
-    have h_conj_unitary (τ : Φ) :
-        ((g τ).map conj)ᴴ * signMatrix (1 : n → ℤˣ) * (g τ).map conj = signMatrix 1 := by
-      simpa [← conjTranspose_map (conj : ℂ → ℂ) fun _ ↦ rfl, Matrix.map_mul] using
-        congrArg (Matrix.map · conj) (hg τ)
-    let u : Φ → USign (1 : n → ℤˣ) := fun τ ↦ U.of (by simp) ((g τ).map conj) (h_conj_unitary τ)
-    change B * schur κ g = schur κ g * B
-    simpa [u, smul_left_cancel_iff, weylRep, Function.comp_def] using h_comm u
-  obtain ⟨z, rfl⟩ : B ∈ Set.range (scalar _) := mem_range_scalar_of_commute_schur h_commute
+  obtain ⟨z, rfl⟩ : B ∈ Set.range (scalar _) :=
+    mem_range_scalar_of_commute_conjWeylMatrix e h_comm
   -- The trace of the integrand is `gramForm a c` at every point, and the group has volume one.
   have hz : gramForm a c = z * card (WeylIndex n κ) := by
     simpa [trace_mul_cycle (weylRep κ e _), ← map_mul, ← trace_toLin'_eq, ← smul_one_eq_diagonal]
       using h_mean (traceLinearMap _ ℂ ℂ)
   calc
     _ = z * f b := by
-      simpa [← smul_one_eq_diagonal, mul_comm, conjWeylRep] using
+      simp_rw [mul_comm (f _)]
+      simpa [← smul_one_eq_diagonal, conjWeylRep] using
         h_mean (f ∘ₗ toLin'.toLinearMap.flip b)
     _ = _ := by simp [hz, inv_mul_eq_div, -Fintype.card_pi]
 
+omit [DecidableEq n] in
 /-- For integer labels `l w : n → ℤ` of the rows at each place `w`, `highestVector κ l` is the
 complex evaluation vector of weight `κ` at the array whose block `w` has entry 1 in row `a` exactly
 at column `#{j : l w j > l w a}`, and 0 elsewhere. If each `l w` is injective, this highest vector
@@ -367,6 +382,7 @@ v⁺ is a unit vector for `gramForm`, the form `(ξ, η) ↦ ξ* G η` with `G` 
 ⟨v⁺, v⁺⟩ = 1. -/
 lemma gramForm_highestVector_self (hl : ∀ w : Φ, (l w).Injective) :
     gramForm (highestVector κ l) (highestVector κ l) = 1 := by
+  classical
   -- The highest vector is the evaluation at a permutation array, and these have norm one.
   choose p hp using fun w : Φ ↦ exists_equiv_decreasingPosition (hl w)
   simp [← coe_weylNormSq, highestVector, hp, weylNormSq_weylEval_permArray, gramForm_apply]

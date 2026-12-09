@@ -8,6 +8,7 @@ import Mathlib.Analysis.Convex.Measure
 import Mathlib.RingTheory.Etale.Weakly
 import TauCeti.LinearAlgebra.Matrix.GeneralLinearGroup.UpperTriangular.Block
 import TauCeti.MeasureTheory.Measure.Lebesgue.Weighted.Orthant
+import TauCeti.RingTheory.MvPolynomial.Rescale
 import Std.Tactic.BVDecide.Normalize.Bool
 public import TauCeti.MeasureTheory.Measure.Lebesgue.PieriCone
 import TauCeti.MeasureTheory.Constructions.Pi
@@ -445,26 +446,17 @@ lemma FrobeniusCycle.coeff_polyAction_of_mem_parahoric [CharP K T.p]
   -- Compare `g` with its diagonal part `diag`; the two differ by terms of greater height.
   let d (u : Fin k × ZMod N) : K := T.letterMatrix u.2 g u.1 u.1
   let diag : MvPolynomial (Fin k × ZMod N) K →ₐ[K] MvPolynomial (Fin k × ZMod N) K :=
-    aeval fun u ↦ C (d u) * X u
-  have h_diag (f' : MvPolynomial (Fin k × ZMod N) K) :
-      (diag f').coeff α = (∏ u : Fin k × ZMod N, d u ^ α u) * f'.coeff α := by
-    induction f' using MvPolynomial.induction_on' with
-    | monomial γ c =>
-      have h_monomial : diag (monomial γ c) = monomial γ ((∏ u, d u ^ γ u) * c) := by
-        simp [diag, monomial_eq, Finsupp.prod_pow, mul_pow, prod_mul_distrib, mul_comm,
-          mul_left_comm]
-      rw [h_monomial, coeff_monomial, coeff_monomial]
-      split_ifs with h_eq <;> simp [h_eq]
-    | add f₁ f₂ ih₁ ih₂ => simp [ih₁, ih₂, mul_add]
+    MvPolynomial.rescale d
   have h_level (u : Fin k × ZMod N) :
       diag (X u) ∈ gaussFiltration (adicFiltration T.sqrtPrime) height (height u) := by
-    rw [aeval_X, C_mul_X_eq_monomial]
+    rw [MvPolynomial.rescale_X, C_mul_X_eq_monomial]
     exact monomial_mem_gaussFiltration
       (mem_adicFiltration_of_nonpos fun _ ↦ by simp [weight_single])
   -- Each off-diagonal term raises height by at least one, and substitution preserves that gain.
   have h_higher (u : Fin k × ZMod N) : T.polyAction g (X u) - diag (X u) ∈
       gaussFiltration (adicFiltration T.sqrtPrime) height (height u + 1) := by
-    simpa only [diag, aeval_X] using T.polyAction_X_sub_mem_gaussFiltration hg h_height u
+    simpa only [diag, MvPolynomial.rescale_X] using
+      T.polyAction_X_sub_mem_gaussFiltration hg h_height u
   have h_gain : T.polyAction g f - diag f ∈
       gaussFiltration (adicFiltration T.sqrtPrime) height (weight height α + 1) :=
     (algHom_sub_mem_gaussFiltration_of_gain zero_le_one diag _ hf h_level _ h_higher
@@ -474,7 +466,7 @@ lemma FrobeniusCycle.coeff_polyAction_of_mem_parahoric [CharP K T.p]
     (T.sqrtPrime_sq.trans (CharP.cast_eq_zero K _))
   have h_dvd : T.sqrtPrime ∣ (T.polyAction g f - diag f).coeff α := by
     simpa using mem_adicFiltration_iff.1 (mem_gaussFiltration_iff.1 h_gain α)
-  simpa [sqrtPrime_eq_zero, sub_eq_zero, h_diag] using h_dvd
+  simpa [sqrtPrime_eq_zero, sub_eq_zero, diag] using h_dvd
 
 /-- Let `L = levi W τ` be the group of matrices whose entry `(b, c)` vanishes for `τ b ≠ τ c`, and
 let `R` represent the right cosets in `L` of its intersection with the lower Iwahori subgroup
@@ -544,7 +536,7 @@ lemma FrobeniusCycle.defectWeight_dotProduct_pieriStepMap {a a' : Fin k}
     rw [h_prev]
     simp only [telescope, defectWeight, rootVar, one_add_val_sub_one_sub]
     -- Only the rows a and a' contribute; the cases are s = i or not, and the parity of s.
-    rcases eq_or_ne s i with rfl | hs <;> by_cases h_even : T.isEven s <;>
+    rcases eq_or_ne s i with rfl | hs <;> by_cases T.isEven s <;>
       simp [div_eq_mul_inv, sub_mul, *] <;> field
   have h_circle : ∑ s : ZMod N, telescope (s - 1) = ∑ s : ZMod N, telescope s :=
     (Equiv.subRight 1).sum_comp telescope
@@ -863,7 +855,7 @@ lemma volume_sum_mem_Icc_le {n : ℕ} {d D : ℝ} (hd : d ≤ D) :
 
 /-- If `D s ≤ B` for all `N` letters `s`, then the slab of nonnegative vectors with `k + 1` entries
 in each letter and degree in `[D s - 1, D s]` has volume at most `|B ^ k / k !| ^ N`. -/
-lemma volume_degreeSlab_le {k : ℕ} {D : ZMod N → ℝ} {B : ℝ} (h_deg : ∀ s : ZMod N, D s ≤ B) :
+lemma volume_degreeSlab_le {D : ZMod N → ℝ} {B : ℝ} (h_deg : ∀ s : ZMod N, D s ≤ B) :
     volume (degreeSlab (k + 1) D) ≤ ‖B ^ k / k !‖ₑ ^ N := by
   let block (s : ZMod N) : Set (Fin k.succ → ℝ) :=
     {y | (∀ b, 0 ≤ y b) ∧ univ.sum y ∈ Icc (D s - 1) (D s)}

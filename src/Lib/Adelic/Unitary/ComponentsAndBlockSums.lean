@@ -5,8 +5,8 @@ import Mathlib.Topology.Algebra.Group.Matrix
 import Mathlib.Topology.Connected.Separation
 import Mathlib.Topology.MetricSpace.Ultra.TotallySeparated
 public import Lib.Adelic.Unitary.Defs
+public import Lib.GaloisRep.Hilbert90.UnitaryGroups
 public import Lib.General.LinearAlgebra.IntegralLattices
-public import Lib.Adelic.Witt.WittTheorem -- shake: keep (needed public by an exposed definition)
 
 /-!
 # Components of unitary adelic points at places; sums and moves of hermitian spaces
@@ -231,6 +231,7 @@ lemma Gf.mem_stdLevel_iff_of_supportedOn (hg : g ∈ supportedOn n S) :
 /-! ### The part supported on `S ∪ S̄`, and generation by local elements -/
 
 open scoped Pointwise in
+/-- The idempotent of the conjugation closure `S.conjClosure` is fixed by `star`. -/
 @[simp]
 lemma star_idem_conjClosure : star (idem S.conjClosure) = idem S.conjClosure := by
   simp [star_idem, S.union_comm]
@@ -243,17 +244,21 @@ of S ∪ S̄ and replaces the others by 1. -/
 def componentOn : Gf E n →* Gf E n := U.cutAt (idem_mul_self S.conjClosure) star_idem_conjClosure
 
 open scoped Classical in
+/-- At a finite place `w`, `componentOn n S g` agrees with `g` if `w ∈ S.conjClosure` and is
+`1` otherwise. -/
 @[simp]
 lemma atPlace_componentOn :
     (componentOn n S g).atPlace w = if w ∈ S.conjClosure then g.atPlace w else 1 :=
   map_evalAt_cutGL w S.conjClosure g.val
 
+/-- The projection `componentOn n S g` is supported on `S ∪ S̄`. -/
 lemma componentOn_mem_supportedOn : componentOn n S g ∈ supportedOn n S := by simp_all
 
 /-- Projecting onto a set of places fixes every element supported there and at their conjugates. -/
 lemma componentOn_eq_self (hg : g ∈ supportedOn n S) : componentOn n S g = g :=
   eq_of_supportedOn componentOn_mem_supportedOn hg (by simp +contextual)
 
+/-- The projection `componentOn n S` preserves the integral subgroup `stdLevel E n`. -/
 lemma componentOn_mem_stdLevel (hg : g ∈ stdLevel E n) : componentOn n S g ∈ stdLevel E n := by
   grind [atPlace_componentOn, mem_stdLevel_iff, one_mem]
 
@@ -364,7 +369,7 @@ lemma atPlace_ofSplitPlaces (g : (i : S) → GL n (LocField (i : FinPlace E))) (
   have h_split : ∀ v : S, star (v : FinPlace E) ≠ v := by grind
   have h_other : ∀ v ∈ (Finset.univ : Finset S).erase w,
       (ofSplitPlace (n := n) (h_split v) (g v)).atPlace w = 1 :=
-    fun v hv ↦ atPlace_ofSplitPlace_of_ne (h_split v) (g v) (by grind) (by grind)
+    fun v _ ↦ atPlace_ofSplitPlace_of_ne (h_split v) (g v) (by grind) (by grind)
   rw [ofSplitPlaces, noncommPiCoprod_apply,
     ← Finset.mul_noncommProd_erase (a := w) (h := Finset.mem_univ w)]
   simp only [map_mul, atPlace_ofSplitPlace, mul_eq_left]
@@ -395,8 +400,8 @@ end New
 ## Constructions on hermitian spaces with a point
 
 Negation of spaces and the standard spaces need an element of norm `-1` in the integral finite
-adeles (`New.Weil.normNegOne`), which exists under the hypothesis `New.HasPrimitiveRoot5040`: the
-field contains a primitive root of unity of order `5040`.
+adeles (`New.Weil.normNegOne`), which exists under the hypothesis `HasEnoughRootsOfUnity E 5040`:
+the field contains a primitive root of unity of order `5040`.
 -/
 
 section SpaceOperations
@@ -429,6 +434,7 @@ lemma signMatrix_sum (s : m → ℤˣ) (t : n → ℤˣ) :
     fromBlocks (signMatrix s) 0 0 (signMatrix t) = signMatrix (n := m ⊕ n) (s ⊕ᵥ t) := by
   simp [signMatrix]
 
+/-- Negating the sign vector negates the diagonal sign matrix `signMatrix s`. -/
 @[simp]
 lemma signMatrix_neg (s : n → ℤˣ) : signMatrix (-s) = -signMatrix (n := n) s := by simp [signMatrix]
 
@@ -450,8 +456,7 @@ def U.sum {J' : Matrix n n R} {J'' : Matrix (m ⊕ n) (m ⊕ n) R} (h : fromBloc
 /-- The block embedding a ↦ diag(a, 1) of U(diag ε) into the unitary group of the concatenated
 signs (ε, η). -/
 @[simps! apply_coe_val]
-noncomputable def U.inl {n m : Type*} [Fintype n] [DecidableEq n] [Fintype m] [DecidableEq m]
-    (ε : n → ℤˣ) (η : m → ℤˣ) :
+noncomputable def U.inl (ε : n → ℤˣ) (η : m → ℤˣ) :
     U (signMatrix ε) →* U (signMatrix (Sum.elim ε η)) :=
   (sum (signMatrix_sum ε η)).comp (MonoidHom.inl (U (signMatrix ε)) (U (signMatrix η)))
 
@@ -542,6 +547,7 @@ section
 variable {E : Type*} [Field E] [NumberField E] [IsCMField E] (e : n ≃ m) (h : s ∘ e.symm = t)
   (g : G E s)
 
+/-- The negated-form isomorphism `G.neg` preserves the underlying adelic matrix. -/
 @[simp]
 lemma G.adeleMatrix_neg : (neg g).adeleMatrix = g.adeleMatrix := by ext <;> rfl
 
@@ -550,41 +556,25 @@ corresponding adelic unitary groups relabelling rows and columns in every compon
 def G.reindex : G E s ≃* G E t :=
   toUnitary.trans ((U.reindex e (by simp [← h, stdForm])).trans toUnitary.symm)
 
+/-- Reindexing an adelic unitary element along `e` reindexes its adelic matrix by `e.symm`. -/
 @[simp]
 lemma G.adeleMatrix_reindex :
     (reindex e h g).adeleMatrix = g.adeleMatrix.submatrix e.symm e.symm := rfl
 
 end
 
-variable [HasPrimitiveRoot5040 E]
+variable [HasEnoughRootsOfUnity E 5040]
 
-/-! ### A unit of norm `-1` and the standard spaces -/
-
-/-- For a field `E` with a primitive root of unity of order 5040, a chosen element ε of Ô with
-ε̄ε = −1, as a unit with inverse −ε̄. It exists by `New.exists_unit_star_mul_self_eq`. -/
-def Weil.normNegOne {E : Type*} [Field E] [NumberField E] [IsCMField E] [HasPrimitiveRoot5040 E] :
-    (Ô E)ˣ :=
-  have h_norm := exists_unit_star_mul_self_eq (u := -1) (by simp) (by simp)
-  Units.mkOfMulEqOne h_norm.choose (-star h_norm.choose.val) (by
-    ext1
-    rw [mul_neg]
-    change -(h_norm.choose.val.val * star h_norm.choose.val.val) = (1 : 𝔸f E)
-    grind)
+/-! ### The standard spaces -/
 
 open Weil
-
-/-- The element `normNegOne` satisfies `ε̄ε = -1`. -/
-@[simp]
-lemma star_normNegOne_mul_self {E : Type*} [Field E] [NumberField E] [IsCMField E]
-    [HasPrimitiveRoot5040 E] : star normNegOne.val.val * normNegOne.val.val = (-1 : 𝔸f E) := by
-  simpa [normNegOne] using (exists_unit_star_mul_self_eq (E := E) (u := -1) (by simp)
-    (by simp)).choose_spec
 
 variable (E)
 
 /-- The idele that is 1 at the infinite places and whose finite part is the unit
 ε = `New.Weil.normNegOne` of Ô, with ε̄ε = −1. -/
-def normNegOneIdele (E : Type*) [Field E] [NumberField E] [IsCMField E] [HasPrimitiveRoot5040 E] :
+def normNegOneIdele (E : Type*) [Field E] [NumberField E] [IsCMField E]
+    [HasEnoughRootsOfUnity E 5040] :
     (𝔸 E)ˣ := normNegOne.map (MonoidHom.prod 1 (Ô E).subtype.toMonoidHom)
 
 /-- If `E` contains a primitive root of unity of order 5040, the standard space with matrix
