@@ -71,6 +71,8 @@ def twoBlock (k r : ℕ) (b : Fin k) : ℕ := if (b : ℕ) < r then 0 else 1
 the square root of `p`. It is the unit in which later files state their thresholds for defects. -/
 def defectThreshold (k c : ℕ) : ℕ := 3 * k * c
 
+/-- Lower bound `3 * c ≤ defectThreshold k c` for `0 < k`, used in
+`allEdgesForms_le_defectConditions_of_threshold_le`. -/
 lemma three_mul_le_defectThreshold {k : ℕ} (hk : 0 < k) (c : ℕ) : 3 * c ≤ defectThreshold k c :=
   Nat.mul_le_mul_right c (Nat.le_mul_of_pos_right 3 hk)
 
