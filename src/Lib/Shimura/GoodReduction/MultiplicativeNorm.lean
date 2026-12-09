@@ -122,6 +122,8 @@ lemma sizeAt_add (x w : torsionPoints L) :
   simp [normalizedShift, LatticeForm.sizeAt,
     h.isAppellHumbert.valuation_exp_riemannForm (h.torsionAction β _), canonicalMultiplier]
 
+/-- Expresses `B.sizeAt v f x` as `v (h.normShift x f 0)` for `x : torsionPoints L`,
+used in `sizeAt_torsionAction_le_max` and `hasShiftBound_of_torsionAction`. -/
 lemma sizeAt_eq_normShift (x : torsionPoints L) : B.sizeAt v f x = v (h.normShift x f 0) := by
   simpa [normalizedShift, canonicalMultiplier] using h.sizeAt_add x 0
 
