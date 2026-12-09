@@ -153,12 +153,9 @@ private lemma hookNumber_eq_of_fockPairing_toPoly_nablaBasis {c : ℂ}
       simp [v]
     _ = c := by rw [eval_weylKernel_permArray, mul_one]
 
-/-- The Gram matrix `weylGram n κ` has as entries the integer coefficients of the generic kernel
-`weylKernel` in the products b_i(x)·b_j(y), where b = `nablaBasis` are the basis minor products. It
-times the matrix of Fock pairings ⟨b_i,b_j⟩ = b_i(∂)b_j(0) equals the hook number
-`hookNumber κ (rankAt n)` times the identity matrix. -/
-lemma weylGram_mul_fockPairing :
-    weylGram n κ * fockPairingMatrix n κ = hookNumber κ (rankAt n) • 1 := by
+/-- The transposed Fock pairing matrix times the Gram matrix is the hook number times the identity. -/
+lemma fockPairingMatrix_transpose_mul_weylGram :
+    (fockPairingMatrix n κ)ᵀ * weylGram n κ = hookNumber κ (rankAt n) • 1 := by
   -- Over `ℂ` let `T` be the map with `⟨ξ̂, P⟩ = (T ξ)(P)`. Both pairings make the Schur matrix of
   -- `g` adjoint to the substitution `P ↦ P(g ·)`, so `T` commutes with it and is a scalar `c`.
   let H := fockPairingMatrix n κ
@@ -173,11 +170,16 @@ lemma weylGram_mul_fockPairing :
   have h_const : (hookNumber κ (rankAt n) : ℂ) = c :=
     hookNumber_eq_of_fockPairing_toPoly_nablaBasis fun ξ k ↦ by
       rw [← hT, ← hc, scalar_apply, mulVec_diagonal]
-  -- This is an identity of integer matrices; transpose it, using that `G` is symmetric.
-  have h_int : Hᵀ * weylGram n κ = hookNumber κ (rankAt n) • 1 := by
-    refine map_injective (Int.cast_injective (α := ℂ)) (hc.symm.trans ?_)
-    simp [← h_const, Matrix.map_intCast, diagonal_intCast]
-  simpa [weylGram_isSymm.eq] using congrArg transpose h_int
+  refine map_injective (Int.cast_injective (α := ℂ)) (hc.symm.trans ?_)
+  simp [← h_const, Matrix.map_intCast, diagonal_intCast]
+
+/-- The Gram matrix `weylGram n κ` has as entries the integer coefficients of the generic kernel
+`weylKernel` in the products b_i(x)·b_j(y), where b = `nablaBasis` are the basis minor products. It
+times the matrix of Fock pairings ⟨b_i,b_j⟩ = b_i(∂)b_j(0) equals the hook number
+`hookNumber κ (rankAt n)` times the identity matrix. -/
+lemma weylGram_mul_fockPairing :
+    weylGram n κ * fockPairingMatrix n κ = hookNumber κ (rankAt n) • 1 := by
+  simpa [weylGram_isSymm.eq] using congrArg transpose (fockPairingMatrix_transpose_mul_weylGram (n := n) (κ := κ))
 
 /-- Let ξ be a vector of the Weyl module `WeylIndexFamily n κ → R` over any commutative ring `R`,
 and let `toPoly n κ ξ` be its polynomial Σ_i (Gξ)_i b_i. Here G is the Gram matrix `weylGramOver`
@@ -187,8 +189,7 @@ and b_i = `nablaBasis R n κ i` are the basis minor products. For each index k, 
 @[simp]
 lemma fockPairing_toPoly_nablaBasis (k : WeylIndexFamily n κ) :
     fockPairing R (toPoly n κ ξ) (nablaBasis R n κ k) = hookNumber κ (rankAt n) * ξ k := by
-  rw [fockPairing_toPoly_nablaBasis_eq_mulVec, ← weylGram_isSymm.eq, ← transpose_mul,
-    weylGram_mul_fockPairing]
+  rw [fockPairing_toPoly_nablaBasis_eq_mulVec, fockPairingMatrix_transpose_mul_weylGram]
   simp [Matrix.map_intCast, mulVec_diagonal]
 
 /-- For vectors ξ, η of the Weyl module over a commutative ring `R` (functions on
