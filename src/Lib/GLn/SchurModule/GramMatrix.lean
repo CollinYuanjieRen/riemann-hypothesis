@@ -153,11 +153,11 @@ private lemma hookNumber_eq_of_fockPairing_toPoly_nablaBasis {c : ℂ}
       simp [v]
     _ = c := by rw [eval_weylKernel_permArray, mul_one]
 
-/-- The transposed Fock pairing matrix times the Gram matrix is the hook number times the identity. -/
+/-- The transposed Fock pairing matrix times the Gram matrix is the hook number times `1`. -/
 lemma fockPairingMatrix_transpose_mul_weylGram :
     (fockPairingMatrix n κ)ᵀ * weylGram n κ = hookNumber κ (rankAt n) • 1 := by
-  -- Over `ℂ` let `T` be the map with `⟨ξ̂, P⟩ = (T ξ)(P)`. Both pairings make the Schur matrix of
-  -- `g` adjoint to the substitution `P ↦ P(g ·)`, so `T` commutes with it and is a scalar `c`.
+  -- Over `ℂ`, `⟨ξ̂, P⟩ = (T ξ)(P)`. Both pairings make the Schur action of `g` adjoint to
+  -- `P ↦ P(g ·)`, so `T` commutes with it and is scalar.
   let H := fockPairingMatrix n κ
   let T : Matrix (WeylIndexFamily n κ) (WeylIndexFamily n κ) ℂ := (Hᵀ * weylGram n κ).map Int.cast
   have hT (ξ : WeylIndexFamily n κ → ℂ) (k : WeylIndexFamily n κ) :
@@ -170,6 +170,7 @@ lemma fockPairingMatrix_transpose_mul_weylGram :
   have h_const : (hookNumber κ (rankAt n) : ℂ) = c :=
     hookNumber_eq_of_fockPairing_toPoly_nablaBasis fun ξ k ↦ by
       rw [← hT, ← hc, scalar_apply, mulVec_diagonal]
+  -- Descend to ℤ.
   refine map_injective (Int.cast_injective (α := ℂ)) (hc.symm.trans ?_)
   simp [← h_const, Matrix.map_intCast, diagonal_intCast]
 
@@ -179,7 +180,9 @@ times the matrix of Fock pairings ⟨b_i,b_j⟩ = b_i(∂)b_j(0) equals the hook
 `hookNumber κ (rankAt n)` times the identity matrix. -/
 lemma weylGram_mul_fockPairing :
     weylGram n κ * fockPairingMatrix n κ = hookNumber κ (rankAt n) • 1 := by
-  simpa [weylGram_isSymm.eq] using congrArg transpose (fockPairingMatrix_transpose_mul_weylGram (n := n) (κ := κ))
+  -- Transpose using symmetry of the Gram matrix.
+  simpa [weylGram_isSymm.eq] using
+    congrArg transpose (fockPairingMatrix_transpose_mul_weylGram (n := n) (κ := κ))
 
 /-- Let ξ be a vector of the Weyl module `WeylIndexFamily n κ → R` over any commutative ring `R`,
 and let `toPoly n κ ξ` be its polynomial Σ_i (Gξ)_i b_i. Here G is the Gram matrix `weylGramOver`
