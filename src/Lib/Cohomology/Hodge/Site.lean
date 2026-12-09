@@ -454,10 +454,13 @@ lemma bijective_pointMap_univPoint (c : HodgeTest k) :
     change f.2 (a.univPoint (a.coordinate i)).snd = f.2 (single i 1)
     rw [univPoint_coordinate]
     rfl
+  -- Both sides lift s followed by the projection, and u sends x_i to (x_i, e_i).
+  have h_right (s : a.coordRing ⟶ sqZeroExt.obj c) :
+      a.univPoint ≫ sqZeroExt.map (a.univPointInv c s) = s :=
+    a.univPoint_comp_sqZeroExt_map_univPointInv c s
   -- `pointMap` sends f to u followed by `sqZeroExt.map f`.
   exact bijective_iff_has_inverse.2 ⟨fun s ↦ ⟨a.univPointInv c s.down⟩,
-    fun f ↦ ULift.down_injective (h_left f.down),
-    fun s ↦ ULift.down_injective (a.univPoint_comp_sqZeroExt_map_univPointInv c s.down)⟩
+    fun f ↦ ULift.down_injective (h_left f.down), fun s ↦ ULift.down_injective (h_right s.down)⟩
 
 /-- A chart with ring R and d coordinates has a section u of `fst : R ⊕ R^d → R` through which
 (R, R^d) represents (A, M) ↦ (k-algebra maps R → A ⊕ M), namely `EtaleChart.univPoint`. -/
