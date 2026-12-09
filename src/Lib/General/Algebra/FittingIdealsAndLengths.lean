@@ -257,6 +257,9 @@ lemma relLength_anti_right_of_inf_le {U : Submodule A M} (h : S ⊓ U ≤ T) :
 @[simp]
 lemma relLength_eq_zero : relLength S T = 0 ↔ S ≤ T := by simp [relLength, length_quotient]
 
+/-- Module length is monotone under submodule inclusion (`length A S ≤ length A T`), used in
+`length_le_of_le_map`, `exists_matrix_addVal_det_le_length`, and
+`length_ribetCocyclesVanishingOn_le`. -/
 lemma length_mono (h_le : S ≤ T) : length A S ≤ length A T := by
   grw [length_submodule, length_submodule, h_le]
 
