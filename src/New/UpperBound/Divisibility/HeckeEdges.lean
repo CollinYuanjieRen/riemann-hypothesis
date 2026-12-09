@@ -225,6 +225,8 @@ def edgeStep (q : n ≃ Fin k) (p r : ℕ) [Fact p.Prime] {l : FinPlace E} (g : 
 variable {p r : ℕ} [Fact p.Prime] {l : FinPlace E}
 
 omit [Fact p.Prime] in
+/-- Uniformiser membership `(p : 𝓞 E) ∈ l.asIdeal` from `l.valuation E p = exp (-1)`,
+used in `exists_edgeStep_eq`, `rationalPart_quotient_mem_level`, and `heckeSplit_apply_rep`. -/
 lemma natCast_mem_of_valuation_eq (hp : l.valuation E p = exp (-1)) : (p : 𝓞 E) ∈ l.asIdeal :=
   (l.valuation_lt_one_iff_mem (K := E) p).1 (hp.trans_lt (exp_lt_exp.2 (by norm_num)))
 
