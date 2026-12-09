@@ -133,6 +133,8 @@ lemma denominatorError_eq_natCast :
           ℝ≥0∞) := by
   simp [denominatorError]
 
+/-- Finiteness `denominatorError D ℓ ≠ ⊤` in `ℝ≥0∞`, used in
+`add_denominatorError_le_mul_clearingBound`. -/
 lemma denominatorError_ne_top : denominatorError D ℓ ≠ ⊤ :=
   (denominatorError_eq_natCast D ℓ).trans_ne (ENNReal.natCast_ne_top _)
 
