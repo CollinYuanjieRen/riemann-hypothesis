@@ -83,6 +83,13 @@ private lemma hallEquiv_moebius :
     rw [TauCeti.HallAlgebra.moebius_mul_constOne, ← hallEquiv_constOne, ← hallEquiv_mul,
       moebius_mul_constOne, hallEquiv_one]
 
+/-- The Hall equivalence carries pointwise multiplication by the Möbius function
+to the same operation. -/
+private lemma hallEquiv_mulMoebius :
+    hallEquiv B.mulMoebius = fun c ↦ hallEquiv B c * TauCeti.HallAlgebra.moebius c := by
+  rw [← hallEquiv_moebius]
+  rfl
+
 /-- An endomorphism at whose class `μ` does not vanish is semisimple. -/
 lemma isSemisimple_of_moebius_ne_zero (h_mu_ne : moebius (simClassOf g) ≠ 0) : g.IsSemisimple := by
   apply Module.End.isSemisimple_of_moebius_ne_zero g
@@ -105,11 +112,7 @@ lemma blockAverage_mulMoebius (a b : SimClass k) :
   classical
   let _ := Fintype.ofFinite k
   have h := TauCeti.HallAlgebra.blockAverage_fun_mul_moebius (hallEquiv B) a.out.snd b.out.snd
-  have h_mul : (fun c ↦ hallEquiv B c * TauCeti.HallAlgebra.moebius c) =
-      hallEquiv B.mulMoebius := by
-    rw [← hallEquiv_moebius]
-    rfl
-  rw [h_mul, ← simClassEquiv_simClassOf, ← hallEquiv_blockAverage, hallEquiv_apply,
+  rw [← hallEquiv_mulMoebius, ← simClassEquiv_simClassOf, ← hallEquiv_blockAverage, hallEquiv_apply,
     simClassEquiv_symm_ofEnd, simClassOf_out, simClassOf_out, ← hallEquiv_moebius] at h
   -- The two conventions order the diagonal blocks oppositely.
   have h_swap : simClassOf (a.out.snd.prodMap b.out.snd) =
@@ -309,17 +312,8 @@ lemma rankInner_greenCuspidal_mulMoebius {L : Type*} [Field L] [Finite L] [Algeb
   -- Translate both sides through `hallEquiv` to apply Tau Ceti's torus inner product formula.
   let := Classical.decEq k; let := Fintype.ofFinite k
   have h := TauCeti.HallAlgebra.rankInner_greenCuspidal_fun_mul_moebius η φ (hallEquiv B)
-  have h_lhs : rankInner (finrank k L) (greenCuspidal k η) B.mulMoebius =
-      TauCeti.HallAlgebra.rankInner (finrank k L) (TauCeti.HallAlgebra.greenCuspidal K η)
-        (fun c ↦ hallEquiv B c * TauCeti.HallAlgebra.moebius c) := by
-    rw [rankInner, TauCeti.HallAlgebra.rankInner_def,
-      finMean_equiv Matrix.GeneralLinearGroup.toLin.toEquiv (fun _ ↦ rfl), finMean_eq,
-      Fintype.expect_eq_sum_div_card]
-    refine congrArg (· / _) <| Finset.sum_congr rfl fun _ _ ↦ ?_
-    rw [← Hall.hallEquiv_greenCuspidal, ← Hall.hallEquiv_moebius]
-    simp only [hallEquiv_apply, simClassEquiv_symm_ofEnd, mulMoebius]
-    rfl
-  rw [h_lhs, h, finMean_eq, Fintype.expect_eq_sum_div_card]
+  rw [Hall.rankInner_eq_tauCeti, Hall.hallEquiv_greenCuspidal]
+  rw [Hall.hallEquiv_mulMoebius, h, finMean_eq, Fintype.expect_eq_sum_div_card]
   refine congrArg₂ (· / ·)
     (Finset.sum_congr (congrArg (@Finset.univ Lˣ) (Subsingleton.elim _ _)) fun z _ ↦ ?_)
     (congrArg Nat.cast (Fintype.card_congr (.refl _)))
