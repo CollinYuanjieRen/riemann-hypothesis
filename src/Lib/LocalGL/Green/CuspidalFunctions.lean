@@ -83,7 +83,8 @@ private lemma hallEquiv_moebius :
     rw [TauCeti.HallAlgebra.moebius_mul_constOne, ← hallEquiv_constOne, ← hallEquiv_mul,
       moebius_mul_constOne, hallEquiv_one]
 
-/-- The Hall equivalence carries pointwise multiplication by the Möbius function to the same operation. -/
+/-- The Hall equivalence carries pointwise multiplication by the Möbius function
+to the same operation. -/
 private lemma hallEquiv_mulMoebius :
     hallEquiv B.mulMoebius = fun c ↦ hallEquiv B c * TauCeti.HallAlgebra.moebius c := by
   rw [← hallEquiv_moebius]
