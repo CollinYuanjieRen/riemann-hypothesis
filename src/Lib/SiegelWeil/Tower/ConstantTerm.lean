@@ -239,6 +239,8 @@ def hermitianPart (b : Matrix Unit Unit (𝔸 E)) : selfAdjoint (Matrix Unit Uni
 def radicalPoint (p : RadicalCoord E r) : G E t' := X.radicalElement p.1 p.2.val
 
 omit [WeilData E] in
+/-- Explicit formula `(hermitianPart b).val = toAdele (2⁻¹ : E) • (b + bᴴ)`, used in
+`hermitianPart_add`, `hermitianPart_selfAdjoint`, and `radicalPoint_hermitianPart`. -/
 lemma coe_hermitianPart (b : Matrix Unit Unit (𝔸 E)) :
     (hermitianPart b).val = toAdele (2⁻¹ : E) • (b + bᴴ) := by
   simp [hermitianPart, star_eq_conjTranspose, star_toAdele, smul_add]
