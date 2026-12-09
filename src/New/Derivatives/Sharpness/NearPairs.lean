@@ -277,7 +277,8 @@ lemma padicValNat_factorial_mem_Icc_of_le {p : ℕ} [Fact p.Prime] (hp3 : 3 ≤ 
     (padicValNat p n ! : ℝ) ∈ Set.Icc (n / (p - 1) - (D.logB + 2)) (n / (p - 1) : ℝ) := by
   have h_logB : 0 ≤ D.logB := (HasLogBound.pos D).le
   -- The number of digits of `n` in base `p ≥ e` is at most `⌈log b⌉ + 1`.
-  have h_digits : n < p ^ (⌈D.logB⌉₊ + 1) := lt_pow_ceil_add_one_of_le_two_mul_exp hp3 hn
+  have h_digits : n < p ^ (⌈D.logB⌉₊ + 1) :=
+    lt_pow_ceil_add_one_of_le_two_mul_exp hp3 hn -- by the definition of `b`
   refine Set.Icc_subset_Icc_left ?_ (padicValNat_factorial_mem_Icc h_digits)
   push_cast
   linarith only [ceil_lt_add_one h_logB]
