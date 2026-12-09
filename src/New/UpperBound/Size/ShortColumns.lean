@@ -630,6 +630,8 @@ lemma centralRep_scalingGenerator_pow_eq_one {P : Parameters} (D : Data P) (w : 
 def ramifiedSourceForms {P : Parameters} (D : Data P) : Submodule ℂ D.SourceForm :=
   ⨅ w : D.piNPlaces, LinearMap.ker (∑ i ∈ range (D.N - 1), D.centralRep (D.scalingGenerator w) ^ i)
 
+/-- Nonvanishing `(↑(D.N - 1) : ℂ) ≠ 0` from `1 < D.N`, used in
+`ramifiedSourceForms_eq_range` and `sum_scalingGenerator_pow_eq_zero_iff_exists_eq_sub`. -/
 lemma cast_N_sub_one_ne_zero {P : Parameters} (D : Data P) : (↑(D.N - 1) : ℂ) ≠ 0 :=
   Nat.cast_ne_zero.2 (Nat.sub_ne_zero_of_lt D.N_prime.one_lt)
 
