@@ -289,60 +289,18 @@ lemma exists_eventually_hasRootChain_mostFrobeniiAt {P : Parameters} {D : Data P
   obtain ⟨f, ⟨hf, -⟩, hf_ne⟩ := x.prop
   exact hF (eventually_exists_hasRootChain hf hf_ne h_weak (h_int x))
 
-/-- Single-place combination step for `exists_taylorWilesPlaces_hasRootChain`: at a Frobenius datum
-`y` where the twisted characteristic polynomial of `R` does not vanish modulo `ℓ` at `1` and each
-weak lift near a polynomial factor admits an integral divisor `e` with `e.eval 1 = 1`, taking the
-product over the finitely many weak lifts congruent to `x₀` yields one polynomial `e` working for
-all of them. -/
-private lemma exists_common_hasRootChain_at {P : Parameters} {D : Data P} {ℓ : ℕ} [ThePrime ℓ]
-    [PadicIso ℓ] {r n : Type} [Fintype r] [DecidableEq r] [Fintype n] [DecidableEq n]
-    {O : DescentPair D.E r n} {ϑ : D.Twist}
-    (B : BaseLevel (stdSpace D.E n) (O.columnCount, O.detExp) D.chosenGroupOrder)
-    {x₀ : Isotypic (stdSpace D.E n) (O.columnCount, O.detExp)} {R : GalRep ℓ D.E r}
-    (h_trace : HasLiftTrace ϑ.invAvatar R O.rankDiff (normalizedRep O x₀.galRep))
-    (y : FrobeniusDatum D.E)
-    (h_hecke : ∀ x : B.Eigensystem ![], IsWeakLift O x.val → ∀ S : (PadicAlgCl ℓ)[X],
-      1 ≤ ‖S.eval 1‖ →
-      (∀ k : ℕ, ‖(normalizedRep O x.val.galRep y.frob).val.charpoly.coeff k -
-        (S * ∏ i ∈ Finset.range O.rankDiff,
-          (X - C (cyclotomicInv ℓ D.E (PadicAlgCl ℓ) y.frob ^ i))).coeff k‖ < 1) →
-      ∃ e : EllAdicIntegers[X],
-        HasRootChain (x.val.heckePolyAt y.place) (e.map (algebraMap EllAdicIntegers ℂ))
-          y.place.q (ιℓ.symm (normalizingAvatar O y.frob).val)⁻¹ O.rankDiff ∧
-        e.eval 1 = 1)
-    (h_away : 1 ≤ ‖(ϑ.invAvatar y.frob • (R y.frob).val).charpoly.eval 1‖) :
-    ∃ e : EllAdicIntegers[X], e.eval 1 = 1 ∧
-      ∀ x : B.Eigensystem ![],
-        (∀ (g : Gal(Ω/D.E)) (k : ℕ), ‖(normalizedRep O x.val.galRep g).val.charpoly.coeff k -
-          (normalizedRep O x₀.galRep g).val.charpoly.coeff k‖ < 1) →
-        IsWeakLift O x.val →
-        HasRootChain (x.val.heckePolyAt y.place) (e.map (algebraMap EllAdicIntegers ℂ))
-          y.place.q (ιℓ.symm (normalizingAvatar O y.frob).val)⁻¹ O.rankDiff := by
-  let Near : Type := {x : B.Eigensystem ![] //
-    (∀ (g : Gal(Ω/D.E)) (k : ℕ), ‖(normalizedRep O x.val.galRep g).val.charpoly.coeff k -
-      (normalizedRep O x₀.galRep g).val.charpoly.coeff k‖ < 1) ∧ IsWeakLift O x.val}
-  -- The polynomial of `x₀` at `y.frob` is that of the twist of `R` times the chain, as the traces
-  -- of all powers agree.
-  have hx₀ : (normalizedRep O x₀.galRep y.frob).val.charpoly =
-      (ϑ.invAvatar y.frob • (R y.frob).val).charpoly *
-        ∏ i ∈ Finset.range O.rankDiff,
-          (X - C (cyclotomicInv ℓ D.E (PadicAlgCl ℓ) y.frob ^ i)) := by
-    refine charpoly_eq_mul_of_trace_pow_add _ _ _ fun k ↦ ?_
-    simpa [_root_.smul_pow, pow_right_comm] using h_trace (y.frob ^ k)
-  -- So `h_hecke` applies to every `x : Near` with `S` the polynomial of the twist.
-  have h_shape (x : Near) :
-      ∃ e : EllAdicIntegers[X],
-        HasRootChain (x.val.val.heckePolyAt y.place) (e.map (algebraMap EllAdicIntegers ℂ))
-          y.place.q (ιℓ.symm (normalizingAvatar O y.frob).val)⁻¹ O.rankDiff ∧ e.eval 1 = 1 := by
-    obtain ⟨h_congr, h_weak⟩ := x.prop
-    refine h_hecke x.val h_weak (ϑ.invAvatar y.frob • (R y.frob).val).charpoly h_away fun k ↦ ?_
-    rw [← hx₀]
-    exact h_congr y.frob k
-  choose e h_string he using h_shape
-  let : Fintype Near := Fintype.ofFinite Near
-  refine ⟨∏ x : Near, e x, by simp [eval_prod, he], fun x h_congr h_weak ↦ ?_⟩
-  obtain ⟨S, hS, h_dvd⟩ := h_string ⟨x, h_congr, h_weak⟩
-  exact ⟨S, hS, h_dvd.trans (Polynomial.map_dvd _ (Finset.dvd_prod_of_mem _ (Finset.mem_univ _)))⟩
+/-- If `u` has lift trace `ψ · tr R + ∑_{e < t} cyc⁻¹ ^ e` (`HasLiftTrace`), then for every
+Galois element `g` the characteristic polynomial of `u g` is the characteristic polynomial of
+`ψ g • R g` times `∏_{i < t} (X - cyc⁻¹(g) ^ i)`. -/
+private lemma HasLiftTrace.charpoly_eq_mul {P : Parameters} {D : Data P} {ℓ : ℕ} [ThePrime ℓ]
+    {m n : Type} [Fintype m] [DecidableEq m] [Fintype n] [DecidableEq n]
+    {ψ : AbsGal D →* PadicAlgCl ℓ} {R : GalRep ℓ D.E m} {t : ℕ} {u : GalRep ℓ D.E n}
+    (h_trace : HasLiftTrace ψ R t u) (g : AbsGal D) :
+    (u g).val.charpoly =
+      (ψ g • (R g).val).charpoly *
+        ∏ i ∈ Finset.range t, (X - C (cyclotomicInv ℓ D.E (PadicAlgCl ℓ) g ^ i)) := by
+  refine charpoly_eq_mul_of_trace_pow_add _ _ _ fun k ↦ ?_
+  simpa [_root_.smul_pow, pow_right_comm] using h_trace (g ^ k)
 
 /-- The auxiliary places of the Taylor–Wiles method. Let the types `c` form a lift setting for the
 pair of hermitian spaces `O` and the auxiliary twist `ϑ` of ramification at most `ram`, and let the
@@ -397,17 +355,23 @@ lemma exists_taylorWilesPlaces_hasRootChain {P : Parameters} {D : Data P} {ℓ :
   -- Apply `exists_isPrimeTriangle` to the set `W` of
   -- `exists_eventually_hasRootChain_mostFrobeniiAt`, and take for `e j` the product of the
   -- polynomials that `W` gives for the finitely many `x`.
+  let χ (x : Isotypic (stdSpace D.E n) (O.columnCount, O.detExp)) (g : Gal(Ω/D.E)) :
+    (PadicAlgCl ℓ)[X] :=
+    (normalizedRep O x.galRep g).val.charpoly
+  let chain (g : Gal(Ω/D.E)) : (PadicAlgCl ℓ)[X] :=
+    ∏ i ∈ Finset.range O.rankDiff, (X - C (cyclotomicInv ℓ D.E (PadicAlgCl ℓ) g ^ i))
+  let twisted (g : Gal(Ω/D.E)) : (PadicAlgCl ℓ)[X] := (ϑ.invAvatar g • (R g).val).charpoly
+  let Near : Type := {x : B.Eigensystem ![] //
+    (∀ (g : Gal(Ω/D.E)) (k : ℕ), ‖(χ x g).coeff k - (χ x₀ g).coeff k‖ < 1) ∧ IsWeakLift O x.val}
+  let HasShape (x : B.Eigensystem ![]) (y : FrobeniusDatum D.E) (e : EllAdicIntegers[X]) : Prop :=
+    HasRootChain (x.val.heckePolyAt y.place) (e.map (algebraMap EllAdicIntegers ℂ)) y.place.q
+      (ιℓ.symm (normalizingAvatar O y.frob).val)⁻¹ O.rankDiff
   let W : Set (FrobeniusDatum D.E) :=
     {y | y.place ∉ badPlaces D ℓ ∧ B.IsOffLevel (ℓ := ℓ) ![] y.place ∧
     (∀ x : B.Eigensystem ![], IsWeakLift O x.val → ∀ S : (PadicAlgCl ℓ)[X], 1 ≤ ‖S.eval 1‖ →
-      (∀ k : ℕ, ‖(normalizedRep O x.val.galRep y.frob).val.charpoly.coeff k -
-        (S * ∏ i ∈ Finset.range O.rankDiff,
-          (X - C (cyclotomicInv ℓ D.E (PadicAlgCl ℓ) y.frob ^ i))).coeff k‖ < 1) →
-      ∃ e : EllAdicIntegers[X],
-        HasRootChain (x.val.heckePolyAt y.place) (e.map (algebraMap EllAdicIntegers ℂ))
-          y.place.q (ιℓ.symm (normalizingAvatar O y.frob).val)⁻¹ O.rankDiff ∧
-        e.eval 1 = 1) ∧
-    1 ≤ ‖(ϑ.invAvatar y.frob • (R y.frob).val).charpoly.eval 1‖}
+      (∀ k : ℕ, ‖(χ x y.frob).coeff k - (S * chain y.frob).coeff k‖ < 1) →
+      ∃ e : EllAdicIntegers[X], HasShape x y e ∧ e.eval 1 = 1) ∧
+    1 ≤ ‖(twisted y.frob).eval 1‖}
   have hW (ν : ℕ) (g : AbsGal D) : ∃ δ : Gal(Ω/D.E), cyclotomicChar Ω ℓ δ = 1 ∧
       W ∈ mostFrobeniiAt D.E (δ ^ ℓ ^ ν * g) :=
     exists_eventually_hasRootChain_mostFrobeniiAt hϑ B h_int hR ν g
@@ -423,9 +387,29 @@ lemma exists_taylorWilesPlaces_hasRootChain {P : Parameters} {D : Data P} {ℓ :
     (fun a ha ↦ hg₁ a (Set.Ioo_subset_Ioo_right h_rank ha)) hℓ h_inf_places hW
   refine ⟨J, hJ_fin, hJ_ord, exponent, fun ν hν ↦ ?_⟩
   obtain ⟨Q, h_triangle, hQ : ∀ j : J, Q.frobData j ∈ W⟩ := h_places ν hν
-  choose e he h_chain using fun j : J ↦
-    exists_common_hasRootChain_at B h_trace (Q.frobData j) (hQ j).2.2.1 (hQ j).2.2.2
-  exact ⟨Q, h_triangle, fun j ↦ (hQ j).1, fun j ↦ (hQ j).2.1, e, he, h_chain⟩
+  -- The polynomials of `x₀` are those of the twist of `R` times the chain, as the traces of all
+  -- powers agree.
+  have hx₀ (g : AbsGal D) : χ x₀ g = twisted g * chain g := h_trace.charpoly_eq_mul g
+  have h_good (j : J) : Q.place j ∉ badPlaces D ℓ := by
+    obtain ⟨h_notMem, -⟩ := hQ j
+    exact h_notMem
+  have h_offLevel (j : J) : B.IsOffLevel (ℓ := ℓ) ![] (Q.place j) := by
+    obtain ⟨-, h_off, -⟩ := hQ j
+    exact h_off
+  -- So the condition in `W` applies with `S` the polynomial of the twist.
+  have h_shape (j : J) (x : Near) :
+      ∃ e : EllAdicIntegers[X], HasShape x.val (Q.frobData j) e ∧ e.eval 1 = 1 := by
+    obtain ⟨-, -, h_hecke, h_away⟩ := hQ j
+    obtain ⟨h_congr, h_weak⟩ := x.prop
+    refine h_hecke x h_weak (twisted (Q.frobData j).frob) h_away fun k ↦ ?_
+    rw [← hx₀]
+    exact h_congr _ k
+  choose e h_string he using h_shape
+  let : Fintype Near := Fintype.ofFinite Near
+  refine ⟨Q, h_triangle, h_good, h_offLevel, fun j ↦ ∏ x : Near, e j x,
+    by simp [eval_prod, he], fun j x h_congr h_weak ↦ ?_⟩
+  obtain ⟨S, hS, h_dvd⟩ := h_string j ⟨x, h_congr, h_weak⟩
+  exact ⟨S, hS, h_dvd.trans (Polynomial.map_dvd _ (Finset.dvd_prod_of_mem _ (Finset.mem_univ _)))⟩
 
 /-- A continuous representation of a compact group over `ℚ̄_ℓ` keeps a lattice, so its
 characteristic polynomials have integral coefficients. -/
