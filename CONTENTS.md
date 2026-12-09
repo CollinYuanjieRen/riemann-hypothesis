@@ -435,6 +435,7 @@ The heads of these files give an overview of a theory: `Lib/ClassField/Global/Ar
 - `New/Appendix/DiscreteSeries/Localization` (497): Localizing products of discrete series coefficients near the compact subgroups
 - `New/Appendix/DiscreteSeries/Positions` (306): Positions of a smaller unitary group, and the two traces
 - `New/Appendix/DiscreteSeries/StationaryPosition` (501): The stationary position
+- `New/Appendix/DiscreteSeries/MinorExpansion` (431): One minor near the identity
 - `New/Appendix/DiscreteSeries/GaussianShape` (271): The Gaussian shape of the coefficient
 - `New/Appendix/DiscreteSeries/Periods` (366): Lower bounds for periods by Laplace's method
 - `New/Appendix/DiscreteSeries/PositionGroup` (499): The group of a position
@@ -491,6 +492,7 @@ The heads of these files give an overview of a theory: `Lib/ClassField/Global/Ar
 - `Lib/Adelic/Reduction/MinkowskiTheorems` (484): Adelic Minkowski theorems and counts of rational points in boxes
 - `Lib/Adelic/Reduction/FiniteVolume` (494): Adelic reduction theory, Mahler's criterion and finite volume of the arithmetic quotient
 - `Lib/Adelic/Reduction/DefiniteClassSums` (221): Mahler's criterion for hermitian spaces and class sums for definite spaces
+- `Lib/Adelic/Reduction/FrameNormalization` (30): Normalisation of adelic frames
 
 **TraceFormula**: Trace formula for unitary groups of hermitian spaces
 
@@ -987,6 +989,7 @@ The heads of these files give an overview of a theory: `Lib/ClassField/Global/Ar
 
 **Primitive**: The primitive comparison theorem
 
+- `Lib/PadicComparison/Primitive/TiltProducts` (89): Products of p-adic tests under tilting and period coefficients
 - `Lib/PadicComparison/Primitive/PeriodCoefficients` (417): Tilts and period coefficients of p-adic tests: products, comparisons, theories
 - `Lib/PadicComparison/Primitive/Periods` (200): The primitive comparison with period coefficients
 - `Lib/PadicComparison/Primitive/ComparisonTheorem` (251): The primitive comparison theorem and finiteness of p-adic cohomology
@@ -1115,6 +1118,8 @@ The heads of these files give an overview of a theory: `Lib/ClassField/Global/Ar
 - `Lib/SiegelWeil/UnramifiedSeries/VacuumCoefficients` (447): Vacuum coefficients, coset representatives and the weight of steps through neighbours
 - `Lib/SiegelWeil/UnramifiedSeries/RallisSeries` (429): The series of translates weighted by the coefficients of the vacuum
 - `Lib/SiegelWeil/RallisInner/Doubling` (435): Doubling: clean data, the doubling identity and the inner product formula
+- `Lib/SiegelWeil/RallisInner/DualDatum` (316): The dual datum of a vacuum
+- `Lib/SiegelWeil/RallisInner/VacuumSummability` (117): Summability of the vacuum coefficients from the doubling formula
 - `Lib/SiegelWeil/RallisInner/SharpData` (641): Rallis' inner product formula for sharp data and injectivity of the theta lift
 - `Lib/SiegelWeil/Reproduction` (288): Holomorphic Fock vectors and a reproducing formula by theta lifts
 
