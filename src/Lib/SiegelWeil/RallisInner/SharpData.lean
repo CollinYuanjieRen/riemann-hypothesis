@@ -779,6 +779,9 @@ inverse Euler factor of ζ_F(2k). -/
 noncomputable def placeSign (w : FinPlace E) : ℂ := if WellOrderingRel w (star w) then -1 else 1
 
 omit [WeilData E] in
+/-- The sign factor `placeSign w` satisfies `‖placeSign w‖ ≤ 1`, used in
+`vacuumSum_eq_L_div_eulerProd`, `eulerProd_placeSign_ne_zero`, and
+`LValueData.eulerProd_indicator_placeSign`. -/
 lemma norm_placeSign_le (w : FinPlace E) : ‖placeSign w‖ ≤ 1 := by
   simp [placeSign, apply_ite]
 
