@@ -335,25 +335,58 @@ lemma apply_sqrt_eq_self_of_mem_pow {E : Type*} [Field E] [EmbeddedNumberField E
   rw [← intValuation_le_pow_iff_mem, ← valuation_of_algebraMap (K := E)] at hk hu
   exact hk (((hA.isEquiv ..).mp h_four).trans hu)
 
-/-- Single-place check for `exists_real_twist`: given `s` congruent to `α` (when `star w < w`) or
-`1` modulo `w ^ k` and `star s` congruent to `star α` (when `w < star w`) or `1`, either
-`α * (s * star s)` is the inverse of a square modulo `w ^ k`, or `star w = w` and `w` is prime to
-`2 * α * (s * star s)`. -/
-private lemma exists_real_twist_at {E : Type*} [Field E] [NumberField E] [IsCMField E]
-    [HasEnoughRootsOfUnity E 5040] [LinearOrder (FinPlace E)]
-    {k D : ℕ} (hk : k ≠ 0) {α i s : 𝓞 E} (hi : i * i = -1) (hα : α * star α = D)
-    (w : FinPlace E) (hD : ↑(D + 1) ∈ w.asIdeal ^ k)
-    (h_mod : s - (if star w < w then α else 1) ∈ w.asIdeal ^ k)
-    (h_mod_star : star s - (if w < star w then star α else 1) ∈ w.asIdeal ^ k) :
-    (∃ u : 𝓞 E, 1 - α * (s * star s) * u ^ 2 ∈ w.asIdeal ^ k) ∨
-      star w = w ∧ α * (s * star s) ∉ w.asIdeal ∧ 2 ∉ w.asIdeal := by
+/-- Chinese remainder step for `exists_real_twist`: given a linear order on `FinPlace E`, `n ≠ 0`,
+`k ≠ 0`, and `α : 𝓞 E`, there is a nonzero `s : 𝓞 E` such that for every `w ∣ n`, `s` is congruent
+to `α` (when `star w < w`) or `1` modulo `w ^ k`, and `star s` is congruent to `star α` (when
+`w < star w`) or `1` modulo `w ^ k`. -/
+private lemma exists_ne_zero_sub_ite_mem_pow {E : Type*} [Field E] [NumberField E] [IsCMField E]
+    [LinearOrder (FinPlace E)] {n k : ℕ} (hn : n ≠ 0) (hk : k ≠ 0) (α : 𝓞 E) :
+    ∃ s : 𝓞 E, s ≠ 0 ∧
+      (∀ w : FinPlace E, ↑n ∈ w.asIdeal → s - (if star w < w then α else 1) ∈ w.asIdeal ^ k) ∧
+      ∀ w : FinPlace E, ↑n ∈ w.asIdeal →
+        star s - (if w < star w then star α else 1) ∈ w.asIdeal ^ k := by
+  have : NeZero n := ⟨hn⟩
+  obtain ⟨s, h_mod⟩ : ∃ s : 𝓞 E, ∀ w : FinPlace E, ↑n ∈ w.asIdeal →
+      s - (if star w < w then α else 1) ∈ w.asIdeal ^ k := by
+    simpa using exists_forall_sub_mem_ideal (s := (finite_natCast_mem n).toFinset) asIdeal
+      (fun _ ↦ k) (by simp [prime]) (fun _ _ _ _ hne h ↦ hne (HeightOneSpectrum.ext h))
+      fun w ↦ if star w.val < w then α else 1
+  have h_mod_star (w : FinPlace E) (hw : ↑n ∈ w.asIdeal) :
+      star s - (if w < star w then star α else 1) ∈ w.asIdeal ^ k := by
+    simpa [starRingEnd_apply, apply_ite star] using le_comap_pow _ k (h_mod (star w) (by simpa))
+  by_cases hs_zero : s = 0
+  · have h_empty (w : FinPlace E) (hw : ↑n ∈ w.asIdeal) : False := by
+      refine one_notMem w.asIdeal ?_
+      by_cases hlt : star w < w
+      · exact pow_le_self hk (neg_mem_iff.mp (by simpa [hs_zero, hlt.not_gt] using h_mod_star w hw))
+      · exact pow_le_self hk (neg_mem_iff.mp (by simpa [hs_zero, hlt] using h_mod w hw))
+    exact ⟨1, one_ne_zero, fun w hw ↦ (h_empty w hw).elim, fun w hw ↦ (h_empty w hw).elim⟩
+  exact ⟨s, hs_zero, h_mod, h_mod_star⟩
+
+/-- Gluing at the places over `n`: let `α * star α = D` with `D ≡ -1 (mod w ^ k)` for all `w ∣ n`.
+Then there is a nonzero real `t` such that at every `w ∣ n` either `α * t` is the inverse of a
+square modulo `w ^ k`, or `star w = w` and `w` is prime to `2 * α * t`. -/
+lemma exists_real_twist {E : Type*} [Field E] [NumberField E] [IsCMField E]
+    [HasEnoughRootsOfUnity E 5040]
+    {n k D : ℕ} (hn : n ≠ 0) (hk : k ≠ 0) {α : 𝓞 E} (hα : α * star α = D)
+    (hD : ∀ w : FinPlace E, ↑n ∈ w.asIdeal → ↑(D + 1) ∈ w.asIdeal ^ k) :
+    ∃ t : 𝓞 E, t ≠ 0 ∧ star t = t ∧ ∀ w : FinPlace E, ↑n ∈ w.asIdeal →
+      (∃ u : 𝓞 E, 1 - α * t * u ^ 2 ∈ w.asIdeal ^ k) ∨
+      star w = w ∧ α * t ∉ w.asIdeal ∧ 2 ∉ w.asIdeal := by
+  obtain ⟨i, hi, -⟩ : ∃ i : 𝓞 E, i * i = -1 ∧ star i = -i :=
+    HasEnoughRootsOfUnity.exists_mul_self_eq_neg_one
+  obtain ⟨_, -⟩ := exists_wellFoundedLT (FinPlace E)
+  -- Choose a nonzero `s` congruent to `α` (when `star w < w`) or `1` modulo `w ^ k` for `w ∣ n`.
+  obtain ⟨s, hs_ne, h_mod, h_mod_star⟩ := exists_ne_zero_sub_ite_mem_pow hn hk α
+  refine ⟨s * star s, by simpa using hs_ne, by simp [mul_comm], fun w hw ↦ ?_⟩
   let π := Ideal.Quotient.mk (w.asIdeal ^ k)
   have hπα : π α * π (star α) = -1 := by
     rw [← _root_.map_mul, hα]
     exact eq_neg_of_add_eq_zero_left
-      (by simpa [π] using Ideal.Quotient.eq_zero_iff_mem.mpr hD)
-  have hπs : π s = π (if star w < w then α else 1) := Ideal.Quotient.eq.mpr h_mod
-  have hπs' : π (star s) = π (if w < star w then star α else 1) := Ideal.Quotient.eq.mpr h_mod_star
+      (by simpa [π] using Ideal.Quotient.eq_zero_iff_mem.mpr (hD w hw))
+  have hπs : π s = π (if star w < w then α else 1) := Ideal.Quotient.eq.mpr (h_mod w hw)
+  have hπs' : π (star s) = π (if w < star w then star α else 1) :=
+    Ideal.Quotient.eq.mpr (h_mod_star w hw)
   rcases lt_trichotomy w (star w) with hlt | heq | hgt
   · refine .inl ⟨i, Ideal.Quotient.eq_zero_iff_mem.mp <| show π _ = 0 from ?_⟩
     have hπi : π i ^ 2 = -1 := by rw [sq, ← _root_.map_mul, hi, map_neg, map_one]
@@ -370,36 +403,6 @@ private lemma exists_real_twist_at {E : Type*} [Field E] [NumberField E] [IsCMFi
   · refine .inl ⟨star α, Ideal.Quotient.eq_zero_iff_mem.mp <| show π _ = 0 from ?_⟩
     simp only [map_sub, map_one, _root_.map_mul, map_pow, hπs, hπs', hgt, hgt.not_gt, ↓reduceIte]
     linear_combination -(π α * π (star α) - 1) * hπα
-
-/-- Gluing at the places over `n`: let `α * star α = D` with `D ≡ -1 (mod w ^ k)` for all `w ∣ n`.
-Then there is a nonzero real `t` such that at every `w ∣ n` either `α * t` is the inverse of a
-square modulo `w ^ k`, or `star w = w` and `w` is prime to `2 * α * t`. -/
-lemma exists_real_twist {E : Type*} [Field E] [NumberField E] [IsCMField E]
-    [HasEnoughRootsOfUnity E 5040]
-    {n k D : ℕ} (hn : n ≠ 0) (hk : k ≠ 0) {α : 𝓞 E} (hα : α * star α = D)
-    (hD : ∀ w : FinPlace E, ↑n ∈ w.asIdeal → ↑(D + 1) ∈ w.asIdeal ^ k) :
-    ∃ t : 𝓞 E, t ≠ 0 ∧ star t = t ∧ ∀ w : FinPlace E, ↑n ∈ w.asIdeal →
-      (∃ u : 𝓞 E, 1 - α * t * u ^ 2 ∈ w.asIdeal ^ k) ∨
-      star w = w ∧ α * t ∉ w.asIdeal ∧ 2 ∉ w.asIdeal := by
-  obtain ⟨i, hi, -⟩ : ∃ i : 𝓞 E, i * i = -1 ∧ star i = -i :=
-    HasEnoughRootsOfUnity.exists_mul_self_eq_neg_one
-  obtain ⟨_, -⟩ := exists_wellFoundedLT (FinPlace E)
-  have : NeZero n := ⟨hn⟩
-  obtain ⟨s, h_mod⟩ : ∃ s : 𝓞 E, ∀ w : FinPlace E, ↑n ∈ w.asIdeal →
-      s - (if star w < w then α else 1) ∈ w.asIdeal ^ k := by
-    simpa using exists_forall_sub_mem_ideal (s := (finite_natCast_mem n).toFinset) asIdeal
-      (fun _ ↦ k) (by simp [prime]) (fun _ _ _ _ hne h ↦ hne (HeightOneSpectrum.ext h))
-      fun w ↦ if star w.val < w then α else 1
-  have h_mod_star (w : FinPlace E) (hw : ↑n ∈ w.asIdeal) :
-      star s - (if w < star w then star α else 1) ∈ w.asIdeal ^ k := by
-    simpa [starRingEnd_apply, apply_ite star] using le_comap_pow _ k (h_mod (star w) (by simpa))
-  by_cases hs_zero : s = 0
-  · refine ⟨1, one_ne_zero, star_one _, fun w hw ↦ absurd ?_ (one_notMem w.asIdeal)⟩
-    by_cases hlt : star w < w
-    · exact pow_le_self hk (neg_mem_iff.mp (by simpa [hs_zero, hlt.not_gt] using h_mod_star w hw))
-    · exact pow_le_self hk (neg_mem_iff.mp (by simpa [hs_zero, hlt] using h_mod w hw))
-  exact ⟨s * star s, by simpa, by simp [mul_comm], fun w hw ↦
-    exists_real_twist_at hk hi hα w (hD w hw) (h_mod w hw) (h_mod_star w hw)⟩
 
 /-- A place of `ℚ(√-D)` that contains `(D + 1) / 4` is split and prime to `D`. -/
 lemma IsSplitPrimeToDisc.of_mem {D : ℕ} [Fact (D % 4 = 3)] {v : FinPlace (QuadField D)}
