@@ -112,7 +112,8 @@ lemma blockAverage_mulMoebius (a b : SimClass k) :
   classical
   let _ := Fintype.ofFinite k
   have h := TauCeti.HallAlgebra.blockAverage_fun_mul_moebius (hallEquiv B) a.out.snd b.out.snd
-  have h_mul : (fun c ↦ hallEquiv B c * TauCeti.HallAlgebra.moebius c) = hallEquiv B.mulMoebius := by
+  have h_mul : (fun c ↦ hallEquiv B c * TauCeti.HallAlgebra.moebius c) =
+      hallEquiv B.mulMoebius := by
     rw [← hallEquiv_moebius]
     rfl
   rw [h_mul, ← simClassEquiv_simClassOf, ← hallEquiv_blockAverage, hallEquiv_apply,
