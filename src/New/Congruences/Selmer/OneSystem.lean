@@ -175,6 +175,8 @@ def relationMatrix {Γ 𝒢 n Λ : Type*} [AddCommMonoid Λ] (π : Γ → 𝒢)
     (R : Set (Γ →₀ Matrix n n Λ)) : Matrix (R × n) (𝒢 × n) Λ :=
   .of fun (f, i) (c, j) ↦ f.val.mapDomain π c i j
 
+/-- The entry of `relationMatrix π R` at row `(f, i)` and column `c` is the `(i, c.2)`-entry of
+the pushed-forward relation `f.mapDomain π` at `c.1`. -/
 lemma relationMatrix_apply {Γ 𝒢 n Λ : Type*} [AddCommMonoid Λ] (π : Γ → 𝒢)
     (R : Set (Γ →₀ Matrix n n Λ)) (f : R) (i : n) (c : 𝒢 × n) :
     relationMatrix π R (f, i) c = (f : Γ →₀ Matrix n n Λ).mapDomain π c.1 i c.2 := rfl
