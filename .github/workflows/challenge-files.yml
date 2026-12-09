@@ -19,7 +19,8 @@ name: challenge files
 #   rest stay as they are;
 # - changes the settings of `lake-manifest.json` other than its packages, changes the address of
 #   Mathlib there, or lists a package that is not a Git repository of leanprover-community or
-#   leanprover on GitHub, nor one of the repositories in `TRUSTED_REPOS` below (Tau Ceti);
+#   leanprover on GitHub, nor one of the repositories in `TRUSTED_REPOS` below (Tau Ceti,
+#   Literature Links);
 # - names a toolchain in `lean-toolchain` other than a release of leanprover/lean4;
 # - adds files under `.lake/`.
 #
@@ -141,7 +142,8 @@ jobs:
           TRUSTED = re.compile(r"https://github\.com/(leanprover-community|leanprover)/(?!\.\.?$)[A-Za-z0-9._-]+")
           # Repositories outside those two that a maintainer has agreed to depend on, each by its
           # exact address as it appears in lake-manifest.json. See the note at the top of this file.
-          TRUSTED_REPOS = {"https://github.com/TauCetiProject/TauCeti"}
+          TRUSTED_REPOS = {"https://github.com/TauCetiProject/TauCeti",
+                           "https://github.com/mathlib-initiative/literature-links"}
           errors = []
 
           def error(path, message):
