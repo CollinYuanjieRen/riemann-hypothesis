@@ -553,7 +553,7 @@ lemma blockAverage_simClassOf :
 
 omit [Finite k] in
 /-- Block averaging commutes with the equivalence of Hall algebras. -/
-private lemma hallEquiv_blockAverage [Fintype k] (F : Hall k) (a : SimClass k) :
+lemma hallEquiv_blockAverage [Fintype k] (F : Hall k) (a : SimClass k) :
     hallEquiv (F.blockAverage a) =
       TauCeti.HallAlgebra.blockAverage (hallEquiv F) (simClassEquiv a) :=
   TauCeti.HallAlgebra.ext_ofEnd fun _ _ ↦ by
