@@ -760,6 +760,8 @@ lemma lagrangianTheta_mem_thetaSpace_lagrangian :
       x.multiplier :=
   x.exists_generator_thetaSpace.choose.prop
 
+/-- The generator `x.lagrangianTheta` of the Lagrangian theta space is nonzero, used in
+`thetaCoord_ne_zero`. -/
 lemma lagrangianTheta_ne_zero : x.lagrangianTheta ≠ 0 :=
   fun h_zero ↦ x.exists_generator_thetaSpace.choose_spec.1 (Subtype.ext h_zero)
 

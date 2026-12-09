@@ -60,6 +60,8 @@ variable {E : Type} [Field E] [CMType E] {𝔰 : Shape} {S : Filling E 𝔰}
 lemma commonLink_comm : commonLink γ γ' = commonLink γ' γ := by
   rw [commonLink, commonLink, inf_comm (link γ')]
 
+/-- Symmetry `S.linkCorank γ γ' = S.linkCorank γ' γ`, used in
+`torsionIndex_mul_discriminant_commonPart_le`. -/
 lemma linkCorank_comm : S.linkCorank γ γ' = S.linkCorank γ' γ := by
   rw [linkCorank, linkCorank, inf_comm]
 
