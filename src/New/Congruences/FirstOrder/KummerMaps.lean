@@ -276,6 +276,8 @@ lemma cyclotomicKerPlus_le_ker (ν : ℕ) :
   obtain ⟨s, rfl⟩ := (mem_inf.1 hg).left
   simpa [cyclotomicPlusMod_apply] using toGalPlus_mem_cyclotomicKerPlus_iff.1 hg
 
+/-- The kernel of `cyclotomicPlusMod ℓ E ν` is open in `Gal(Ω/maximalRealSubfield E)`,
+used in `tateTwistPlus` and `cyclotomicPlusMod_eq_one_of_mem_decompGroup`. -/
 lemma isOpen_ker_cyclotomicPlusMod (ν : ℕ) :
     IsOpen ((cyclotomicPlusMod ℓ E ν).ker : Set Gal(Ω/maximalRealSubfield E)) :=
   isOpen_mono (cyclotomicKerPlus_le_ker ν) (cyclotomicKerPlus ℓ E ν).isOpen
