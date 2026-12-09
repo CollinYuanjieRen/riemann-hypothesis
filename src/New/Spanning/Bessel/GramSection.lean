@@ -216,6 +216,8 @@ lemma differentiableAt_sectionMatrix {Z : 𝔰.FrameMatrix} (hZ : Z ∈ 𝔰.ope
 lemma norm_complex_sqrt_eq_sqrt_norm (z : ℂ) : ‖z.sqrt‖ = √‖z‖ := by
   simp [norm_cpow_of_imp, sqrt_eq_rpow, Complex.sqrt]
 
+/-- Operator norm bound `‖diagLast (𝔰 := 𝔰) s‖ ≤ 1 + ‖s‖`, used in
+`norm_sectionCoeff_le` and `norm_sectionMatrix_le_pow`. -/
 lemma norm_diagLast_le (s : ℂ) : ‖diagLast (𝔰 := 𝔰) s‖ ≤ 1 + ‖s‖ := by
   simp [pi_norm_le_iff_of_nonempty, diagLast, forall_fin_succ']
 
