@@ -181,6 +181,8 @@ lemma homTarget_kAdelic : (D.homTarget T).kAdelic = D.kAdelic ⊗ₖ T.dualFrame
   simp [kAdelic, hom, homTarget, map_kronecker, transpose_map, map_J, ← mul_kronecker_mul,
     ← transpose_mul, dualFrame]
 
+/-- Expresses `(D.homTarget T).iAdelic` as `D.iAdelic ⊗ₖ 1`, used in
+`homTarget_zeroTerm_pairWeil`. -/
 lemma homTarget_iAdelic : (D.homTarget T).iAdelic = D.iAdelic ⊗ₖ 1 := by
   simp [iAdelic, ratMap, hom, homTarget, map_kronecker, ← mul_kronecker_mul, ← transpose_mul]
 
