@@ -475,8 +475,6 @@ lemma lCoord_mul_lAdelic : D.lCoord * D.lAdelic = 1 :=
 lemma lCoord_mul_iAdelic : D.lCoord * D.iAdelic = 0 :=
   D.symm.kCoord_mul_iAdelic
 
-/-- Orthogonality of the `V₀`-coordinate projection `D.iCoord` against the isotropic
-frame `D.kAdelic`, part of the duality relations for the Witt decomposition. -/
 lemma iCoord_mul_kAdelic : D.iCoord * D.kAdelic = 0 := by
   simpa [iCoord, kAdelic, iAdelic, ratMap, Matrix.mul_assoc, D.gram_ik] using
     congrArg (fun M ↦ stdForm E s₀ * (V₀.x.valᴴ * M)) (V.gram_at_point_eq_map D.i D.k)
@@ -486,8 +484,6 @@ frame `D.lAdelic`, dual to `iCoord_mul_kAdelic`. -/
 lemma iCoord_mul_lAdelic : D.iCoord * D.lAdelic = 0 :=
   D.symm.iCoord_mul_kAdelic
 
-/-- Normalization of the `V₀`-coordinate projection `D.iCoord` on the `V₀`-embedding
-`D.iAdelic`, completing the Witt-decomposition duality relations. -/
 lemma iCoord_mul_iAdelic : D.iCoord * D.iAdelic = 1 := by
   have h := V.gram_at_point_eq_map D.i D.i
   rw [D.gram_ii] at h
@@ -802,8 +798,6 @@ lemma radicalElement_mul (c' : Matrix n₀ p (𝔸 E)) (b' : Matrix p p (𝔸 E)
   match_scalars <;>
     simp only [hj, mul_one, (toAdele_half_add_half (E := E)), neg_add_cancel, neg_zero]
 
-/-- The inverse of `D.radicalElement c b` is `D.radicalElement (-c) (-b)`, used in
-`exists_straightPoint`, `radicalSubgroup`, and `lineTerm_pairWeil_radicalElement`. -/
 lemma radicalElement_inv : (D.radicalElement c b)⁻¹ = D.radicalElement (-c) (-b) :=
   inv_eq_of_mul_eq_one_right (ext_adeleMatrix (by simp [Matrix.mul_assoc]))
 

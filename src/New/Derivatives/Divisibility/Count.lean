@@ -443,7 +443,6 @@ noncomputable def deductionAt [Fact d.Prime] (e : ℕ) : ℝ :=
   if e ∈ partnerExponents d p then ∑ τ : Φ, deductionTerm p κ N ∅ τ (pr e τ) e else 0
 
 omit [Fintype Φ] in
-/-- Shows `eraseHeightOne κ ∅` leaves `κ` unchanged, used in `erasedDivisibilityBound_empty`. -/
 lemma eraseHeightOne_empty : eraseHeightOne κ ∅ = κ := by
   ext τ h
   simp [eraseHeightOne]
@@ -482,8 +481,6 @@ lemma boxes_eq_sum :
   simp only [boxes, heightOneColumns, lowBoxCount, ← Nat.cast_add, ← Nat.cast_sum,
     ← sum_add_distrib, ← h_split]
 
-/-- Nonnegativity `0 ≤ deductionAt d p pr κ N e`, used in `summable_deductionAt` and
-`mul_sum_deductionTerm_le`. -/
 lemma deductionAt_nonneg [Fact d.Prime] (e : ℕ) : 0 ≤ deductionAt d p pr κ N e := by
   simp only [deductionAt, deductionTerm_empty]
   positivity

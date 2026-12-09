@@ -234,8 +234,6 @@ lemma IsChar.comp (hχ : IsChar χ) {H : Type*} [Group H] (p : H →* G) : IsCha
 
 lemma IsChar.mem_virtualChars (hχ : IsChar χ) : χ ∈ virtualChars S G := subset_span hχ
 
-/-- Every group character `χ` is a class function (`IsClassFunction χ`), used in
-`isClassFunction_of_mem_virtualChars` and `exists_baseChange_hasLabel`. -/
 lemma IsChar.isClassFunction (hχ : IsChar χ) : IsClassFunction χ := by
   obtain ⟨V, rfl⟩ := hχ
   exact V.char_conj
@@ -307,8 +305,6 @@ lemma comp_mem_virtualChars (hf : f ∈ virtualChars S G) {H : Type*} [Group H]
   mapsTo_span (f := funLeft S ℂ p) (s := {χ | IsChar χ}) (fun _ hχ ↦ IsChar.comp hχ p) hf
 
 omit [Finite G] in
-/-- Extends conjugation invariance from characters to `S`-linear combinations in
-`virtualChars S G`, used in coset-descent and Green-character arguments. -/
 lemma isClassFunction_of_mem_virtualChars (hf : f ∈ virtualChars S G) : IsClassFunction f := by
   induction hf using span_induction with
   | mem χ hχ => exact IsChar.isClassFunction hχ

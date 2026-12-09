@@ -522,8 +522,6 @@ the units of the residue field. -/
 def scalingGenerator {P : Parameters} (D : Data P) (w : D.piNPlaces) : unitary (𝔸f D.E) :=
   (D.exists_isScalingAt_valuation_pow_iff w).choose
 
-/-- Verifies the chosen scaling `D.scalingGenerator w` satisfies `D.IsScalingAt w`, used in
-`SetupAtLevel.lean`, `CharactersAtLevel.lean`, and `UnfoldingStages.lean`. -/
 lemma isScalingAt_scalingGenerator {P : Parameters} (D : Data P) (w : D.piNPlaces) :
     D.IsScalingAt w (D.scalingGenerator w) :=
   (D.exists_isScalingAt_valuation_pow_iff w).choose_spec.1
@@ -619,8 +617,6 @@ lemma algFormCentralRep_scalingGenerator_pow {P : Parameters} (D : Data P) {j : 
   rw [coe_algFormCentralRep_apply]
   simpa using mem_levelSpace.1 φ.property ⟨_, h_mem⟩
 
-/-- Shows `D.centralRep (D.scalingGenerator w)` has order dividing `D.N - 1`, used in
-`ramifiedSourceForms_eq_range` and `le_finrank_ramifiedSourceForms`. -/
 lemma centralRep_scalingGenerator_pow_eq_one {P : Parameters} (D : Data P) (w : D.piNPlaces) :
     D.centralRep (D.scalingGenerator w) ^ (D.N - 1) = 1 :=
   D.algFormCentralRep_scalingGenerator_pow w
@@ -630,8 +626,6 @@ lemma centralRep_scalingGenerator_pow_eq_one {P : Parameters} (D : Data P) (w : 
 def ramifiedSourceForms {P : Parameters} (D : Data P) : Submodule ℂ D.SourceForm :=
   ⨅ w : D.piNPlaces, LinearMap.ker (∑ i ∈ range (D.N - 1), D.centralRep (D.scalingGenerator w) ^ i)
 
-/-- Nonvanishing `(↑(D.N - 1) : ℂ) ≠ 0` from `1 < D.N`, used in
-`ramifiedSourceForms_eq_range` and `sum_scalingGenerator_pow_eq_zero_iff_exists_eq_sub`. -/
 lemma cast_N_sub_one_ne_zero {P : Parameters} (D : Data P) : (↑(D.N - 1) : ℂ) ≠ 0 :=
   Nat.cast_ne_zero.2 (Nat.sub_ne_zero_of_lt D.N_prime.one_lt)
 

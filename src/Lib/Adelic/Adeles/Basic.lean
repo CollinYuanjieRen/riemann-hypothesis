@@ -602,7 +602,6 @@ lemma residue_eq_iff_valuation_sub_lt_one {F Γ : Type*} [Field F] [LinearOrdere
     algebraMap (𝓞 E) (ResField w) x = 0 ↔ x ∈ w.asIdeal :=
   residue_eq_iff_valuation_sub_lt_one.trans (by simp [valuation_lt_one_iff_mem])
 
-/-- The valuation ball `{x : LocField w | v x < γ}` is open, used in `isOpen_integralU1`. -/
 lemma isOpen_v_lt (γ : WithZero (Multiplicative ℤ)) : IsOpen {x : LocField w | v x < γ} :=
   isOpen_lt continuous_v (by fun_prop)
 

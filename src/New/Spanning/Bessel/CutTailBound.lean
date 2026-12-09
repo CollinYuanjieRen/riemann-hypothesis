@@ -270,19 +270,13 @@ lemma exists_enorm_sq_mul_eq {q : ℝ≥0∞} (hq_ne : q ≠ 0) (hq_fin : q ≠ 
 between. -/
 noncomputable def besselCutoff (R t : ℝ) : ℝ := max 0 (min 1 (2 - 2 * t / R))
 
-/-- The cutoff `besselCutoff R t` lies in `[0, 1]`, used in `enorm_besselCut_le`,
-`enorm_besselCut_sub_le`, and `IsBesselFunction.besselCut`. -/
 lemma besselCutoff_mem_Icc (R t : ℝ) : besselCutoff R t ∈ Icc (0 : ℝ) 1 :=
   ⟨le_max_left .., max_le zero_le_one (min_le_left ..)⟩
 
-/-- Shows `besselCutoff R t = 1` for `t ≤ R / 2`, used in
-`lt_besselLength_of_besselCut_ne` to deduce `R / 2 < besselLength y` outside the cutoff. -/
 lemma besselCutoff_eq_one {R t : ℝ} (hR : 0 < R) (ht : t ≤ R / 2) : besselCutoff R t = 1 := by
   have h_le : 2 * t / R ≤ 1 := (div_le_one hR).2 (by linarith)
   rw [besselCutoff, min_eq_left (by linarith), max_eq_right zero_le_one]
 
-/-- Shows `besselCutoff R t = 0` for `R ≤ t`, used in `inCut_of_besselCut_ne_zero` to
-bound `besselLength y` on the support of `besselCut`. -/
 lemma besselCutoff_eq_zero {R t : ℝ} (hR : 0 < R) (ht : R ≤ t) : besselCutoff R t = 0 := by
   have h_ge : 2 ≤ 2 * t / R := (le_div_iff₀ hR).2 (by linarith)
   exact max_eq_left (min_le_of_right_le (by linarith))

@@ -119,15 +119,10 @@ def blockScaling (q : n ≃ Fin k) (p r : ℕ) [Fact p.Prime] : GL n E :=
 
 variable {p r : ℕ} [Fact p.Prime] {l : FinPlace E}
 
-/-- Matrix entry formula for `blockScaling E q p r`, used in
-`blockScaling_mem_basicDoubleCoset` and `conj_blockScaling_entries_mem_iff`. -/
 lemma coe_blockScaling (q : n ≃ Fin k) :
     (blockScaling E q p r).val = diagonal fun i : n ↦ if q i < r then (p : E) else 1 := by
   simp [blockScaling, apply_ite Units.val]
 
-/-- Shows `(blockScaling E q p r)⁻¹` is diagonal with `p⁻¹` where `q i < r` and `1` elsewhere,
-used in `conj_blockScaling_entries_mem_iff` and
-`conj_mem_localIntGL_of_transposeGL_mem_parahoric`. -/
 lemma coe_blockScaling_inv (q : n ≃ Fin k) :
     (blockScaling E q p r)⁻¹.val = diagonal fun i : n ↦ if q i < r then (p : E)⁻¹ else 1 := by
   simp [blockScaling, ← map_inv, apply_ite Units.val, apply_ite Inv.inv]
@@ -239,8 +234,6 @@ def edgeStep (q : n ≃ Fin k) (p r : ℕ) [Fact p.Prime] {l : FinPlace E} (g : 
 variable {p r : ℕ} [Fact p.Prime] {l : FinPlace E}
 
 omit [Fact p.Prime] in
-/-- Uniformiser membership `(p : 𝓞 E) ∈ l.asIdeal` from `l.valuation E p = exp (-1)`,
-used in `exists_edgeStep_eq`, `rationalPart_quotient_mem_level`, and `heckeSplit_apply_rep`. -/
 lemma natCast_mem_of_valuation_eq (hp : l.valuation E p = exp (-1)) : (p : 𝓞 E) ∈ l.asIdeal :=
   (l.valuation_lt_one_iff_mem (K := E) p).1 (hp.trans_lt (exp_lt_exp.2 (by norm_num)))
 

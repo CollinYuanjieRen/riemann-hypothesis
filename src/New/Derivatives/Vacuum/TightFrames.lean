@@ -116,8 +116,6 @@ lemma cmCurve_area : P.cmCurve.area = ‖(P.cmPeriod : ℂ)‖ ^ 2 * √P.d / 2 
 `cmCurve`. See `norm_iota_chowlaSelbergUnit` and `area_mul_norm_chowlaSelbergUnit_sq`. -/
 def chowlaSelbergUnit : ℂ := P.cmCurve.chowla_selberg.choose
 
-/-- Shows `P.chowlaSelbergUnit` is a `p`-adic unit (`‖ιₚ ·‖ = 1`), used in
-`norm_iota_periodFactor` to compute the `p`-adic norm of the period factor. -/
 lemma norm_iota_chowlaSelbergUnit (p : ℕ) [Fact p.Prime] [PadicPlace p] :
     ‖ιₚ P.chowlaSelbergUnit‖ = 1 :=
   P.cmCurve.chowla_selberg.choose_spec.1 p
@@ -527,8 +525,6 @@ lemma _root_.New.mvPowerSeries_eq_of_forall_line {σ : Type*} [Fintype σ] {S T 
     MvPolynomial.funext fun v ↦ by rw [h_eval, h_eval, h_line]
   rw [← coeff_truncFinset_of_mem S hα, ← coeff_truncFinset_of_mem T hα, h_trunc]
 
-/-- Evaluates `entireTheta f 0` as `V.θ f`, used in `norm_gal_thetaProduct_le` and
-`IsResolutionProduct.theta_translate`. -/
 lemma entireTheta_zero {ε : n → ℤˣ} {V : Space E n ε} (f : 𝒮 V) : entireTheta f 0 = V.θ f := by
   rw [entireTheta, map_zero, ← theta_apply, realVac, star_zero, zero_dotProduct, neg_zero,
     zero_div, Complex.exp_zero, div_one]
@@ -622,8 +618,6 @@ def resolutionLinearForm (a : ℂ) (w : I → P.E s) (i : I × n) :
     (InfinitePlace (P.E s) × n → ℂ) →L[ℂ] ℂ :=
   ∑ τ : InfinitePlace (P.E s), (a * conj (Φ τ (w i.1))) • .proj (τ, i.2)
 
-/-- Evaluates `resolutionLinearForm a w i z` as the dot product `resolutionFormCoeff a w i ⬝ᵥ z`,
-used in `IsResolutionProduct.jetSeries_translate`. -/
 lemma resolutionLinearForm_apply_eq_dotProduct (a : ℂ) (w : I → P.E s) (i : I × n)
     (z : InfinitePlace (P.E s) × n → ℂ) :
       resolutionLinearForm a w i z = resolutionFormCoeff a w i ⬝ᵥ z := by

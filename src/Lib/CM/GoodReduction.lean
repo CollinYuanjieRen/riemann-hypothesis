@@ -367,8 +367,6 @@ lemma one_sub_eq_quadGen_or_conj (hb : b = quadGen d ∨ b = conj (quadGen d)) :
 
 variable [PrimeSevenModEight d]
 
-/-- Integrality of `ω = (1 + √-d)/2` and `ω̄` in `quadInt d`, used to show that `ω t`
-and `ω̄ t` remain 2-torsion points of a CM lattice. -/
 lemma mem_quadInt_of_eq_quadGen_or_conj (hb : b = quadGen d ∨ b = conj (quadGen d)) :
     b ∈ quadInt d := by
   obtain rfl | rfl := hb
