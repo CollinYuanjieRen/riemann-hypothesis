@@ -192,12 +192,16 @@ in `exists_gauge_isHead`. -/
 private abbrev invProdWeight (j : ℕ) (r : ℕ → ℂˣ) : ℝ :=
   ∏ l ∈ range j, max 1 ‖(∏ a ∈ range (l + 1), r a).val‖⁻¹
 
+/-- Every factor of `invProdWeight j r` is at least `1`, so `1 ≤ invProdWeight j r`. -/
+private lemma one_le_invProdWeight (j : ℕ) (r : ℕ → ℂˣ) : 1 ≤ invProdWeight j r :=
+  one_le_prod₀ fun _ _ ↦ le_max_left ..
+
 /-- The inverse modulus of each partial product `∏ a ∈ range l, r a` for `l ≤ j` is bounded by
 `invProdWeight j r`. -/
 private lemma inv_norm_prod_le_invProdWeight {j l : ℕ} (hl : l ≤ j) (r : ℕ → ℂˣ) :
     ‖(∏ a ∈ range l, r a).val‖⁻¹ ≤ invProdWeight j r := by
   cases l with
-  | zero => simpa using one_le_prod₀ fun _ _ ↦ le_max_left ..
+  | zero => simpa using one_le_invProdWeight j r
   | succ l =>
     dsimp only [invProdWeight]
     rw [← mul_prod_erase (range j) _ (mem_range.2 (Nat.lt_of_succ_le hl))]
@@ -217,7 +221,7 @@ lemma exists_gauge_isHead (j : ℕ) (p q : ℕ → ℂˣ) (K : ℕ) :
   -- Take `L` directly as `ρ` times the products of `max 1 ‖δ‖⁻¹` over the partial products `δ` of
   -- `p` and `q`; each factor is at least `1`, and `L ^ K` equals the right-hand side.
   have one_le_ρ : 1 ≤ ρ := by linarith [hF.four_le]
-  have one_le_W (r : ℕ → ℂˣ) : 1 ≤ invProdWeight j r := one_le_prod₀ fun _ _ ↦ le_max_left ..
+  have one_le_W (r : ℕ → ℂˣ) : 1 ≤ invProdWeight j r := one_le_invProdWeight j r
   have hL : ρ ≤ ρ * (invProdWeight j p * invProdWeight j q) :=
     le_mul_of_one_le_right (by positivity) (by nlinarith [one_le_W p, one_le_W q])
   have head_of {r : ℕ → ℂˣ} (hr : invProdWeight j r ≤ invProdWeight j p * invProdWeight j q) :
