@@ -270,6 +270,8 @@ lemma exists_enorm_sq_mul_eq {q : ℝ≥0∞} (hq_ne : q ≠ 0) (hq_fin : q ≠ 
 between. -/
 noncomputable def besselCutoff (R t : ℝ) : ℝ := max 0 (min 1 (2 - 2 * t / R))
 
+/-- The cutoff `besselCutoff R t` lies in `[0, 1]`, used in `enorm_besselCut_le`,
+`enorm_besselCut_sub_le`, and `IsBesselFunction.besselCut`. -/
 lemma besselCutoff_mem_Icc (R t : ℝ) : besselCutoff R t ∈ Icc (0 : ℝ) 1 :=
   ⟨le_max_left .., max_le zero_le_one (min_le_left ..)⟩
 
