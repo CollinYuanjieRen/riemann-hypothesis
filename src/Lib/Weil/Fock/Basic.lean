@@ -123,6 +123,8 @@ def holomorphicCoord : (ι → ℂ) →L[ℝ] ι → ℂ :=
   (1 +
     mulVecBilin ℝ ℝ (posProj ε) * ((starL' ℝ).toLinearEquiv.toLinearMap - 1)).toContinuousLinearMap
 
+/-- Coordinatewise formula for `holomorphicCoord ε x` (`star x i` if `ε i = 1`, else `x i`),
+used in `detVector_apply`, `realMap_flipCoords_polyVector`, and `beta_mul_realVac`. -/
 lemma holomorphicCoord_eq : holomorphicCoord ε x = fun i : ι ↦
   if ε i = 1 then star x i else x i := by
   aesop (add simp [holomorphicCoord, posProj]) (add simp mulVec_diagonal)

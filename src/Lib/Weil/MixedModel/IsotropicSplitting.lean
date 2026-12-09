@@ -802,6 +802,8 @@ lemma radicalElement_mul (c' : Matrix n₀ p (𝔸 E)) (b' : Matrix p p (𝔸 E)
   match_scalars <;>
     simp only [hj, mul_one, (toAdele_half_add_half (E := E)), neg_add_cancel, neg_zero]
 
+/-- The inverse of `D.radicalElement c b` is `D.radicalElement (-c) (-b)`, used in
+`exists_straightPoint`, `radicalSubgroup`, and `lineTerm_pairWeil_radicalElement`. -/
 lemma radicalElement_inv : (D.radicalElement c b)⁻¹ = D.radicalElement (-c) (-b) :=
   inv_eq_of_mul_eq_one_right (ext_adeleMatrix (by simp [Matrix.mul_assoc]))
 
