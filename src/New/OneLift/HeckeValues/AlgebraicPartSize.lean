@@ -100,8 +100,7 @@ lemma New.Data.CriticalPair.normSqAt_trivialLift_le [DecidableEq n] (h_rank : p.
   have hC : 0 ≤ C := (sqrt_nonneg _).trans (h_ker 1 1)
   -- Both class numbers, of `U(1)` and of `U(n)`, are at most `exp (x ^ 30)`.
   have h_classes_one : Nat.card (StdClasses (n := Unit) D.chosenLevel) ≤ exp (D.x ^ 30) :=
-    D.card_stdClasses_le_exp (D.principalLevel_le_chosenLevel (dvd_mul_right ..))
-      (by simpa using D.nat_le_of_hasLogBound)
+    D.card_stdClasses_chosenLevel_le_exp
   have h_level :
       principalLevel n (D.piM * D.piN) ≤ (lValueData h_rank .one).descentPair.levelGroup := by
     refine principalLevel_le_levelOf ?_
