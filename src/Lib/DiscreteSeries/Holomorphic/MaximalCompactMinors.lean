@@ -289,15 +289,22 @@ theorem IsHolOfWeight.mul {Φ : Type} [Fintype Φ] {u v : Φ → n → ℤ} {F G
   simp_rw [Pi.mul_apply, hF_eq, hG_eq, h_char, prod_mul_distrib]
   ring
 
+/-- For any decidable predicate `p` on `n`, `New.principalMinor x p` agrees with Tau Ceti's
+`Matrix.principalMinor` on the finset `{a | p a}`. -/
+private lemma principalMinor_eq_matrix_principalMinor (x : Matrix n n ℂ) (p : n → Prop)
+    [DecidablePred p] :
+    New.principalMinor x p = x.principalMinor {a | p a} := by
+  let e : {a : n // p a} ≃ ({a | p a} : Finset n) :=
+    Equiv.subtypeEquivRight fun a ↦ by simp
+  rw [New.principalMinor, toSquareBlockProp, toBlock, Matrix.principalMinor_def]
+  exact det_submatrix_equiv_self e (x.submatrix Subtype.val Subtype.val)
+
 /-- For an invertible matrix, `weightMinors w x` agrees with Tau Ceti's `x.principalMinorProd w`. -/
 private lemma weightMinors_eq_principalMinorProd {x : Matrix n n ℂ} (hx : x.det ≠ 0) :
     weightMinors w x = x.principalMinorProd w := by
   let N : ℕ := univ.sup fun a ↦ (w a).natAbs
-  have h_minor (t : ℤ) : New.principalMinor x (t ≤ w ·) = x.principalMinor {a | t ≤ w a} := by
-    let e : {a : n // t ≤ w a} ≃ ({a | t ≤ w a} : Finset n) :=
-      Equiv.subtypeEquivRight fun a ↦ by simp
-    rw [New.principalMinor, toSquareBlockProp, toBlock, Matrix.principalMinor_def]
-    exact det_submatrix_equiv_self e (x.submatrix Subtype.val Subtype.val)
+  have h_minor (t : ℤ) : New.principalMinor x (t ≤ w ·) = x.principalMinor {a | t ≤ w a} :=
+    principalMinor_eq_matrix_principalMinor x (t ≤ w ·)
   have h_bound (a : n) : -(N : ℤ) ≤ w a ∧ w a ≤ N := by
     have ha : (w a).natAbs ≤ N := le_sup (f := fun a ↦ (w a).natAbs) (mem_univ a)
     omega
