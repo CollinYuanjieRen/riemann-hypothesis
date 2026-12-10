@@ -977,23 +977,12 @@ lemma etaAt_naturality (b : freeAb (onePointFunctor C) ⟶ freeAb (projLineAlong
     mapThenComp (restrictAlong φ) T (K.etaAt b).toTotalH =
       comp T (M'.etaAt (φ.whiskerLeft b)).toTotalH := by
   -- `T` commutes with `tateAction`, and `etaTensorClass` is compatible with restriction along `φ`.
-  calc mapThenComp (restrictAlong φ) T (K.etaAt b).toTotalH
-      = comp (map (restrictAlong φ) (comp (homClass (tensorPoint b K.functor))
-          (comp (etaTensorClass g K.functor).toTotalH K.tateAction.toTotalH))) T :=
-        congrArg (fun x ↦ comp (map (restrictAlong φ) x) T) (toTotalH_etaAt K b)
-    _ = comp (homClass (tensorPoint (φ.whiskerLeft b) (φ ⋙ K.functor)))
-          (comp (etaTensorClass (φ ⋙ g) (φ ⋙ K.functor)).toTotalH
-            (mapThenComp (restrictAlong φ) T K.tateAction.toTotalH)) := by
-        simp only [mapThenComp, AddMonoidHom.coe_comp, Function.comp_apply, AddMonoidHom.flip_apply]
-        rw [map_comp_assoc, map_comp_assoc, map_homClass,
-          map_restrictAlong_etaTensorClass]
-        -- the sides differ only in implicit objects, `(restrictAlong φ).obj F` against `φ ⋙ F`
-        rfl
-    _ = comp (homClass (tensorPoint (φ.whiskerLeft b) (φ ⋙ K.functor)))
-          (comp (etaTensorClass (φ ⋙ g) (φ ⋙ K.functor)).toTotalH
-            (comp (map (abTensor.flip (tateModule (φ ⋙ g))) T) M'.tateAction.toTotalH)) := by
-        rw [K.tateAction_comm φ M' T]
-    _ = comp T (M'.etaAt (φ.whiskerLeft b)).toTotalH := (comp_etaAt M' (φ.whiskerLeft b) T).symm
+  refine (congrArg (mapThenComp (restrictAlong φ) T) (toTotalH_etaAt K b)).trans ?_
+  refine Eq.trans ?_ (comp_etaAt M' (φ.whiskerLeft b) T).symm
+  change mapThenComp (restrictAlong φ) T (comp _ (comp _ _)) = _
+  rw [mapThenComp_comp map_homClass,
+    mapThenComp_comp (map_restrictAlong_etaTensorClass (φ := φ) (g := g) (S := K.functor))]
+  exact congrArg _ (congrArg _ (K.tateAction_comm φ M' T))
 
 /-- Pulling `M.mulClass ζ y` back along `x ↦ x ⊗ σ` equals pulling `M.mulClass (σ^* ζ) y` back along
 `x ↦ x ⊗ 1`, where `σ^* ζ` is `ζ` pulled back along `σ`. -/
