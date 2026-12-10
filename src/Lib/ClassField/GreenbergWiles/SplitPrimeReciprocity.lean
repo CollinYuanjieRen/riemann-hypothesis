@@ -669,10 +669,6 @@ private lemma IsLargeLevel.SplitPlaces.sum_symbol_smul_snd_generators_eq_zero [F
       (fun q hq ↦ r_fix q (snd_trivializedCocycles_eq_zero_of_isComplexConj h_triv hP q hq))
       (fun u hN q hq ↦ r_fix q (snd_eq_zero_of_mem_decompGroup h_triv hP u hN q hq))
       fun q hq ↦ r_fix q (hP_zero q hq)
-  suffices h_goal : ∑ θ : ι × G ⧸ Q, b (fixedSUnitsRep N U θ.snd ⟨y, y_unit, y_fix⟩) θ.fst *
-      l (V.ρ θ.snd.out⁻¹ (P.snd (γ θ.fst))) = 0 by
-    simpa [ZMod.map_smul] using congrArg (ofZMod m) h_goal
-  apply ofZMod_injective (n := m)
   -- By `l_γ` and the Kummer formula at Frobenius both sums have the terms
   -- `cyclotomicCharMod g⁻¹ * b (g y) i * ord x`.
   simpa [S, ← map_zsmul, χ, ZMod.map_smul, l_γ,
