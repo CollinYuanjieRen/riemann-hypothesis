@@ -707,14 +707,13 @@ lemma mem_lagrangian_of_bicharacter_sq
     simpa [torsionLift] using h_mem
   intro l ⟨y, hyL, hyl⟩
   have hyT : frameTorsionClass g y ∈ D.dualTorsion := D.lagrangian_le_dualTorsion hyL
-  -- With `#T = 2 τ + 1`, both `(2 τ + 1) * riemannForm l (x.torsionLift s)` and, by the hypothesis
-  -- and `riemannPhase_rescaledBeta_eq`, `2 τ * riemannForm l (x.torsionLift s)` are integers;
-  -- subtract.
+  -- The character value has consecutive powers equal to one, of degrees `2 τ` and `2 τ + 1`.
   obtain ⟨τ, hτ⟩ : ∃ τ : ℕ, Nat.card D.dualTorsion = 2 * τ + 1 := D.odd_card
-  obtain ⟨m, hm⟩ : ∃ m : ℤ, x.automorphyForm.riemannForm l
-    (Nat.card D.dualTorsion • x.torsionLift s) = m :=
-    x.dualLattice_periodLattice.ge ⟨y, hyT, hyl⟩ _
+  let c := Real.fourierChar (x.automorphyForm.riemannForm l (x.torsionLift s))
+  have h_card : c ^ Nat.card D.dualTorsion = 1 := by
+    have h := Real.fourierChar_eq_one_iff.mpr <| x.dualLattice_periodLattice.ge ⟨y, hyT, hyl⟩ _
       (x.card_nsmul_mem_periodLattice (x.torsionLift_mem_latticeOver s))
+    simpa only [map_nsmul, map_nsmul_eq_pow, c] using h
   -- The hypothesis at the class of `y`, moved to `l` by `riemannPhase_rescaledBeta_eq`.
   have h_phase : x.bicharacter (x.torsionLift_mem_latticeOver s) ⟨frameTorsionClass g y, hyT⟩ =
       x.automorphyForm.riemannPhase l (τ • x.torsionLift s) := by
@@ -722,22 +721,13 @@ lemma mem_lagrangian_of_bicharacter_sq
     exact x.riemannPhase_rescaledBeta_eq (x.torsionLift_mem_latticeOver s)
       (x.torsionLift_mem_latticeOver _)
       (frameTorsionClass_ratLift _).symm
-  have h_sq_phase : x.automorphyForm.riemannPhase l (τ • x.torsionLift s) ^ 2 = 1 := by
-    rw [← h_phase]
-    exact h_sq ⟨⟨frameTorsionClass g y, hyT⟩, hyL⟩
-  obtain ⟨n, hn⟩ : ∃ n : ℤ, 2 * τ * x.automorphyForm.riemannForm l (x.torsionLift s) = n := by
-    refine Real.fourierChar_eq_one_iff.mp (Circle.coe_eq_one.mp ?_)
-    calc (Real.fourierChar (2 * τ * x.automorphyForm.riemannForm l (x.torsionLift s)) : ℂ)
-        = x.automorphyForm.riemannPhase l (τ • x.torsionLift s) ^ 2 := by
-          simp [RealComplexForm.riemannPhase, ← Complex.exp_natCast_mul, mul_assoc, mul_left_comm]
-      _ = 1 := h_sq_phase
-  -- `(2 τ + 1) r = m` and `2 τ r = n` for `r = riemannForm l (x.torsionLift s)`; subtract.
-  have h_odd : (2 * τ + 1) * x.automorphyForm.riemannForm l (x.torsionLift s) = m := by
-    simpa [hτ] using hm
-  refine ⟨n - m, ?_⟩
-  rw [riemannForm_swap]
-  push_cast
-  linarith
+  have h_even : (c ^ τ) ^ 2 = 1 := by
+    apply Circle.coe_eq_one.mp
+    simpa only [Circle.coe_pow, c, h_phase, RealComplexForm.riemannPhase, map_nsmul,
+      map_nsmul_eq_pow] using h_sq ⟨⟨frameTorsionClass g y, hyT⟩, hyL⟩
+  rw [hτ, pow_succ, Nat.mul_comm 2 τ, pow_mul, h_even, one_mul] at h_card
+  apply Real.fourierChar_eq_one_iff.mp
+  simpa only [riemannForm_swap l (x.torsionLift s), map_neg_eq_inv, inv_eq_one] using h_card
 
 /-- The theta functions for the lattice over the Lagrangian subgroup form a line: there is a
 nonzero one of which all are complex multiples. -/
