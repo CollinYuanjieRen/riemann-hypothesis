@@ -130,6 +130,25 @@ section GoodReductionArc
 variable {V : Type} [FinComplexSpace V] {g : GL D.Index (𝔸f E)} {ℓ : Matrix D.Index D.Index ℂ}
   (x : ThetaTorus D g ℓ V) {v : Valuation ℂ NNReal}
 
+/-- At a torsion point `ω = l` in `D.dualTorsion`, an inequality between the valuations of the
+theta constants at `l + i` and `l + k` transfers to the valuations of the `i`-th and `k`-th theta
+coordinates of `x.torsionLift ω`. -/
+private lemma valuation_thetaCoord_torsionLift_le (l i k : D.dualTorsion)
+    (h_const : v (x.thetaCoord (l + i) 0) ≤ v (x.thetaCoord (l + k) 0)) :
+    let ω : D.levelTorsion := ⟨l, D.dualTorsion_le_levelTorsion l.property⟩
+    v (x.thetaCoord i (x.torsionLift ω)) ≤ v (x.thetaCoord k (x.torsionLift ω)) := by
+  intro ω
+  -- Up to a factor `e` that does not depend on `j`, the coordinate `j` of the level point `ω = l`
+  -- has the size of the theta constant at `l + j`: the shift formula, evaluated at `0`, under `v`.
+  let e : ℂ := Complex.exp (-(x.automorphyForm (x.torsionLift ω) (x.torsionLift ω) / 2))
+  have h_law (j : D.dualTorsion) :
+      v e * v (x.thetaCoord j (x.torsionLift ω)) = v (x.thetaCoord (l + j) 0) := by
+    simpa [e, ω, thetaShift, valuation_multiplier_mul_bicharacter_eq_one, PeriodMap.torsionLift]
+      using
+      congrArg (fun f ↦ v (f 0)) (x.thetaShift_thetaCoord (frameTorsionClass_ratLift l.val) j)
+  rw [← mul_le_mul_iff_right₀ (a := v e) (by simp [e, pos_iff_ne_zero]), h_law, h_law]
+  exact h_const
+
 /-- The peak pattern at the closed point of an arc. Let `x` have good reduction for `v`, with
 `v (#T) = 1`. Let `p ω` be the theta coordinates of the level point `ω` of `x`, taken at its lift
 `x.torsionLift ω` to `V`, divided by the nonzero coordinate `i ω`, and let their residues be
@@ -152,20 +171,11 @@ private lemma hasPeakCharts_of_hasGoodReduction
   obtain ⟨o, ho⟩ := x.exists_forall_valuation_thetaCoord_zero_le h_good hvT s
   refine ⟨o, fun l k hk ↦ ?_⟩
   set ω : D.levelTorsion := ⟨l, D.dualTorsion_le_levelTorsion l.property⟩
-  -- Up to a factor `e` that does not depend on `j`, the coordinate `j` of the level point `ω = l`
-  -- has the size of the theta constant at `l + j`: the shift formula, evaluated at `0`, under `v`.
-  let e : ℂ := Complex.exp (-(x.automorphyForm (x.torsionLift ω) (x.torsionLift ω) / 2))
-  have h_law (j : D.dualTorsion) :
-      v e * v (x.thetaCoord j (x.torsionLift ω)) = v (x.thetaCoord (l + j) 0) := by
-    simpa [e, ω, thetaShift, valuation_multiplier_mul_bicharacter_eq_one, PeriodMap.torsionLift]
-      using
-      congrArg (fun f ↦ v (f 0)) (x.thetaShift_thetaCoord (frameTorsionClass_ratLift l.val) j)
   -- Hence the coordinate `k` is at least as large as the coordinate `i ω`, so that their quotient
   -- `p ω k` is a unit of the valuation ring.
   have h_le :
-      v (x.thetaCoord (i ω) (x.torsionLift ω)) ≤ v (x.thetaCoord k (x.torsionLift ω)) := by
-    rw [← mul_le_mul_iff_right₀ (a := v e) (by simp [e, pos_iff_ne_zero]), h_law, h_law]
-    exact ho (l + k) hk (l + i ω)
+      v (x.thetaCoord (i ω) (x.torsionLift ω)) ≤ v (x.thetaCoord k (x.torsionLift ω)) :=
+    valuation_thetaCoord_torsionLift_le x l (i ω) k (ho (l + k) hk (l + i ω))
   refine (h_red ω k).left.mpr ?_
   simpa [v.mem_maximalIdeal_iff, hp, one_le_div₀, h_ne, pos_iff_ne_zero] using h_le
 
