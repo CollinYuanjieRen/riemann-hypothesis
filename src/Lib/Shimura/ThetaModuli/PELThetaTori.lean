@@ -237,12 +237,18 @@ variable {E : Type} [Field E] [CMBase E] (D : PEL E)
 `RealVectors E D.Index →ₗ[ℝ] RealVectors E D.Index →ₗ[ℝ] ℝ`. -/
 noncomputable def polarisationForm (β : Matrix D.Index D.Index E) :
     RealVectors E D.Index →ₗ[ℝ] RealVectors E D.Index →ₗ[ℝ] ℝ := by
+  have h_add (u w : RealVectors E D.Index) (v) :
+      (fun i ↦ (u + w) i v) = (u · v) + (w · v) := rfl
+  have h_smul (c : ℝ) (u : RealVectors E D.Index) (v) :
+      (fun i ↦ (c • u) i v) = (c : ℂ) • (u · v) := funext fun _ ↦ Complex.real_smul
   apply LinearMap.mk₂ ℝ fun y z : RealVectors E D.Index ↦
     ∑ v, 2 * (Φ v D.ξ * star (z · v) ⬝ᵥ β.map (Φ v) *ᵥ (y · v)).re
-  -- Real bilinearity: expand the matrix products into sums and compare term by term.
+  -- Real bilinearity follows termwise from linearity of `mulVec`, `dotProduct`, and `Complex.re`.
   all_goals
-    simp [mulVec, dotProduct, mul_sum, -sum_sub_distrib, ← sum_add_distrib]
-    grind
+    simp [↓h_add, ↓h_smul, mulVec_add, mulVec_smul, dotProduct_add, add_dotProduct,
+      dotProduct_smul, smul_dotProduct, mul_add, -Complex.mul_re, ← sum_add_distrib,
+      Finset.mul_sum, mul_left_comm (Φ _ D.ξ), Complex.re_ofReal_mul, star_trivial,
+      mul_left_comm (2 : ℝ)]
 
 /-- A polarised period map for the frame `g` and the matrix `ℓ`: a period map Q = `realEquiv` onto
 `V`, a matrix β = `formMatrix` over `E` with gᴴ β g a scalar unit of Ẑ, and a form
