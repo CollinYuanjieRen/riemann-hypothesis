@@ -81,30 +81,44 @@ lemma norm_gram_apply_le_cube {N : ℕ}
 
 end GramBounds
 
+/-- The isomorphism between the local finite adelic unitary group `Gf E n` and Tau Ceti's
+`TauCeti.finiteAdelicUnitaryGroup E n`. -/
+private def stdFiniteGroupEquiv (E n : Type) [Field E] [CMType E] [Fintype n] [DecidableEq n] :
+    Gf E n ≃* TauCeti.finiteAdelicUnitaryGroup E n :=
+  MulEquiv.subgroupCongr (stdFiniteGroup_eq E n)
+
+/-- Under `stdFiniteGroupEquiv E n`, the rational points `(stdSpace E n).Γf` map onto
+`(TauCeti.FramedHermitianSpace.standard E n).finiteRationalPoints`. -/
+private lemma map_stdSpace_Γf_eq_finiteRationalPoints (E n : Type) [Field E] [CMType E]
+    [Fintype n] [DecidableEq n] :
+    Subgroup.map (stdFiniteGroupEquiv E n).toMonoidHom (stdSpace E n).Γf =
+      (TauCeti.FramedHermitianSpace.standard E n).finiteRationalPoints := by
+  ext g
+  apply (Subgroup.mem_map_equiv (f := stdFiniteGroupEquiv E n)).trans
+  rw [TauCeti.FramedHermitianSpace.mem_finiteRationalPoints_iff]
+  simp only [TauCeti.FramedHermitianSpace.frame_standard, Prod.snd_one, inv_one, one_mul, mul_one,
+    Space.Γf, MonoidHom.mem_range]
+  let r : U (stdSpace E n).J ≃*
+      unitaryGroupOf (TauCeti.FramedHermitianSpace.standard E n).gram :=
+    MulEquiv.subgroupCongr (by rw [TauCeti.FramedHermitianSpace.gram_standard]; rfl)
+  apply r.toEquiv.exists_congr
+  intro x
+  change (stdSpace E n).embFin x = (stdFiniteGroupEquiv E n).symm g ↔
+    (GeneralLinearGroup.map _ x.val) = g.val
+  rw [← stdSpace_embFin]
+  exact ⟨congrArg (fun t : Gf E n ↦ t.val),
+    fun h ↦ Gf.val_ext E n (k := (stdFiniteGroupEquiv E n).symm g) h⟩
+
 /-- The genus of the standard Hermitian space has the same double cosets in both descriptions:
 the identification preserves its rational points and its integral level. -/
 private def stdClassesEquivGenus (E n : Type) [Field E] [CMType E] [Fintype n] [DecidableEq n] :
     StdClasses (stdLevel E n) ≃ DoubleCoset.Quotient
       ((TauCeti.FramedHermitianSpace.standard E n).finiteRationalPoints :
         Set (TauCeti.finiteAdelicUnitaryGroup E n)) (TauCeti.integralAdelicUnitaryGroup E n) := by
-  let e : Gf E n ≃* TauCeti.finiteAdelicUnitaryGroup E n :=
-    MulEquiv.subgroupCongr (stdFiniteGroup_eq E n)
-  apply DoubleCoset.quotientCongr _ _ e
+  apply DoubleCoset.quotientCongr _ _ (stdFiniteGroupEquiv E n)
+  · exact map_stdSpace_Γf_eq_finiteRationalPoints E n
   · ext g
-    apply (Subgroup.mem_map_equiv (f := e)).trans
-    rw [TauCeti.FramedHermitianSpace.mem_finiteRationalPoints_iff]
-    simp only [TauCeti.FramedHermitianSpace.frame_standard, Prod.snd_one, inv_one, one_mul, mul_one,
-      Space.Γf, MonoidHom.mem_range]
-    let r : U (stdSpace E n).J ≃*
-        unitaryGroupOf (TauCeti.FramedHermitianSpace.standard E n).gram :=
-      MulEquiv.subgroupCongr (by rw [TauCeti.FramedHermitianSpace.gram_standard]; rfl)
-    apply r.toEquiv.exists_congr
-    intro x
-    change (stdSpace E n).embFin x = e.symm g ↔ (GeneralLinearGroup.map _ x.val) = g.val
-    rw [← stdSpace_embFin]
-    exact ⟨congrArg (fun t : Gf E n ↦ t.val), fun h ↦ Gf.val_ext E n (k := e.symm g) h⟩
-  · ext g
-    exact (Subgroup.mem_map_equiv (f := e)).trans
+    exact (Subgroup.mem_map_equiv (f := stdFiniteGroupEquiv E n)).trans
       (mem_stdLevel.trans TauCeti.mem_integralAdelicUnitaryGroup_iff.symm)
 
 /-- Given `N ≠ 0` in the different of `E` and `g` in the finite adelic unitary group, there are a
