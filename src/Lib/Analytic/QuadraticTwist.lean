@@ -105,8 +105,9 @@ lemma quadraticTwistGaussianThetaTailIntegral_eq_add (hc : ∀ n : ℕ, ‖c n�
         ∫ u : ℝ in Ioi T⁻¹, ‖gaussianThetaSeries j (fun n : ℕ ↦ c n * μ n) u‖ / u := by
   simp_rw [TauCeti.quadraticTwistGaussianThetaTailIntegral_def, add_div]
   exact integral_add
-    (TauCeti.integrableOn_norm_gaussianThetaSeries_div hc (inv_pos.2 hT))
-    (TauCeti.integrableOn_norm_gaussianThetaSeries_div (norm_moebius_coeff_le_one hc) (inv_pos.2 hT))
+    (TauCeti.integrableOn_norm_gaussianThetaSeries_div (fun n ↦ hc n) (inv_pos.2 hT))
+    (TauCeti.integrableOn_norm_gaussianThetaSeries_div
+      (fun n ↦ norm_moebius_coeff_le_one hc n) (inv_pos.2 hT))
 
 lemma integral_norm_gaussianThetaSeries_div_nonneg {r : ℝ} (hr : 0 ≤ r) :
     0 ≤ ∫ u : ℝ in Ioi r, ‖gaussianThetaSeries j c u‖ / u :=
@@ -129,7 +130,7 @@ lemma mollifier_differentiableOn_and_bounded (hc : ∀ n : ℕ, ‖c n‖ ≤ 1)
     by_cases h_cut : u ∈ Ioi T⁻¹
     · calc ‖f u‖ ≤ 3 * rexp (-u) / u := by
             simpa only [f, indicator_of_mem h_cut] using
-              TauCeti.norm_gaussianTheta_le (norm_moebius_coeff_le_one hc) hu
+              TauCeti.norm_gaussianTheta_le (fun n ↦ norm_moebius_coeff_le_one hc n) hu
         _ ≤ 3 * rexp (-u) / T⁻¹ := by gcongr; exact h_cut.out.le
         _ = 3 * T * rexp (-u) := by field
     · simpa [f, h_cut] using by positivity
