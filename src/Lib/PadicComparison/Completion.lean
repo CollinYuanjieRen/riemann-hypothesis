@@ -261,6 +261,24 @@ private lemma LongExactSeq.Hom.exists_mem_ker_of_bijective.{u} {L L' : LongExact
     -- degree `n - 1`: `g m` is surjective
     exact (hg m).surjective
 
+/-- Given short exact sequences `0 → Φ → Φ → G → 0` and `0 → Φ' → Φ' → G' → 0` whose first maps
+are multiplication by `a`, a morphism `β : φ ⋙ Φ ⟶ Φ'` inducing `γ : φ ⋙ G ⟶ G'` on the quotients
+yields a morphism between the covariant long exact cohomology sequences along `α`. -/
+private lemma Comparison.pull_hom_covariant_mod {q' : moduleCoeff Φ' ⟶ G'} {γ : φ ⋙ G ⟶ G'}
+    {zero_comp : End.asHom (act a) ≫ q = 0}
+    {zero_comp' : End.asHom (act a) ≫ q' = 0}
+    (h_short : (ShortComplex.mk (End.asHom (act a)) q zero_comp).ShortExact)
+    (h_short' : (ShortComplex.mk (End.asHom (act a)) q' zero_comp').ShortExact)
+    (h_comm : coeffMap β ≫ q' = φ.whiskerLeft q ≫ γ) :
+    (LongExactSeq.covariant h_short N).Hom (LongExactSeq.covariant h_short' N')
+      ((ofModuleHom φ β).pull α) ((ofModuleHom φ β).pull α) ((of φ γ).pull α) := by
+  have h_linear :
+      φ.whiskerLeft (act (F := moduleCoeff Φ) a).asHom ≫ coeffMap β =
+        coeffMap β ≫ End.asHom (act a) := by
+    ext
+    apply_rules [up_inj.mpr, LinearMap.map_smul]
+  exact pull_hom_covariant h_short h_short' ⟨coeffMap β, coeffMap β, γ, h_linear.symm, h_comm⟩ α
+
 /-- The adic step. Let `α : N' ⟶ φ ⋙ N`, let `0 → Φ → Φ → G → 0` and `0 → Φ' → Φ' → G' → 0` be exact
 with first maps multiplication by `a`, and let `β : φ ⋙ Φ ⟶ Φ'` induce `γ : φ ⋙ G ⟶ G'` on the
 quotients (`β` followed by `q'` equals `q` followed by `γ`); with `α`, these induce comparison maps
@@ -279,14 +297,9 @@ lemma Comparison.IsBijective.of_mod {q' : moduleCoeff Φ' ⟶ G'} {γ : φ ⋙ G
   obtain ⟨zero_comp, h_short⟩ := h_exact
   obtain ⟨zero_comp', h_short'⟩ := h_exact'
   -- Compare the long exact sequences of `0 → Φ → Φ → G → 0` and `0 → Φ' → Φ' → G' → 0`.
-  have h_linear :
-      φ.whiskerLeft (act (F := moduleCoeff Φ) a).asHom ≫ coeffMap β =
-        coeffMap β ≫ End.asHom (act a) := by
-    ext
-    apply_rules [up_inj.mpr, LinearMap.map_smul]
   have ladder : (LongExactSeq.covariant h_short N).Hom (LongExactSeq.covariant h_short' N')
       ((ofModuleHom φ β).pull α) ((ofModuleHom φ β).pull α) ((of φ γ).pull α) :=
-    pull_hom_covariant h_short h_short' ⟨coeffMap β, coeffMap β, γ, h_linear.symm, h_comm⟩ α
+    pull_hom_covariant_mod h_short h_short' h_comm
   -- The kernel is `a`-divisible, as the comparison mod `a` is injective in degree `n` and
   -- surjective in degree `n - 1`.
   have ker_div (n : ℕ) : IsSMulDivisible (pullₗ β α n).ker a := fun b ↦ by
