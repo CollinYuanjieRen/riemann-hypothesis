@@ -70,13 +70,20 @@ instance isClosed_decompGroup : IsClosed (decompGroup Γ A : Set Γ) := by
   rw [h_eq]
   exact isClosed_iInter fun x ↦ isClosed_setOf_smul x fun y ↦ y ∈ A ↔ x ∈ A
 
+omit K [Field K] [Algebra K Ω] [TopologicalSpace Γ] [IsProGalois Γ K Ω] in
+/-- For any `σ` in the decomposition group of `A`, pulling `A.valuation` back along the action of
+`σ` yields an equivalent valuation. -/
+private lemma decompGroup.isEquiv_val_comap (hσ : σ ∈ decompGroup Γ A) :
+    (A.valuation.comap (toRingHom Γ Ω σ)).IsEquiv A.valuation :=
+  Valuation.isEquiv_of_val_le_one fun {z} ↦ by
+    simpa [ValuationSubring.valuation_le_one_iff] using mem_decompGroup_iff.mp hσ z
+
 /-- For `Γ` the Galois group of `Ω / K`, an element `σ` of the decomposition group of `A` preserves
 the valuation of `A`: `σ • x` and `x` have the same valuation for every `x` in `Ω`. -/
 lemma decompGroup.val_smul (hσ : σ ∈ decompGroup Γ A) (x : Ω) :
     A.valuation (σ • x) = A.valuation x := by
   have h_equiv : (A.valuation.comap (toRingHom Γ Ω σ)).IsEquiv A.valuation :=
-    Valuation.isEquiv_of_val_le_one fun {z} ↦ by
-      simpa [ValuationSubring.valuation_le_one_iff] using mem_decompGroup_iff.mp hσ z
+    decompGroup.isEquiv_val_comap hσ
   -- A positive power of the valuation of `x` is the valuation of an element of `K`.
   obtain ⟨n, r, hn, -, h_pow⟩ :=
     A.valuation.exists_map_pow_eq_map_algebraMap_of_isAlgebraic
