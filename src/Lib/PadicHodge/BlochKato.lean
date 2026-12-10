@@ -777,11 +777,10 @@ lemma rank_comap_frob_sub_prod_eq {ι : Type} {k : ι → ℤ}
   let neg : Z × (ι → localFieldOf Γ) →ₗ[ℤ_[p]] Z × ({i // k i < 0} → localFieldOf Γ) :=
     id.prodMap (funLeft _ _ Subtype.val)
   have h_ker : (Z.subtype.prodMap (P.mkQ ∘ₗ w)).ker = neg.ker := by
-    ext ⟨z, a⟩
-    rw [mem_ker, mem_ker, prodMap_apply, prodMap_apply, Prod.mk_eq_zero, Prod.mk_eq_zero]
-    change (z : ι → Bmax) = 0 ∧ P.mkQ (w a) = 0 ↔ z = 0 ∧ (fun i : {i // k i < 0} ↦ a i.val) = 0
-    rw [ZeroMemClass.coe_eq_zero, Submodule.mkQ_apply, Submodule.Quotient.mk_eq_zero]
-    refine and_congr_right fun _ ↦ ?_
+    simp only [neg, ker_prodMap, Submodule.ker_subtype, ker_id]
+    congr 1
+    ext a
+    rw [mem_ker, LinearMap.comp_apply, Submodule.mkQ_apply, Submodule.Quotient.mk_eq_zero, mem_ker]
     change (∃ x : ι → BdRPlus, N ((↑) ∘ x) = w a) ↔ (fun i : {i // k i < 0} ↦ a i.val) = 0
     rw [hP (w a), funext_iff]
     refine ⟨fun hi ⟨i, hk⟩ ↦ Subtype.ext ((coe_mem_hodgeFil_iff.mp (hi i)) (neg_pos.mpr hk)),
