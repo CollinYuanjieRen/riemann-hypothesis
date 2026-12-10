@@ -209,6 +209,22 @@ lemma inv_one_add_smul_mul_mul_one_add_smul {s : ℝ} (hs : s ∈ Set.Icc (0 : �
   rw [← (commute_inv_one_add_smul (.refl X) s).eq, mul_assoc,
     nonsing_inv_mul _ (det_one_add_smul_ne_zero hX hs).isUnit, mul_one]
 
+/-- If `‖X‖ ≤ 1 / 2` and `t ↦ NormedSpace.exp (-L t)` has derivative
+`NormedSpace.exp (-L s) * -((1 + s • X)⁻¹ * X)` at `s ∈ [0, 1]`, then
+`t ↦ NormedSpace.exp (-L t) * (1 + t • X)` has derivative `0` at `s`. -/
+private lemma hasDerivWithinAt_exp_neg_mul_one_add_smul {L : ℝ → Matrix n n ℂ} {s : ℝ}
+    (hs : s ∈ Set.Icc (0 : ℝ) 1)
+    (h_exp : HasDerivWithinAt (fun t ↦ NormedSpace.exp (-L t))
+      (NormedSpace.exp (-L s) * -((1 + s • X)⁻¹ * X)) (Set.Icc 0 1) s) :
+    HasDerivWithinAt (fun t ↦ NormedSpace.exp (-L t) * (1 + t • X)) 0 (Set.Icc 0 1) s := by
+  have h_line : HasDerivAt (fun t : ℝ ↦ 1 + t • X) X s := by
+    -- `using!`: the two instances of the topology on matrices agree only up to defeq.
+    simpa only [one_smul] using! ((hasDerivAt_id' s).smul_const X).const_add (1 : Matrix n n ℂ)
+  have h_cancel : (1 + s • X)⁻¹ * X * (1 + s • X) = X :=
+    inv_one_add_smul_mul_mul_one_add_smul hX hs
+  refine (h_exp.fun_mul h_line.hasDerivWithinAt).congr_deriv ?_
+  simp [mul_assoc, h_cancel]
+
 /-- If the Hilbert–Schmidt norm of `X` is at most `1 / 2`, then `logOneAdd X`, the integral of
 `(1 + s • X)⁻¹ * X` over `[0, 1]`, is a logarithm of `1 + X`. -/
 lemma exp_logOneAdd : NormedSpace.exp (logOneAdd X) = 1 + X := by
@@ -224,13 +240,8 @@ lemma exp_logOneAdd : NormedSpace.exp (logOneAdd X) = 1 + X := by
     hasDerivWithinAt_exp_neg_of_commute (hasDerivAt_integral_inv_one_add_smul_mul hX hs)
       fun t _ ↦ hLL s t
   have h_deriv (s : ℝ) (hs : s ∈ Set.Icc (0 : ℝ) 1) : HasDerivWithinAt
-      (fun t ↦ NormedSpace.exp (-L t) * (1 + t • X)) 0 (Set.Icc 0 1) s := by
-    have h_line : HasDerivAt (fun t : ℝ ↦ 1 + t • X) X s := by
-      -- `using!`: the two instances of the topology on matrices agree only up to defeq.
-      simpa only [one_smul] using! ((hasDerivAt_id' s).smul_const X).const_add (1 : Matrix n n ℂ)
-    have h_cancel : G s * (1 + s • X) = X := inv_one_add_smul_mul_mul_one_add_smul hX hs
-    refine ((h_exp s hs).fun_mul h_line.hasDerivWithinAt).congr_deriv ?_
-    simp [mul_assoc, h_cancel]
+      (fun t ↦ NormedSpace.exp (-L t) * (1 + t • X)) 0 (Set.Icc 0 1) s :=
+    hasDerivWithinAt_exp_neg_mul_one_add_smul hX hs (h_exp s hs)
   have h_const : NormedSpace.exp (-L 1) * (1 + (1 : ℝ) • X) =
       NormedSpace.exp (-L 0) * (1 + (0 : ℝ) • X) :=
     eq_of_norm_sub_le_zero (norm_image_sub_le_of_norm_deriv_le_segment_01' h_deriv (by simp))
