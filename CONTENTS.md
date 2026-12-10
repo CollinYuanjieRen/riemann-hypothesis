@@ -336,7 +336,9 @@ The heads of these files give an overview of a theory: `Lib/ClassField/Global/Ar
 
 **Periods of false lifts**
 
-- `New/OneLift/FalseLifts/BottomOfTower` (1002): The bottom of the tower: from the block datum to all data
+- `New/OneLift/FalseLifts/BlocksAndCosets` (284): Block matrices, hyperplane sums, block ratios and small cosets
+- `New/OneLift/FalseLifts/TranslatedBlockDatum` (321): Level translates and the translated block datum
+- `New/OneLift/FalseLifts/BottomOfTower` (376): The bottom of the tower: from the block datum to all data
 - `New/OneLift/FalseLifts/HyperbolicPlaneStep` (323): Vanishing of theta descents from W to W plus hyperbolic planes
 - `New/OneLift/FalseLifts/PeriodsOfFalseLifts` (508): The tower of descents and the periods of false lifts
 
