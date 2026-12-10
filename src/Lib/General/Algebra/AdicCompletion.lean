@@ -734,10 +734,14 @@ open IsHausdorff Submodule
 variable {R R' N M : Type*} [CommRing R] [CommRing R'] [AddCommGroup N] [Module R N]
   [AddCommGroup M] [Module R' M] {π : R} {π' : R'}
 
+private lemma shiftDiff_eq_telescope : shiftDiff N π = ⇑(TauCeti.telescope N π) := by
+  funext x j
+  rw [shiftDiff_apply, TauCeti.telescope_apply]
+
 /-- On a `π`-adically separated module, `(x_j) ↦ (x_j - π • x_{j+1})` is injective. -/
 instance [IsHausdorff (Ideal.span {π}) N] : Fact (shiftDiff N π).Injective := by
   -- Every term of a sequence killed by the telescope lies in every power of (π).
-  change Fact (Function.Injective (TauCeti.telescope N π))
+  rw [shiftDiff_eq_telescope]
   refine ⟨(injective_iff_map_eq_zero _).2 fun z hz ↦ funext fun m ↦ ?_⟩
   refine IsHausdorff.haus (inferInstance : IsHausdorff (Ideal.span {π}) N) _ fun k ↦ ?_
   rw [TauCeti.eq_sum_range_add_pow_smul_of_telescope_eq hz m k]
@@ -749,7 +753,7 @@ instance [IsHausdorff (Ideal.span {π}) N] : Fact (shiftDiff N π).Injective := 
 instance [IsAdicComplete (Ideal.span {π}) N] : Fact (shiftDiff N π).Surjective := by
   have h_complete : TauCeti.IsDerivedComplete (Ideal.span {π}) N :=
     TauCeti.IsDerivedComplete.of_isAdicComplete
-  change Fact (Function.Surjective (TauCeti.telescope N π))
+  rw [shiftDiff_eq_telescope]
   exact ⟨(h_complete.bijective (mem_span_singleton_self π)).surjective⟩
 
 /-- Successive approximation: let `New.shiftDiff`, the operator `(x_j) ↦ (x_j - π • x_{j+1})` on
