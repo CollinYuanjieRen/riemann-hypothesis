@@ -56,12 +56,8 @@ variable (p)
 theorem norm_principalMinor_sq_le_exp (hk : kᴴ * k = 1) :
     ‖principalMinor k p‖ ^ 2 ≤ Real.exp (-(‖⁅coordProj p, k⁆‖ ^ 2 / 2)) := by
   let s : Finset n := univ.filter p
-  have h_eq : principalMinor k p = k.principalMinor s := by
-    let e : {i : n // p i} ≃ {i : n // i ∈ s} :=
-      Equiv.subtypeEquivRight fun i ↦ (mem_filter.trans (and_iff_right (mem_univ i))).symm
-    rw [principalMinor, Matrix.principalMinor_def, toSquareBlockProp,
-      ← det_submatrix_equiv_self e]
-    rfl
+  have h_eq : principalMinor k p = k.principalMinor s :=
+    principalMinor_eq_matrix_principalMinor k p
   have h_proj : coordProj p = diagonal fun i ↦ if i ∈ s then (1 : ℂ) else 0 := by
     simp [coordProj, s]
   have hk_mem : k ∈ unitaryGroup n ℂ := mem_unitaryGroup_iff'.mpr hk
