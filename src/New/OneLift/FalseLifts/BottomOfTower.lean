@@ -467,11 +467,12 @@ lemma sum_blockAction_eq_zero {y : O.FormV} [DecidableEq O.TwistIndex]
     simp_rw [blockAction_mulSingle_inr]
     rw [← sum_smul, sum_inv_det_hyperplaneGroup_eq_zero hχ hl, zero_smul]
 
+omit [DecidableEq O.ChosenIndex] in
 /-- Given a row `l` at the place `O.placeAt j` and an element `s = 1 + v₀ λ` in its hyperplane
 group over the residue field, there is an integral lift `v` of `v₀` and an element `h` of
 `stdLevel E n` whose local component is `rowShear O.incl v l` at `O.placeAt j` and `1` at the
 other places of `O`, with the corresponding reductions modulo the maximal ideals. -/
-private lemma exists_stdLevel_rowShear [DecidableEq O.TwistIndex]
+private lemma exists_stdLevel_rowShear
     {j : O.ChosenIndex ⊕ O.TwistIndex} {l : n → LocInt (O.placeAt j)}
     {s : GL r (ResField (O.placeAt j))}
     (hs : s ∈ hyperplaneGroup fun b : r ↦ residue (LocInt (O.placeAt j)) (l (O.incl b))) :
@@ -483,6 +484,7 @@ private lemma exists_stdLevel_rowShear [DecidableEq O.TwistIndex]
       (∀ i : O.ChosenIndex ⊕ O.TwistIndex, i ≠ j → h.val.atPlace (O.placeAt i) = 1) ∧
       (stdLevel.reduceAt (O.placeAt j) h).val = rowShear O.incl (res ∘ v) (res ∘ l) ∧
       ∀ i : O.ChosenIndex ⊕ O.TwistIndex, i ≠ j → stdLevel.reduceAt (O.placeAt i) h = 1 := by
+  classical
   intro res
   obtain ⟨v₀, hs⟩ : ∃ v₀, s.val = 1 + vecMulVec v₀ ((res ∘ l) ∘ O.incl) := hs
   obtain ⟨v, rfl⟩ : ∃ v, res ∘ v = v₀ := residue_surjective.comp_left _
