@@ -407,6 +407,21 @@ private lemma frob_sub_one_smul_tameGenerator_eq_of_selmerOnLine
     hp.frob_sub_one_smul_eq h_unr e h_geom_sum (fun w : J ↦ dvd_mul_left y _) hz v b
   simpa [hφ_twist, sub_smul, hγ_act, add_smul] using h_eq
 
+omit [ThePrime ℓ] hN h_unr h_geom_sum in
+/-- For a prime `v ∈ J` with slope `s = (d v).2 i`, the operator `e(s) ((1 + y) e(ρ(φ_w)) - 1)`
+acts on any vector modulo `ℓ ^ M` as multiplication by `e(s) * y`: if `s ≠ 0`, then `φ_w` lies in
+`V i` and hence `ρ(φ_w) ≡ 1` modulo `ℓ ^ M`. -/
+private lemma slope_mul_smul_eq_smul_frob_sub_one_smul (v : J) (b : Bool)
+    (u : n → QuotSpan (ℓ ^ M : O')) :
+    (e ((d v).2 i) * y) • u =
+      e ((d v).2 i) • (((1 + y) • (ρ (idOrConjInv b (d v).1.frob)).map e - 1) • u) := by
+  by_cases hs : (d v).2 i = 0
+  · simp [hs]
+  · have hφ : (ρ (idOrConjInv b (d v).1.frob)).map e • u = u :=
+      map_smul_eq_self_of_reduceModPow_eq_one e
+        (h_triv_of_V _ (hp.apply_idOrConjInv_of_slope_ne_zero v.property hs b)) u
+    simp [sub_smul, add_smul, mul_smul, hφ]
+
 /-- Let `J` be a finite set of primes of the CM field `E` that lie, with their conjugates, outside
 `S₀`. Let `d` attach to each `v ∈ J` a Frobenius element `φ_v`, a tame generator `γ_v` of inertia, a
 character `λ_v` to `ℤ / ℓ ^ N` and a slope `s_v = (d v).2 i` in `O` for the index `i : ι`. The
@@ -437,13 +452,8 @@ lemma frob_sub_one_smul_tie_eq_zero_of_selmerOnLine
       hy_zero_of_eq_first b
   -- Moreover `s (φ - 1)` acts on `z φ` as `s y`, as `γ - 1` does: if `s ≠ 0` then `ρ(φ) ≡ 1`
   -- modulo `ℓ ^ M`.
-  have h_slope : (e ((d v).2 i) * y) • z φ = e ((d v).2 i) • (Φ - 1) • z φ := by
-    by_cases hs : (d v).2 i = 0
-    · simp [hs]
-    · have hφ : (ρ φ).map e • z φ = z φ :=
-        map_smul_eq_self_of_reduceModPow_eq_one e
-          (h_triv_of_V φ (hp.apply_idOrConjInv_of_slope_ne_zero v.property hs b)) (z φ)
-      simp [Φ, sub_smul, add_smul, mul_smul, hφ]
+  have h_slope : (e ((d v).2 i) * y) • z φ = e ((d v).2 i) • (Φ - 1) • z φ :=
+    slope_mul_smul_eq_smul_frob_sub_one_smul hp i h_triv_of_V e v b (z φ)
   change (Φ - 1) • (z γ - e ((d v).2 i) • z φ) = 0
   rw [smul_sub, h_commute, smul_comm, h_slope, sub_self]
 

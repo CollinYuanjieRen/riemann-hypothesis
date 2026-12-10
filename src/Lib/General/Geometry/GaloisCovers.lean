@@ -139,6 +139,26 @@ lemma exists_mem_forall_ne_zero_of_analyticOnNhd {P : Type} [FinComplexSpace P] 
     ⟨hbN, (hg i).subset_closure_setOf_ne_zero hN_conn he hne hbN⟩
   exact ((hb_gen i).mp hb_closure).2
 
+omit s in
+/-- Given a holomorphic family `φ` on an open set `U` and a point `c ∈ U` whose image lands in an
+open `W`, there is a connected open neighbourhood `N ⊆ U` of `c` that `φ` maps into `W` and on
+which every section over `W` pulls back to an analytic function. -/
+private lemma exists_connected_nhd_landsIn {P : Type} [FinComplexSpace P] {U : Set P}
+    {φ : P → (Spec (CommRingCat.of ℂ) ⟶ X)} (hU : IsOpen U) (hφ : ∀ b ∈ U, HolomorphicAt φ b)
+    {W : X.Opens} {c : P} (hcU : c ∈ U) (hcW : LandsIn (φ c) W) :
+    ∃ N : Set P,
+      (IsOpen N ∧ c ∈ N ∧ _root_.IsConnected N) ∧
+      (∀ e ∈ N, e ∈ U ∧ LandsIn (φ e) W) ∧
+      ∀ f : Γ(X, W), AnalyticOnNhd ℂ (fun e : P ↦ PointFn.ofSection f _ (φ e)) N := by
+  -- holomorphy, applied to any section over `W`, says that `φ e` lands in `W` for `e` near `c`
+  obtain ⟨N, ⟨hN_open, hcN, hN_conn⟩, hN⟩ : ∃ N : Set P,
+      (IsOpen N ∧ c ∈ N ∧ _root_.IsConnected N) ∧ ∀ e ∈ N, e ∈ U ∧ LandsIn (φ e) W :=
+    (LocallyConnectedSpace.open_connected_basis c).mem_iff.1
+      ((hU.eventually_mem hcU).and (hφ c hcU (isRegularOn_ofSection 0) hcW).1)
+  refine ⟨N, ⟨hN_open, hcN, hN_conn⟩, hN, fun f e he ↦ ?_⟩
+  obtain ⟨heU, heW⟩ := hN e he
+  exact (hφ e heU (isRegularOn_ofSection f) heW).2
+
 /-- Let `X` be locally of finite type over a countable ring and `φ` a family of complex points of
 `X`, parametrised by a finite-dimensional complex space and holomorphic on the open set `U`
 (`HolomorphicAt`: regular functions pull back to analytic ones). If `c ∈ U` lies in the closure of
@@ -154,14 +174,11 @@ lemma exists_mem_eventually_specializes {P : Type} [FinComplexSpace P] {U : Set 
   have : Countable Γ(X, W) := countable_sections s hW
   let val (f : Γ(X, W)) (e : P) : ℂ := PointFn.ofSection f _ (φ e)
   -- A connected open neighbourhood `N ⊆ U` of `c` that `φ` maps into the affine open `W`.
-  obtain ⟨N, ⟨hN_open, hcN, hN_conn⟩, hN⟩ : ∃ N : Set P,
-      (IsOpen N ∧ c ∈ N ∧ _root_.IsConnected N) ∧ ∀ e ∈ N, e ∈ U ∧ LandsIn (φ e) W :=
-    -- holomorphy, applied to any section over `W`, says that `φ e` lands in `W` for `e` near `c`
-    (LocallyConnectedSpace.open_connected_basis c).mem_iff.1
-      ((hU.eventually_mem hcU).and (hφ c hcU (isRegularOn_ofSection 0) hcW).1)
-  have h_an (f : Γ(X, W)) : AnalyticOnNhd ℂ (val f) N := fun e he ↦ by
-    obtain ⟨heU, heW⟩ := hN e he
-    exact (hφ e heU (isRegularOn_ofSection f) heW).2
+  obtain ⟨N, ⟨hN_open, hcN, hN_conn⟩, hN, h_an⟩ : ∃ N : Set P,
+      (IsOpen N ∧ c ∈ N ∧ _root_.IsConnected N) ∧
+      (∀ e ∈ N, e ∈ U ∧ LandsIn (φ e) W) ∧
+      ∀ f : Γ(X, W), AnalyticOnNhd ℂ (val f) N :=
+    exists_connected_nhd_landsIn hU hφ hcU hcW
   obtain ⟨b, hbN, hbV, h_ne⟩ : ∃ b ∈ N,
       b ∈ V ∧ ∀ f : Γ(X, W), ∀ e ∈ N, val f e ≠ 0 → val f b ≠ 0 :=
     exists_mem_forall_ne_zero_of_analyticOnNhd val hN_open hN_conn.isPreconnected h_an hV
