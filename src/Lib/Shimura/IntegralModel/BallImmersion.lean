@@ -339,7 +339,7 @@ lemma holomorphicAt_point (C : U.GraphClosure γ ν) {f : AnalyticFamily D}
     (p : BallBase D.Index × (Fin ν → BallFibre E D.Index)) (hp : p.1 ∈ f.domain) :
     HolomorphicAt (fun q ↦ (C.point (f.ballPoint P q)).left) p := by
   -- Test on the components of the cover; each is given by a translated family, so
-  -- `isHolomorphicImmersionAt_datumPoint` applies.
+  -- `holomorphicAt_datumPoint` applies.
   refine .of_jointly_mono _ C.hom_ext (fun j ↦ ?_) fun q ↦ Over.w (C.point (f.ballPoint P q))
   -- The translate by `(γ j).2` of a point of `f` is the point of the translated family.
   have h_act (q : BallBase D.Index × (Fin ν → BallFibre E D.Index)) :
@@ -349,9 +349,8 @@ lemma holomorphicAt_point (C : U.GraphClosure γ ν) {f : AnalyticFamily D}
       (C.point (f.ballPoint P q)).left ≫ (ReducedClosure.proj C j).left =
         (U.datumPoint (γ j).1 ((f.heckeTranslate (γ j).2).ballPoint P q)).left := by
     rw [← comp_left, C.point_comp_proj, h_act]
-  obtain ⟨h_hol, -⟩ := isHolomorphicImmersionAt_datumPoint (U := U) (𝔪 := (γ j).1)
+  simpa only [h_component] using U.holomorphicAt_datumPoint (𝔪 := (γ j).1)
     (f := f.heckeTranslate (γ j).2) (P := P) p hp
-  simpa only [h_component] using h_hol
 
 /-- Let `C` be the cover (the reduced closure of the points `C.point a`) and `z` a point of
 `C.scheme`. There are a valuation subring `V` of `ℂ`, an arc `α : Spec V ⟶ C.scheme`, a point `b`
