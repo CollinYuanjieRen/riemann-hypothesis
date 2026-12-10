@@ -80,6 +80,10 @@ namespace New
 
 variable {N : ℕ} [NeZero N] (j : Fin 2) {δ : ℝ}
 
+/-- Multiplying coefficients by the Möbius function preserves a uniform bound of one. -/
+private lemma norm_moebius_coeff_le_one {c : ℕ → ℂ} (hc : ∀ n, ‖c n‖ ≤ 1) (n : ℕ) :
+    ‖c n * (μ n : ℂ)‖ ≤ 1 := (ArithmeticFunction.norm_mul_moebius_le n (c n)).trans (hc n)
+
 section ThreeLines
 
 open Set HadamardThreeLines
@@ -101,9 +105,8 @@ lemma quadraticTwistGaussianThetaTailIntegral_eq_add (hc : ∀ n : ℕ, ‖c n�
         ∫ u : ℝ in Ioi T⁻¹, ‖gaussianThetaSeries j (fun n : ℕ ↦ c n * μ n) u‖ / u := by
   simp_rw [TauCeti.quadraticTwistGaussianThetaTailIntegral_def, add_div]
   exact integral_add
-    (TauCeti.integrableOn_norm_gaussianThetaSeries_div (fun n ↦ hc n) (inv_pos.2 hT))
-    (TauCeti.integrableOn_norm_gaussianThetaSeries_div
-      (fun n ↦ (ArithmeticFunction.norm_mul_moebius_le n (c n)).trans (hc n)) (inv_pos.2 hT))
+    (TauCeti.integrableOn_norm_gaussianThetaSeries_div hc (inv_pos.2 hT))
+    (TauCeti.integrableOn_norm_gaussianThetaSeries_div (norm_moebius_coeff_le_one hc) (inv_pos.2 hT))
 
 lemma integral_norm_gaussianThetaSeries_div_nonneg {r : ℝ} (hr : 0 ≤ r) :
     0 ≤ ∫ u : ℝ in Ioi r, ‖gaussianThetaSeries j c u‖ / u :=
@@ -126,8 +129,7 @@ lemma mollifier_differentiableOn_and_bounded (hc : ∀ n : ℕ, ‖c n‖ ≤ 1)
     by_cases h_cut : u ∈ Ioi T⁻¹
     · calc ‖f u‖ ≤ 3 * rexp (-u) / u := by
             simpa only [f, indicator_of_mem h_cut] using
-              TauCeti.norm_gaussianTheta_le
-                (fun n ↦ (ArithmeticFunction.norm_mul_moebius_le n (c n)).trans (hc n)) hu
+              TauCeti.norm_gaussianTheta_le (norm_moebius_coeff_le_one hc) hu
         _ ≤ 3 * rexp (-u) / T⁻¹ := by gcongr; exact h_cut.out.le
         _ = 3 * T * rexp (-u) := by field
     · simpa [f, h_cut] using by positivity
@@ -638,8 +640,7 @@ lemma sum_quadraticTwistGaussianThetaTailIntegral_le (j : Fin 2) {δ : ℝ} (hδ
   -- The coefficients of `θ_{μc}` are those of `θ_c` with `α` replaced by `α μ`.
   simp_rw [quadraticTwistGaussianThetaTailIntegral_eq_add (norm_mul_jacobiSym_le_one hα _) hT,
     mul_right_comm (α _), sum_add_distrib, add_mul]
-  exact add_le_add (hC T hT α hα)
-    (hC T hT _ fun n ↦ (ArithmeticFunction.norm_mul_moebius_le n (α n)).trans (hα n))
+  exact add_le_add (hC T hT α hα) (hC T hT _ (norm_moebius_coeff_le_one hα))
 
 /-- The number `d` is a prime, and the `L`-function of the twist `ψ (·/d)` (`ψ.legendreTwist d`) has
 a zero in the box `re s ≥ β`, `|im s| ≤ H`. -/
