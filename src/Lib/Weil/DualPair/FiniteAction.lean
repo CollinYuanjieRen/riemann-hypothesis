@@ -275,9 +275,10 @@ lemma pairWeil_schrodingerOp_of_mem (hA : A.IsConjDisjoint) {Ψ : (n' × n → �
           Ψ (matrixToVec ((↑h.2⁻¹ : Matrix n' n' (𝔸f E)) * vecToMatrix x *
             (g.2 : Matrix n n (𝔸f E)))))
         (pairWeil S T a b (g, h) f) := by
-  rw [pairWeil_apply, pairWeil_apply, map_smul,
-    omega_schrodingerOp_of_mem hA fun w _ ↦ onHom_atPlace_mem (mem_stdLevel_iff.1 hg w)
-      (mem_stdLevel_iff.1 hh w)]
+  have h_mem : ∀ w ∈ A, (onHom (g, h)).2.atPlace w ∈ localIntGL (n' × n) w :=
+    fun w _ ↦ onHom_atPlace_mem (p := (g, h)) (mem_stdLevel_iff.1 hg w)
+      (mem_stdLevel_iff.1 hh w)
+  rw [pairWeil_apply, pairWeil_apply, map_smul, omega_schrodingerOp_of_mem hA h_mem]
   simp only [onHom_snd_inv_mulVec]
 
 end PairFinite
