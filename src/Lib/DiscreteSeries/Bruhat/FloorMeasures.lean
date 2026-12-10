@@ -717,6 +717,9 @@ instance : SFinite (ascConv σ j) := by fun_induction ascConv <;> infer_instance
 
 variable {σ}
 
+/-- Integration against `μ ∗ₘ dirac s` evaluates to `∫⁻ x, f (x * s) ∂μ`, used in
+`lintegral_eq_of_dirac_mconv_eq`, `mconv_comm_of_ae`, and
+`lintegral_floorMeasure_mul_right_of_mem_floorGroup`. -/
 lemma lintegral_mconv_dirac (f : T.G → ℝ≥0∞) :
     lintegral (μ ∗ₘ dirac s) f = ∫⁻ x : T.G, f (x * s) ∂μ := by
   simpa [↓ mconv_dirac] using lintegral_map_equiv f (.mulRight s)
