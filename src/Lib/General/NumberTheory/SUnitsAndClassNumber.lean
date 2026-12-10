@@ -104,6 +104,8 @@ membership in `quadInt d`, d is assumed to be a prime ≡ 7 mod 8 (`New.PrimeSev
 
 namespace New
 
+/-- Complex conjugation sends `quadGen d` to `1 - quadGen d`, used in
+`one_sub_eq_quadGen_or_conj`, `multiplier_eq_canonicalMultiplier`, and `one_add_add_conj_mul_q`. -/
 lemma conj_quadGen {d : ℕ} : starRingEnd ℂ (quadGen d) = 1 - quadGen d := by
   simp [quadGen, map_ofNat]
   ring
