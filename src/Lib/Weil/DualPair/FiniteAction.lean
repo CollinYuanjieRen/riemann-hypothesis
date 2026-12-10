@@ -45,6 +45,8 @@ noncomputable section
 
 namespace New
 
+open NumberField Matrix Fintype G Space
+
 /-!
 ## Action of finite points of a pair on named data
 
@@ -59,7 +61,7 @@ Hom(S, T).
 
 section PairFinite
 
-open NumberField Matrix GeneralLinearGroup Kronecker Unitary Fintype Gf G Space
+open GeneralLinearGroup Kronecker Unitary Gf
 
 section
 
@@ -76,11 +78,14 @@ lemma Exchange.detOn_preimage_star (g : Gf E n) :
   ext <;> simp [detOn, cutGL, star_idem, ← det_conjTranspose, star_eq_conjTranspose,
       inv_eq_left_inv (mem_unitaryGroupOf_iff.1 g.prop)]
 
+/-- Multiplying `x` by the inverse of the second component of `G.onHom p` is
+`x ↦ p.2.2⁻¹ * x * p.1.2` on the underlying matrix. -/
 @[simp↓]
 lemma onHom_snd_inv_mulVec {p : G E s × G E s'} (x : n' × n → 𝔸f E) :
     (G.onHom p).2⁻¹.val.val *ᵥ x = matrixToVec (p.2.2⁻¹.val.val * vecToMatrix x * p.1.2.val.val) :=
   kronecker_mulVec_eq_matrixToVec ..
 
+/-- Local place evaluation commutes with the dual pair group action `onHom`. -/
 @[simp]
 lemma G.onHom_atPlace {p : G E s × G E s'} {w : FinPlace E} :
     ((onHom p).2.atPlace w).val = (p.2.2.atPlace w).val ⊗ₖ (p.1.2⁻¹.atPlace w).valᵀ := rfl
@@ -101,6 +106,12 @@ lemma G.onHom_atPlace_mem {p : G E s × G E s'} {w : FinPlace E}
     (hg : p.1.2.atPlace w ∈ localIntGL n w) (hh : p.2.2.atPlace w ∈ localIntGL n' w) :
     (onHom p).2.atPlace w ∈ localIntGL (n' × n) w := by
   simp_all [mem_intGL, ← map_inv, ← Prod.snd_inv, mul_mem]
+
+/-- The action `x ↦ h x g⁻¹` is integral above `A` when both factors are integral above `A`. -/
+lemma G.onHom_mem_localLevel {p : G E s × G E s'}
+    (hg : p.1.2 ∈ localLevel n A) (hh : p.2.2 ∈ localLevel n' A) :
+    (onHom p).2 ∈ localLevel (n' × n) A :=
+  fun w hw ↦ onHom_atPlace_mem (hg w hw) (hh w hw)
 
 /-! ### Scalars and the finite multiplier -/
 
@@ -173,8 +184,7 @@ lemma finMultiplier_onHom_left {g : G E s} :
     (saturatingElem g.2⁻¹.val).prop.map_of_le_comap φ fun x hx i ↦ by
       aesop (add simp Matrix.one_apply)
   have h_transpose : (G.onHom (s' := s') (g, 1)).2.val.val = (φ g.2⁻¹.val.val)ᵀ := by
-    refine Matrix.ext fun ⟨i₁, j₁⟩ ⟨i₂, j₂⟩ ↦ ?_
-    simp [onHom_snd, φ, Matrix.one_apply, eq_comm]
+    aesop (add simp [onHom_snd, Matrix.one_apply])
   have h_det : (Φ u).det = u.det ^ card n' := by simp [Φ, φ, Units.ext_iff, det_kronecker]
   rw [finMultiplier, h_sat.glMultiplier_transpose h_transpose, h_det, map_pow]
   rfl
@@ -228,10 +238,9 @@ lemma pairWeil_schrodingerOp_of_mem_supportedOn (hA : A.IsConjDisjoint) {Ψ : (n
       (a.spaceChar (card n)).val (detOn A h.val) / (b.spaceChar (card n')).val (detOn A g.val) *
         √(ideleAbs (detOn A g.val)) ^ card n' / √(ideleAbs (detOn A h.val)) ^ card n := by
     rw [h_det, map_div, map_pow, map_pow]
-    simp [detFin_of_mem_supportedOn hA, AutChar.spaceChar,
-      AutChar.baseChange_apply_coe_toFun, hg, hh, chiAdelic, mul_pow,
-      ← Complex.inv_eq_conj, Circle.norm_coe]
-    field_simp
+    simp [detFin_of_mem_supportedOn hA, AutChar.spaceChar, AutChar.baseChange_apply_coe_toFun, hg,
+      hh,
+      chiAdelic, mul_pow, field, ← Complex.inv_eq_conj, Circle.norm_coe]
   -- `ω u` moves `Ψ` to `Ψ (u⁻¹ ·)`, with the factor `conj (chiAdelic (detOn A u))`
   rw [pairWeil_apply, onHom_fin, omega_schrodingerOp_of_mem_supportedOn hA _
     (onHom_mem_supportedOn hg hh), smul_smul, h_scalar]
@@ -286,7 +295,7 @@ end PairFinite
 
 section PairSumNegation
 
-open NumberField Matrix WeilData Space Equiv CoordChange Fintype G Fock ComplexConjugate Weil Int
+open WeilData Equiv CoordChange Fock ComplexConjugate Weil Int
 
 variable {E : Type} [Field E] [CMType E] [WeilData E]
   {n n' n₁ n₂ : Type} [Fintype n] [DecidableEq n] [Fintype n'] [DecidableEq n'] [Fintype n₁]
@@ -388,6 +397,7 @@ end Sums
 
 /-! ### Negation of the source -/
 
+/-- The inverse of `normNegOne` equals `-star normNegOne` in `𝔸f E`. -/
 lemma normNegOne_inv : normNegOne⁻¹.val.val = -star (normNegOne.val.val : 𝔸f E) := rfl
 
 /-- The negation change of coordinates from Hom(S⁻,T) to Hom(S,T): x ↦ (1, u⁻¹)x, u the chosen
@@ -416,6 +426,7 @@ noncomputable def negSource : CoordChange E conj (homSigns s s') (homSigns (-s) 
       ContinuousAddEquiv.mk']
 
 omit [WeilData E] in
+/-- The second group component is invariant under the negation automorphism `g.neg`. -/
 lemma G.neg_snd : g.neg.2 = g.2 := by
   -- Comparing matrix entries, rather than `rfl`, keeps the kernel from unfolding the groups.
   refine Subtype.ext (Units.ext (Matrix.ext fun i j ↦ ?_))
@@ -439,6 +450,7 @@ lemma conj_weilMultiplier_of_eq_neg {g : G E s} {t : n → ℤˣ} {g₁ : G E t}
   ring
 
 omit [WeilData E] in
+/-- The element `g.neg` of signs `-s`, with the same matrix as `g`, has the same determinant. -/
 @[simp]
 lemma G.det_neg : g.neg.det = g.det := by simp [Subtype.ext_iff]
 
@@ -456,8 +468,7 @@ lemma pairWeil_negSource (h : G E s') (f : 𝒮 (S.hom T)) :
   -- the ratio of the multipliers (`CoordChange.map_omega`), which `conj_weilMultiplier_of_eq_neg`
   -- computes.
   have h_signs : homSigns (-s) s' = -homSigns s s' := by simp [funext_iff, pairSign]
-  have h_mat : (onHom (g.neg, h)).adeleMatrix = (onHom (g, h)).adeleMatrix := by
-    rw [adeleMatrix_onHom, adeleMatrix_onHom, ← map_inv, adeleMatrix_neg]
+  have h_mat : (onHom (g.neg, h)).adeleMatrix = (onHom (g, h)).adeleMatrix := by simp [← map_inv]
   have ω_eq : negSource.map ((S.hom T).ω (onHom (g, h)) f) =
       (upsilonU1.val (onHom (g, h)).det : ℂ) •
         (S.neg.hom T).ω (onHom (g.neg, h)) (negSource.map f) :=
@@ -467,8 +478,7 @@ lemma pairWeil_negSource (h : G E s') (f : 𝒮 (S.hom T)) :
   -- characters give the factor in `ω_eq`; conjugation inverts the values of `a` and `b`.
   have h_char : conj (pairChar a b (g, h)) * (upsilonU1.val (onHom (g, h)).det : ℂ) =
       pairChar (a⁻¹ * upsilonU1 ^ card n) (b⁻¹ * upsilonU1 ^ card n') (g.neg, h) := by
-    simp [det_onHom, Circle.norm_coe, ← Complex.inv_eq_conj]
-    field_simp
+    simp [det_onHom, Circle.norm_coe, ← Complex.inv_eq_conj, field]
   rw [pairWeil_apply, pairWeil_apply, map_smulₛₗ, ω_eq, smul_smul, h_char]
 
 variable (S T)
