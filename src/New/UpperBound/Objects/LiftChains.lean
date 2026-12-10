@@ -187,8 +187,6 @@ def classPoints {m : ℕ} (c : ∀ j : Fin m, StdClasses (K j)) (g : ∀ j : ℕ
   if h : j < m then (c ⟨j, h⟩).out else g j
 
 omit [∀ j, IsLevel (K j)] in
-/-- Shows `classPoints c g j = g j` for `m ≤ j`, used in `gaugeLe_chainCombination`
-(`ChainValuation.lean`) and `IsJointlyInvariant.sum_chain_mem_nsmul`. -/
 lemma classPoints_of_le {m j : ℕ} (c : ∀ j : Fin m, StdClasses (K j)) (g : ∀ j : ℕ, Gf E (n j))
     (h_le : m ≤ j) : classPoints c g j = g j := dite_eq_right h_le.not_gt
 
@@ -414,8 +412,6 @@ lemma nonempty_infinitePlace_equiv_chosenPlace : Nonempty (D.Φ ≃ D.ChosenPlac
 /-- A chosen bijection from the infinite places of E to the chosen places above p_i. -/
 def chosenEquiv : D.Φ ≃ D.ChosenPlace i := (nonempty_infinitePlace_equiv_chosenPlace i).some
 
-/-- There are `D.f` chosen places above `p_i`, via `D.chosenEquiv i`, used in
-`card_le_of_subset_placesAboveM`, `filling`, `prod_q_chosenPlace`, and `card_pi_GL_chosenPlace`. -/
 lemma card_chosenPlace : Fintype.card (D.ChosenPlace i) = D.f :=
   (card_congr (D.chosenEquiv i)).symm
 

@@ -237,33 +237,18 @@ variable {E : Type} [Field E] [CMBase E] (D : PEL E)
 `RealVectors E D.Index →ₗ[ℝ] RealVectors E D.Index →ₗ[ℝ] ℝ`. -/
 noncomputable def polarisationForm (β : Matrix D.Index D.Index E) :
     RealVectors E D.Index →ₗ[ℝ] RealVectors E D.Index →ₗ[ℝ] ℝ := by
+  have h_add (u w : RealVectors E D.Index) (v) :
+      (fun i ↦ (u + w) i v) = (u · v) + (w · v) := rfl
+  have h_smul (c : ℝ) (u : RealVectors E D.Index) (v) :
+      (fun i ↦ (c • u) i v) = (c : ℂ) • (u · v) := funext fun _ ↦ Complex.real_smul
   apply LinearMap.mk₂ ℝ fun y z : RealVectors E D.Index ↦
     ∑ v, 2 * (Φ v D.ξ * star (z · v) ⬝ᵥ β.map (Φ v) *ᵥ (y · v)).re
   -- Real bilinearity follows termwise from linearity of `mulVec`, `dotProduct`, and `Complex.re`.
-  · intro y₁ y₂ z
-    rw [← Finset.sum_add_distrib]
-    refine Finset.sum_congr rfl fun v _ ↦ ?_
-    have h_add : (fun i ↦ (y₁ + y₂) i v) = (y₁ · v) + (y₂ · v) := rfl
-    rw [h_add, mulVec_add, dotProduct_add, mul_add, Complex.add_re, mul_add]
-  · intro c y z
-    rw [smul_eq_mul, Finset.mul_sum]
-    refine Finset.sum_congr rfl fun v _ ↦ ?_
-    have h_smul : (fun i ↦ (c • y) i v) = (c : ℂ) • (y · v) := by
-      ext i; exact Complex.real_smul
-    rw [h_smul, mulVec_smul, dotProduct_smul, smul_eq_mul, mul_left_comm (Φ v D.ξ),
-      Complex.re_ofReal_mul, mul_left_comm]
-  · intro y z₁ z₂
-    rw [← Finset.sum_add_distrib]
-    refine Finset.sum_congr rfl fun v _ ↦ ?_
-    have h_add : (fun i ↦ (z₁ + z₂) i v) = (z₁ · v) + (z₂ · v) := rfl
-    rw [h_add, star_add, add_dotProduct, mul_add, Complex.add_re, mul_add]
-  · intro c y z
-    rw [smul_eq_mul, Finset.mul_sum]
-    refine Finset.sum_congr rfl fun v _ ↦ ?_
-    have h_smul : (fun i ↦ (c • z) i v) = (c : ℂ) • (z · v) := by
-      ext i; exact Complex.real_smul
-    rw [h_smul, star_smul, Complex.star_def, Complex.conj_ofReal, smul_dotProduct, smul_eq_mul,
-      mul_left_comm (Φ v D.ξ), Complex.re_ofReal_mul, mul_left_comm]
+  all_goals
+    simp [↓h_add, ↓h_smul, mulVec_add, mulVec_smul, dotProduct_add, add_dotProduct,
+      dotProduct_smul, smul_dotProduct, mul_add, -Complex.mul_re, ← sum_add_distrib,
+      Finset.mul_sum, mul_left_comm (Φ _ D.ξ), Complex.re_ofReal_mul, star_trivial,
+      mul_left_comm (2 : ℝ)]
 
 /-- A polarised period map for the frame `g` and the matrix `ℓ`: a period map Q = `realEquiv` onto
 `V`, a matrix β = `formMatrix` over `E` with gᴴ β g a scalar unit of Ẑ, and a form
@@ -317,14 +302,7 @@ lemma ψf_unit_mul_eq_one_iff (ν : (Ô ℚ)ˣ) {a : 𝔸f E} :
 lemma polarisationForm_toRealVectors (y z : D.Index → E) :
     polarisationForm D β (toRealVectors y) (toRealVectors z) =
       Algebra.trace ℚ E (D.ξ * star z ⬝ᵥ β *ᵥ y) := by
-  rw [polarisationForm, LinearMap.mk₂_apply, trace_eq_sum_Φ]
-  refine Finset.sum_congr rfl fun v _ ↦ ?_
-  have hy : (fun i ↦ toRealVectors y i v) = Φ v ∘ y := rfl
-  have hz : star (fun i ↦ toRealVectors z i v) = Φ v ∘ star z := by
-    ext i; exact (map_star_complex (Φ v) (z i)).symm
-  have h_mv : β.map (Φ v) *ᵥ (Φ v ∘ y) = Φ v ∘ (β *ᵥ y) :=
-    funext fun i ↦ (RingHom.map_mulVec (Φ v) β y i).symm
-  rw [hy, hz, h_mv, ← RingHom.map_dotProduct, ← map_mul]
+  simp [polarisationForm, trace_eq_sum_Φ, mulVec, dotProduct]
 
 private lemma frameCoords_eq_mulVec (y : D.Index → E) :
     frameCoords g y = (g⁻¹).val *ᵥ (algebraMap E (𝔸f E) ∘ y) :=
@@ -824,8 +802,6 @@ lemma thetaCoord_mem_thetaSpace_lagrangian :
       fun l : V ↦ x.multiplier l * x.automorphyForm.riemannPhase l (x.torsionLift t) :=
   smul_mem _ _ (thetaShift_mem x.lagrangianTheta_mem_thetaSpace_lagrangian (x.torsionLift t))
 
-/-- Shows each `θ_t` is a nonzero element of the theta space, as needed for
-`thetaNorm_pos`, `thetaCoord_vector_ne_zero`, and power arguments in `RiemannRelation.lean`. -/
 lemma thetaCoord_ne_zero : x.thetaCoord t ≠ 0 := by
   -- Translating back by `-x.torsionLift t` gives a nonzero multiple of `x.lagrangianTheta`.
   refine ne_of_apply_ne (x.automorphyForm.thetaShift (-x.torsionLift t)) ?_
