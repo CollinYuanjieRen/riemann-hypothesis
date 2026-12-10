@@ -93,6 +93,17 @@ variable {T n : Type} [Fintype T] [DecidableEq T] [Fintype n] [DecidableEq n] {�
   (σ : ℂ ≃+* ℂ)
 
 omit [DecidableEq n] in
+/-- Cauchy–Schwarz for the positive definite Gram matrix `weylGramOver` in divided form:
+`‖star x ⬝ᵥ weylGramOver *ᵥ y‖ / √(weylNormSq x) ≤ √(weylNormSq y)`. -/
+private lemma norm_star_dotProduct_weylGramOver_mulVec_div_le (x y : WeylIndex n κ → ℂ) :
+    ‖star x ⬝ᵥ weylGramOver *ᵥ y‖ / √(weylNormSq x) ≤ √(weylNormSq y) := by
+  classical
+  refine div_le_of_le_mul₀ (Real.sqrt_nonneg _) (Real.sqrt_nonneg _) ?_
+  have h_sq : ‖star x ⬝ᵥ weylGramOver *ᵥ y‖ ^ 2 ≤ weylNormSq y * weylNormSq x :=
+    posDef_cauchy_schwarz weylGramOver_posDef x y
+  simpa [weylNormSq_nonneg] using Real.abs_le_sqrt h_sq
+
+omit [DecidableEq n] in
 /-- Duality for the Gram norm `ξ ↦ √(weylNormSq ξ)` after an automorphism `σ` of `ℂ`, on vectors
 indexed by `WeylIndex n κ` (families of basis tableaux): here `weylNormSq ξ` is `Re (ξ* G ξ)` for
 the positive definite integer Gram matrix `G = weylGram n κ` of the Weyl-module basis given by these
@@ -115,11 +126,7 @@ lemma sqrt_weylNormSq_le_of_dual {v : WeylIndex n κ → ℂ} {C : ℝ}
   -- Cauchy–Schwarz for the positive definite Gram matrix: `c` has norm at most one.
   have h_norm (w : WeylIndex n κ → ℂ) : ‖σ (c ⬝ᵥ w)‖ ≤ √(weylNormSq (σ ∘ w)) := by
     rw [hc w]
-    refine div_le_of_le_mul₀ (Real.sqrt_nonneg _) (Real.sqrt_nonneg _) ?_
-    have h_sq : ‖star (σ ∘ v) ⬝ᵥ weylGramOver *ᵥ (σ ∘ w)‖ ^ 2 ≤
-        weylNormSq (σ ∘ w) * weylNormSq (σ ∘ v) :=
-      posDef_cauchy_schwarz weylGramOver_posDef (σ ∘ v) (σ ∘ w)
-    simpa [weylNormSq_nonneg, hN] using Real.abs_le_sqrt h_sq
+    exact norm_star_dotProduct_weylGramOver_mulVec_div_le (σ ∘ v) (σ ∘ w)
   -- At `w = v` the value is `N ^ 2 / N = N`.
   refine le_of_eq_of_le ?_ (h_dual c h_norm)
   simp [hc, ← coe_weylNormSq, abs_of_nonneg (weylNormSq_nonneg _), hN]
