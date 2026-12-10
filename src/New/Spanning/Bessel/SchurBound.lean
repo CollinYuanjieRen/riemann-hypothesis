@@ -319,15 +319,12 @@ theorem lintegral_enorm_sq_integral_inner_translate
     ∫⁻ g : 𝔰.G₁, ‖∫ y : 𝔰.G₁, ⟪F y, F (y * g)⟫_ℂ ∂besselQuotMeasure‖ₑ ^ 2 =
       ENNReal.ofReal l.formalDegree⁻¹ *
         (∫⁻ y : 𝔰.G₁, ‖F y‖ₑ ^ 2 ∂besselQuotMeasure) ^ 2 := by
-  have h_deg : 0 < l.formalDegree := formalDegree_pos h_gap
   -- The matrix coefficient of `F` is `c_λ` times its squared norm.
   have h_coeff (g : 𝔰.G₁) : ∫ y, ⟪F y, F (y * g)⟫_ℂ ∂besselQuotMeasure =
       l.dsCoeffInFrame g * (∫ y, ‖F y‖ ^ 2 ∂besselQuotMeasure : ℝ) :=
     hF.integral_inner_translate_eq_dsCoeffInFrame_mul h_gap F_int F_conv g
   have h_norm : ∫⁻ g : 𝔰.G₁, ‖l.dsCoeffInFrame g‖ₑ ^ 2 = .ofReal l.formalDegree⁻¹ := by
-    have h_int : Integrable (l.dsCoeffInFrame : 𝔰.G₁ → ℂ) := (integrable_const_mul_iff
-      (by simp [h_deg.ne']) _).1 (isIdempotentKernel_dsCoeffInFrame h_gap).integrable
-    rw [lintegral_enorm_sq h_int
+    rw [lintegral_enorm_sq (integrable_dsCoeffInFrame h_gap)
       (IsBoundedMeasurable.of_continuous ⟨1, fun _ ↦ norm_dsCoeff_le_one h_gap _⟩).memLp_top,
       HCParam.formalDegree, inv_inv, ← integral_comp_frameEquiv (J := 𝔰.J₁)]
     -- `formalDegree` is the inverse of the integral of `‖dsCoeff‖ ^ 2`.

@@ -966,9 +966,6 @@ on G₁ that computes integrals over 𝖴∖G₁. -/
 lemma integrable_besselAverage (h_cont : Continuous rep) (hv_norm : ‖v‖ = 1)
     (h_gap : l.HasLargeGap excess) : Integrable (besselAverage l rep x v) besselQuotMeasure := by
   -- The upper bound of `‖W‖` unfolds to the integral of `|c_λ|` over G₁.
-  have h_coeff_int : Integrable (l.dsCoeffInFrame : 𝔰.G₁ → ℂ) :=
-    (integrable_const_mul_iff (ofReal_ne_zero.2 (formalDegree_pos h_gap).ne').isUnit _).1
-      (isIdempotentKernel_dsCoeffInFrame h_gap).integrable
   refine ⟨(isBesselFunction_besselAverage x h_cont hv_norm
     h_gap).stronglyMeasurable.aestronglyMeasurable, ?_⟩
   calc _ ≤ ∫⁻ y : 𝔰.G₁, ∫⁻ s : 𝔰.besselGraph, ‖l.dsCoeffInFrame (x⁻¹ * (s.val.fst * y))‖ₑ
@@ -977,7 +974,7 @@ lemma integrable_besselAverage (h_cont : Continuous rep) (hv_norm : ‖v‖ = 1)
     _ = ∫⁻ g : 𝔰.G₁, ‖l.dsCoeffInFrame g‖ₑ :=
       (lintegral_unfold_besselGraphMeasure (‖l.dsCoeffInFrame ·‖ₑ)
         (continuous_eNorm.comp continuous_dsCoeffInFrame).measurable).symm
-    _ < ∞ := h_coeff_int.hasFiniteIntegral
+    _ < ∞ := (integrable_dsCoeffInFrame h_gap).hasFiniteIntegral
 
 /-- Let `rep` be a continuous unitary representation of `H`, `v` a unit vector, and `l` of large
 gap, with `deg = l.formalDegree`, `c_λ = l.dsCoeffInFrame` and `W = besselAverage l rep x v`. Then
