@@ -74,6 +74,9 @@ lemma relFreeAb.isCohomEquiv_iff_subsingleton_rel (U : Subfunctor V) :
 
 variable (v : V'' ⟶ V') (u : V' ⟶ V) (h : U'' ≤ U'.preimage v) (h' : U' ≤ U.preimage u)
 
+/-- The quotient generator `mk U x` vanishes when `x ∈ U A`, used in
+`cohomology_eq_zero_of_locallyZero`, `shortExact_triple`, and
+`exists_coprime_sign_dvd_norm_sub`. -/
 lemma relFreeAb.mk_eq_zero {A : C} {x : V.obj A} (hx : x ∈ U A) : mk U x = 0 :=
   (eq_zero_iff _).2 ⟨of ⟨x, hx⟩, rfl⟩
 
