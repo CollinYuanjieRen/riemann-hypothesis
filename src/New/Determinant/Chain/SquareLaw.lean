@@ -419,6 +419,22 @@ private abbrev cornerBlockVal {R N M T : Type} [CommRing R] [DecidableEq N] [Dec
     (d : Matrix T T R) : ℂ :=
   L (fromCols (inclMatrix R .inl) (fromBlocks η s 0 d))
 
+/-- If `L` transforms by `χ ∘ det` on the left, then left-multiplying the corner block `d` by
+`g : GL T R` multiplies `cornerBlockVal L η s d` by `χ (det g)`. -/
+private lemma cornerBlockVal_mul_left {R N M T : Type} [CommRing R]
+    [Fintype N] [DecidableEq N] [Fintype T] [DecidableEq T] {χ : MulChar R ℂ}
+    {L : Matrix (N ⊕ T) (N ⊕ M ⊕ T) R → ℂ}
+    (h_left : ∀ (k : GL (N ⊕ T) R) (x : Matrix (N ⊕ T) (N ⊕ M ⊕ T) R),
+      L (k.val * x) = χ k.val.det * L x)
+    (η : Matrix N M R) (s : Matrix N T R) (g : GL T R) (d : Matrix T T R) :
+    cornerBlockVal L η s (g.val * d) = χ g.val.det * cornerBlockVal L η s d := by
+  let u : GL (N ⊕ T) R := blockGL (1, g)
+  have h_mul : fromCols (inclMatrix R .inl) (fromBlocks η s 0 (g.val * d)) =
+      u.val * fromCols (inclMatrix R .inl) (fromBlocks η s 0 d) := by
+    simp [u, inclMatrix_inl, fromBlocks_mul_fromRows, fromBlocks_multiply]
+  have h_det : u.val.det = g.val.det := by simp [u]
+  simp only [cornerBlockVal, h_mul, h_left u, h_det]
+
 /-- If `L` transforms by `χ ∘ det` on the left and `G` is the Gauss-sum factor of `matrixFourier ψ`
 on `χ ∘ det`-equivariant functions on `Matrix T T R`, then summing
 `cornerBlockVal L η s d * ψ (tr d)` over `d` yields `G * cornerBlockVal L η s 1`. -/
@@ -433,17 +449,10 @@ private lemma sum_cornerBlockVal_mul_trace {R N M T : Type} [CommRing R] [Fintyp
       L (k.val * x) = χ k.val.det * L x)
     (η : Matrix N M R) (s : Matrix N T R) :
     ∑ d : Matrix T T R, cornerBlockVal L η s d * ψ d.trace = G * cornerBlockVal L η s 1 := by
-  -- Replacing the corner block `d` by `g d` multiplies `cornerBlockVal L η s d` by `χ (det g)`,
-  -- so its Fourier transform at `1` is `G` times the value at `d = 1`.
-  have hK (g : GL T R) (d : Matrix T T R) :
-      cornerBlockVal L η s (g.val * d) = χ g.val.det * cornerBlockVal L η s d := by
-    let u : GL (N ⊕ T) R := blockGL (1, g)
-    have h_mul : fromCols (inclMatrix R .inl) (fromBlocks η s 0 (g.val * d)) =
-        u.val * fromCols (inclMatrix R .inl) (fromBlocks η s 0 d) := by
-      simp [u, inclMatrix_inl, fromBlocks_mul_fromRows, fromBlocks_multiply]
-    have h_det : u.val.det = g.val.det := by simp [u]
-    simp only [cornerBlockVal, h_mul, h_left u, h_det]
-  simpa [matrixFourier] using h_fourier (cornerBlockVal L η s) hK 1
+  -- The corner-block function transforms by `χ ∘ det` on the left, so its Fourier transform at `1`
+  -- is `G` times its value at `d = 1`.
+  simpa [matrixFourier] using
+    h_fourier (cornerBlockVal L η s) (cornerBlockVal_mul_left h_left η s) 1
 
 /-- Let the additive character `ψ` and the multiplicative character `χ` of the finite ring `R` be
 primitive. There is `γ`, with `‖γ‖² = #R ^ (#T (#T + 2 #N))`, such that the following holds for all
