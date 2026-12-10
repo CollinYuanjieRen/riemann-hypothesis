@@ -431,8 +431,26 @@ lemma lintegral_besselGraph_mul_eq {x : 𝔰.G₁} (φ : 𝔰.G₁ → ℝ≥0�
   refine (lintegral_congr fun s ↦ ?_).trans h_eq
   exact congrArg (fun g ↦ φ (x⁻¹ * g)) (mul_assoc s.val.fst (u * toBesselH 𝔰 1 k) y).symm
 
-/-- Unfolding the Bessel average majorant `‖c‖ₑ * ∫ φ (x⁻¹ s y) ds` over the quotient
-`besselQuotMeasure` bounds `‖c‖ₑ * (16 ^ M * besselBallVolume x) * ∫ ‖c‖ₑ * Φ` by
+/-- The decay kernel `(2 / ‖g‖) ^ (9 * 𝔰.r ^ 2)` on `𝔰.G₁`. -/
+private noncomputable abbrev decayKernel (g : 𝔰.G₁) : ℝ≥0∞ :=
+  .ofReal ((2 / ‖g.val.val‖) ^ (9 * 𝔰.r ^ 2))
+
+/-- The Bessel-graph average `y ↦ ∫⁻ s, decayKernel (x⁻¹ * (s.val.fst * y)) ∂𝔰.besselGraphMeasure`
+used as the unscaled decay majorant for `besselAverage`. -/
+private noncomputable abbrev besselAverageMajorant (x y : 𝔰.G₁) : ℝ≥0∞ :=
+  ∫⁻ s, decayKernel (x⁻¹ * (s.val.fst * y)) ∂𝔰.besselGraphMeasure
+
+/-- Averaging a measurable function `φ` on `𝔰.G₁` over `𝔰.besselGraphMeasure` via
+`y ↦ ∫⁻ s, φ (x⁻¹ * (s.val.fst * y))` is measurable. -/
+private lemma measurable_lintegral_besselGraph {φ : 𝔰.G₁ → ℝ≥0∞} (hφ : Measurable φ) (x : 𝔰.G₁) :
+    Measurable fun y : 𝔰.G₁ ↦ ∫⁻ s, φ (x⁻¹ * (s.val.fst * y)) ∂𝔰.besselGraphMeasure :=
+  (hφ.comp
+    (continuous_const.mul
+      ((continuous_fst.comp (continuous_subtypeVal.comp continuous_fst)).mul
+        continuous_snd)).measurable).lintegral_prod_left'
+
+/-- Unfolding the Bessel average majorant `‖c‖ₑ * besselAverageMajorant x y` over the quotient
+`besselQuotMeasure` bounds `‖c‖ₑ * (16 ^ (9 * 𝔰.r ^ 2) * besselBallVolume x) * ∫ ‖c‖ₑ * Φ` by
 `b ^ (400 * 𝔰.r ^ 2) * card I`, cancelling `besselBallVolume x` against the `L²` norm of
 `besselAverage l rep x v`. -/
 private lemma bound_mul_lintegral_besselAverage_majorant_le {m : ℕ} {b : ℝ} {x : 𝔰.G₁}
@@ -442,21 +460,19 @@ private lemma bound_mul_lintegral_besselAverage_majorant_le {m : ℕ} {b : ℝ} 
         ∫⁻ y : 𝔰.G₁, ‖besselAverage l rep x v y‖ₑ ^ 2 ∂besselQuotMeasure))
     (hb_large : 2000 ≤ b) (hm : m + 99 * 𝔰.r ^ 2 ≤ 400 * 𝔰.r ^ 2)
     (hL_le : 𝔰.r + L + 1 ≤ b ^ 4) {c : ℝ}
-    (hc : ‖c‖ₑ ^ 2 * ∫⁻ y : 𝔰.G₁, ‖besselAverage l rep x v y‖ₑ ^ 2 ∂besselQuotMeasure = card I) :
-    let M : ℕ := 9 * 𝔰.r ^ 2
-    let φ (g : 𝔰.G₁) : ℝ≥0∞ := .ofReal ((2 / ‖g.val.val‖) ^ M)
-    let Φ (y : 𝔰.G₁) : ℝ≥0∞ := ∫⁻ s, φ (x⁻¹ * (s.val.fst * y)) ∂𝔰.besselGraphMeasure
-    (hφ_meas : Measurable φ) →
-    (‖c‖ₑ * (.ofReal (16 ^ M) * besselBallVolume (ε := ε) x)) *
-        ∫⁻ y, ‖c‖ₑ * Φ y ∂besselQuotMeasure ≤
+    (hc : ‖c‖ₑ ^ 2 * ∫⁻ y : 𝔰.G₁, ‖besselAverage l rep x v y‖ₑ ^ 2 ∂besselQuotMeasure = card I)
+    (hφ_meas : Measurable (decayKernel (𝔰 := 𝔰))) :
+    (‖c‖ₑ * (.ofReal (16 ^ (9 * 𝔰.r ^ 2)) * besselBallVolume (ε := ε) x)) *
+        ∫⁻ y, ‖c‖ₑ * besselAverageMajorant x y ∂besselQuotMeasure ≤
       .ofReal (b ^ (400 * 𝔰.r ^ 2)) * card I := by
-  intro M φ Φ hφ_meas
   have hb_one : 1 ≤ b := by linarith
-  calc _ = ‖c‖ₑ ^ 2 * (.ofReal (16 ^ M) * besselBallVolume (ε := ε) x) * ∫⁻ g, φ g := by
+  calc _ = ‖c‖ₑ ^ 2 * (.ofReal (16 ^ (9 * 𝔰.r ^ 2)) * besselBallVolume (ε := ε) x) *
+            ∫⁻ g, decayKernel g := by
         rw [lintegral_const_mul' _ _ eNorm_ne_top,
-          lintegral_unfold_besselGraphMeasure (x := x⁻¹) φ hφ_meas]
+          lintegral_unfold_besselGraphMeasure (x := x⁻¹) decayKernel hφ_meas]
         ring
-    _ ≤ .ofReal (b ^ m) * (.ofReal l.formalDegree * (∫⁻ g, φ g) * .ofReal (16 ^ M)) *
+    _ ≤ .ofReal (b ^ m) * (.ofReal l.formalDegree * (∫⁻ g, decayKernel g) *
+            .ofReal (16 ^ (9 * 𝔰.r ^ 2))) *
           (‖c‖ₑ ^ 2 * ∫⁻ y, ‖besselAverage l rep x v y‖ₑ ^ 2 ∂besselQuotMeasure) := by
         refine (mul_le_mul' (mul_le_mul' le_rfl (mul_le_mul' le_rfl h_volume)) le_rfl).trans_eq ?_
         ring
@@ -493,32 +509,28 @@ lemma exists_isDecayMajorant_besselAverage {f m : ℕ} {b : ℝ} {x : 𝔰.G₁}
   -- by `lintegral_decay_le_besselBallVolume`, and unfolding gives its integral; the volume of the
   -- ball cancels against the norm of `W`.
   have hb_two : 2 ≤ b := by linarith
-  let M : ℕ := 9 * 𝔰.r ^ 2
-  let φ (g : 𝔰.G₁) : ℝ≥0∞ := .ofReal ((2 / ‖g.val.val‖) ^ M)
-  have hφ_meas : Measurable φ :=
-    ((measurable_const.div measurable_norm_U).pow_const M).ennreal_ofReal
-  let Φ (y : 𝔰.G₁) : ℝ≥0∞ := ∫⁻ s, φ (x⁻¹ * (s.val.fst * y)) ∂𝔰.besselGraphMeasure
-  have hΦ_meas : Measurable Φ :=
-    (hφ_meas.comp
-      (continuous_const.mul
-        ((continuous_fst.comp (continuous_subtypeVal.comp continuous_fst)).mul
-          continuous_snd)).measurable).lintegral_prod_left'
-  let a : ℝ≥0∞ := ‖c‖ₑ * (.ofReal (16 ^ M) * besselBallVolume (ε := ε) x)
+  have hφ_meas : Measurable (decayKernel (𝔰 := 𝔰)) :=
+    ((measurable_const.div measurable_norm_U).pow_const (9 * 𝔰.r ^ 2)).ennreal_ofReal
+  have hΦ_meas : Measurable (besselAverageMajorant x) :=
+    measurable_lintegral_besselGraph hφ_meas x
+  let a : ℝ≥0∞ := ‖c‖ₑ * (.ofReal (16 ^ (9 * 𝔰.r ^ 2)) * besselBallVolume (ε := ε) x)
   have h_decay (y : 𝔰.G₁) :
-      .ofReal (scaledBesselLength y b ^ (3 * 𝔰.r ^ 3 * f)) * ‖F y‖ₑ ≤ ‖c‖ₑ * Φ y := by
+      .ofReal (scaledBesselLength y b ^ (3 * 𝔰.r ^ 3 * f)) * ‖F y‖ₑ ≤
+        ‖c‖ₑ * besselAverageMajorant x y := by
     rw [hF, eNorm_smul, mul_left_comm]
     exact mul_le_mul' le_rfl
       (scaledBesselLength_pow_mul_enorm_besselAverage_le h_gap hv hb_two hx hf y)
-  have h_bound (y : 𝔰.G₁) : Φ y ≤ .ofReal (16 ^ M) * besselBallVolume (ε := ε) x :=
-    (lintegral_congr fun s ↦ by dsimp only [φ]; rw [norm_frameEquiv]).trans_le
+  have h_bound (y : 𝔰.G₁) :
+      besselAverageMajorant x y ≤ .ofReal (16 ^ (9 * 𝔰.r ^ 2)) * besselBallVolume (ε := ε) x :=
+    (lintegral_congr fun s ↦ by dsimp only [decayKernel]; rw [norm_frameEquiv]).trans_le
       (lintegral_decay_le_besselBallVolume x y)
-  have h_integral : a * ∫⁻ y, ‖c‖ₑ * Φ y ∂besselQuotMeasure ≤
+  have h_integral : a * ∫⁻ y, ‖c‖ₑ * besselAverageMajorant x y ∂besselQuotMeasure ≤
       .ofReal (b ^ (400 * 𝔰.r ^ 2)) * card I :=
     bound_mul_lintegral_besselAverage_majorant_le h_gap hL h_volume hb_large hm hL_le hc
       hφ_meas
-  exact ⟨fun y ↦ ‖c‖ₑ * Φ y, a,
+  exact ⟨fun y ↦ ‖c‖ₑ * besselAverageMajorant x y, a,
     { measurable := measurable_const.mul hΦ_meas
-      fixesLeft s hs y := congrArg (‖c‖ₑ * ·) (lintegral_besselGraph_mul_eq φ hs y)
+      fixesLeft s hs y := congrArg (‖c‖ₑ * ·) (lintegral_besselGraph_mul_eq decayKernel hs y)
       pow_mul_enorm_le
         | .full, y => h_decay y
         | .cut, y => (mul_le_mul_right (enorm_besselCut_le y) _).trans (h_decay y)
