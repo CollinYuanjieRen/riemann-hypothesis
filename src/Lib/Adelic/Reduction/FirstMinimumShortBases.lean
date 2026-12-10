@@ -974,22 +974,17 @@ lemma New.Rows.firstMinimum_sum {E n n' : Type*} [Field E] [CMType E] [Fintype n
         ‖(V.move g).archCoords (y ∘ .inl)‖ ^ 2 + ‖(W.move h).archCoords (y ∘ .inr)‖ ^ 2 := by
     simp [norm_sq_eq, archCoords, ↓vecAtPoint_move, vecAtPoint, sum, comp_def, ← map_inv,
       Fintype.sum_prod_type, Matrix.fromBlocks_mulVec, Finset.sum_add_distrib]
+  -- A nonzero pair of lattice vectors bounds the first minimum by its Pythagorean length.
+  have h_pair {x : n → E} {y : n' → E} (hx : x ∈ (V.move g).baseLattice)
+      (hy : y ∈ (W.move h).baseLattice) (hne : Sum.elim x y ≠ 0) :
+      ((V.sum W).move (.sum (g, h))).firstMinimum ≤
+        √(‖(V.move g).archCoords x‖ ^ 2 + ‖(W.move h).archCoords y‖ ^ 2) := by
+    exact (firstMinimum_le ((h_lattice (Sum.elim x y)).2 ⟨hx, hy⟩) hne).trans_eq <|
+      (Real.sqrt_sq (norm_nonneg _)).symm.trans (congrArg Real.sqrt (h_sq (Sum.elim x y)))
   apply le_antisymm
-  · apply le_inf
-    · refine le_firstMinimum_iff.2 ⟨firstMinimum_le_one, fun y hy hy₀ ↦ ?_⟩
-      let y' : n ⊕ n' → E := Sum.elim y 0
-      have h_ne : y' ≠ 0 := fun h_eq ↦ hy₀ (congrArg (fun f ↦ f ∘ Sum.inl) h_eq)
-      refine (firstMinimum_le ((h_lattice y').2 ⟨hy, zero_mem _⟩) h_ne).trans ?_
-      refine le_of_sq_le_sq ?_ (norm_nonneg _)
-      rw [h_sq]
-      simp [show y' ∘ Sum.inr = 0 from rfl, show y' ∘ Sum.inl = y from rfl]
-    · refine le_firstMinimum_iff.2 ⟨firstMinimum_le_one, fun y hy hy₀ ↦ ?_⟩
-      let y' : n ⊕ n' → E := Sum.elim 0 y
-      have h_ne : y' ≠ 0 := fun h_eq ↦ hy₀ (congrArg (fun f ↦ f ∘ Sum.inr) h_eq)
-      refine (firstMinimum_le ((h_lattice y').2 ⟨zero_mem _, hy⟩) h_ne).trans ?_
-      refine le_of_sq_le_sq ?_ (norm_nonneg _)
-      rw [h_sq]
-      simp [show y' ∘ Sum.inl = 0 from rfl, show y' ∘ Sum.inr = y from rfl]
+  · apply le_inf <;> refine le_firstMinimum_iff.2 ⟨firstMinimum_le_one, fun y hy hy₀ ↦ ?_⟩
+    · simpa using h_pair hy (zero_mem _) (fun he ↦ hy₀ (congrArg (fun f ↦ f ∘ Sum.inl) he))
+    · simpa using h_pair (zero_mem _) hy (fun he ↦ hy₀ (congrArg (fun f ↦ f ∘ Sum.inr) he))
   · refine le_firstMinimum_iff.2 ⟨by simp [firstMinimum_le_one], fun y hy hy₀ ↦ ?_⟩
     obtain ⟨h_inl, h_inr⟩ := (h_lattice y).1 hy
     -- One of the components is nonzero, and it is no longer than the original vector.
