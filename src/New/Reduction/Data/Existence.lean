@@ -169,13 +169,8 @@ lemma exists_prime_pair_norm :
       P.IsPrincipalLevelPrime s L p₁ ∧
       α * star α = p₀ * p₁ := by
   have hdiscr : (discr P.K).natAbs = P.d := by
-    have h : ((discr P.K).natAbs : 𝓞 P.K) = P.d := by
-      rw [← absNorm_differentIdeal P.K (𝓞 P.K), (different_eq_span_and_adjoin_betaK P.d).1,
-        absNorm_span_eq_mul_star]
-      have hsq := sqrtNegDInt_sq P.d
-      simp only [sqrtNegDInt, star_sub, star_mul, star_ofNat, star_betaK, star_one] at hsq ⊢
-      linear_combination -hsq
-    exact Nat.cast_injective h
+    rw [QuadField.discr_eq_oddPrimeDiscriminant P.d,
+      TauCeti.Multiquadratic.oddPrimeDiscriminant_natAbs]
   have hQ : (discr P.K).natAbs ∣ P.q₂ s ^ 2 := by
     rw [hdiscr]
     exact (dvd_mul_left P.d (P.q₁ s)).trans (P.q₁_mul_d_dvd_q₂.trans (dvd_pow_self _ two_ne_zero))
