@@ -867,10 +867,9 @@ def AnalyticFamily.heckeTranslate (f : AnalyticFamily D) (γ : GUPlus E D.Index)
           re_symm := h_symm b _ rfl
           riemannForm_eq := by
             simp only [map_rat_smul, LinearMap.smul_apply, x.riemannForm_eq, polarisationForm,
-              mul_re, PEL.xi_im_pos_and_re_eq_zero, zero_mul, zero_sub, mul_neg, sum_neg_distrib,
-              mk₂_apply, smul_neg, Rat.smul_def, mul_sum, mul_left_comm, map_mul, implies_true,
-              map_smul', map_ratCast, smul_mulVec, dotProduct_smul, smul_eq_mul, ratCast_re,
-              ratCast_im, mul_im, zero_add, sub_zero]
+              mk₂_apply, map_mul, implies_true, map_smul', map_ratCast, smul_mulVec,
+              dotProduct_smul, Rat.smul_def, smul_eq_mul, mul_left_comm,
+              ← Complex.ofReal_ratCast c, Complex.re_ofReal_mul, Finset.mul_sum]
           isPosRiemann := isPosRiemann_of_re_pos (h_pos b _ rfl)
           reflection := x.reflection
           adjoint a u v := by
