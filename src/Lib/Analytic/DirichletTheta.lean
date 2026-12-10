@@ -357,12 +357,10 @@ theorem hasMellin_gaussianThetaSeries_char (hχ_ne : χ ≠ 1) (hχ_parity : χ 
 dividing the integrand by `t`. -/
 private lemma integral_multHaar_Ioi {a : ℝ} (ha : 0 ≤ a) (f : ℝ → ℝ) :
     ∫ t in Ioi a, f t ∂TauCeti.multHaar = ∫ t in Ioi a, f t / t := by
-  rw [TauCeti.multHaar_def,
-    setIntegral_withDensity_eq_setIntegral_toReal_smul measurable_inv.ennreal_ofReal
-      (ae_of_all _ fun _ ↦ ENNReal.ofReal_lt_top) f measurableSet_Ioi,
-    Measure.restrict_restrict_of_subset (Ioi_subset_Ioi ha)]
-  refine setIntegral_congr_fun measurableSet_Ioi fun t (ht : a < t) ↦ ?_
-  rw [ENNReal.toReal_ofReal (inv_nonneg.mpr (ha.trans ht.le)), smul_eq_mul, div_eq_inv_mul]
+  rw [← integral_indicator measurableSet_Ioi, TauCeti.integral_multHaar_eq_setIntegral,
+    ← indicator_smul, setIntegral_indicator measurableSet_Ioi,
+    inter_eq_right.2 (Ioi_subset_Ioi ha)]
+  simp_rw [smul_eq_mul, ← div_eq_inv_mul]
 
 open TauCeti (multHaar integral_multHaar_eq_setIntegral integral_multHaar_eq_two_smul_of_sq_div) in
 /-- The fold: for primitive `χ ≠ 1` of conductor `q` with `χ(-1) = (-1) ^ j`,
