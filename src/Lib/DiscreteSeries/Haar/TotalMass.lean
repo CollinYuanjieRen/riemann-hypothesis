@@ -123,6 +123,34 @@ def HasGramDensity (W : Set (Matrix n n ℝ)) (c : ENNReal) : Prop :=
   ∀ G : Matrix n n ℝ → ENNReal, Measurable G → G.support ⊆ W →
     ∫⁻ Y : Matrix n n ℂ, G (gramCoords 1 Y) = c * ∫⁻ t : Matrix n n ℝ, G t
 
+/-- Assemble a square matrix `X` of size `n'` and an extra row `wᴴ` into an `n × n'` matrix along
+the splitting `e : n' ⊕ Unit ≃ n`. -/
+private noncomputable abbrev joinRow (e : n' ⊕ Unit ≃ n) (p : Matrix n' n' ℂ × (n' → ℂ)) :
+    Matrix n n' ℂ :=
+  (joinCol e (p.1ᴴ, p.2))ᴴ
+
+/-- Multiplying `joinRow e (X, w)` on the left by a unitary matrix `u` leaves its Gram coordinates
+equal to `gramCoords 1 X + outerCoords w`. -/
+private lemma gramCoords_U_mul_joinRow (e : n' ⊕ Unit ≃ n) (u : U (1 : Matrix n n ℂ))
+    (X : Matrix n' n' ℂ) (w : n' → ℂ) :
+    gramCoords 1 ((u : Matrix n n ℂ) * joinRow e (X, w)) = gramCoords 1 X + outerCoords w := by
+  have h_sum : (joinRow e (X, w))ᴴ * joinRow e (X, w) = Xᴴ * X + vecMulVec w (star w) := by
+    simp [← ext_iff, joinRow, Matrix.mul_apply, ← e.sum_comp, vecMulVec_apply]
+  rw [gramCoords_U_mul, gramCoords, gramCoords, outerCoords, Matrix.mul_one, Matrix.mul_one,
+    h_sum, smul_add, map_add]
+
+omit [Fintype n'] [DecidableEq n'] in
+/-- If a unitary matrix `u` sends `√r • e_{inr ()}` to `v`, then
+`(u * joinRow e (X, w))ᴴ *ᵥ v = √r • w`. -/
+private lemma conjTranspose_U_mul_joinRow_mulVec (e : n' ⊕ Unit ≃ n) (u : U (1 : Matrix n n ℂ))
+    {v : n → ℂ} {r : ℝ} (hu : (u : Matrix n n ℂ) *ᵥ (√r • Pi.single (e (.inr ())) 1) = v)
+    (X : Matrix n' n' ℂ) (w : n' → ℂ) :
+    ((u : Matrix n n ℂ) * joinRow e (X, w))ᴴ *ᵥ v = √r • w := by
+  have h_unitary : (u : Matrix n n ℂ)ᴴ * u = 1 := by
+    simpa [star_eq_conjTranspose] using mem_unitaryGroupOf_iff.1 u.property
+  rw [← hu, mulVec_mulVec, conjTranspose_mul, Matrix.mul_assoc, h_unitary]
+  simp [funext_iff, joinRow, mulVec_smul]
+
 /-- Let the index set `n` consist of `n'` and one further index, fix a vector `v` of squared norm
 `r > 0` in `ℂ ^ n`, and let the Gram map in size `n'` have the density `c` on `W`. Let `k` be the
 number of elements of `n'`. The map that sends `k` vectors `Y` of `ℂ ^ n` to the coordinates `t` of
@@ -140,22 +168,15 @@ theorem HasGramDensity.lintegral_conjTranspose_mulVec {W : Set (Matrix n' n' ℝ
   let v₀ : n → ℂ := √r • Pi.single (e (.inr ())) 1
   obtain ⟨u, hu⟩ : ∃ u : U (1 : Matrix n n ℂ), (u : Matrix n n ℂ) *ᵥ v₀ = v :=
     exists_unitary_mulVec_eq v₀ (by simp [v₀, hv, star_trivial, ← ofReal_mul, hr.le])
-  let rows : Matrix n' n' ℂ × (n' → ℂ) → Matrix n n' ℂ := fun (X, w) ↦ (joinCol e (Xᴴ, w))ᴴ
-  have h_rows : MeasurePreserving fun p ↦ (u : Matrix n n ℂ) * rows p :=
+  have h_rows : MeasurePreserving fun p ↦ (u : Matrix n n ℂ) * joinRow e p :=
     (measurePreserving_U_mul u).comp <| measurePreserving_conjTranspose.comp <|
       (measurePreserving_joinCol e).comp (measurePreserving_conjTranspose.prod (.id _))
   have h_gram (X : Matrix n' n' ℂ) (w : n' → ℂ) :
-      gramCoords 1 ((u : Matrix n n ℂ) * rows (X, w)) = gramCoords 1 X + outerCoords w := by
-    have h_sum : (rows (X, w))ᴴ * rows (X, w) = Xᴴ * X + vecMulVec w (star w) := by
-      simp [← ext_iff, rows, Matrix.mul_apply, ← e.sum_comp, vecMulVec_apply]
-    rw [gramCoords_U_mul]
-    simp [gramCoords, outerCoords, h_sum]
+      gramCoords 1 ((u : Matrix n n ℂ) * joinRow e (X, w)) = gramCoords 1 X + outerCoords w :=
+    gramCoords_U_mul_joinRow e u X w
   have h_prod (X : Matrix n' n' ℂ) (w : n' → ℂ) :
-      ((u : Matrix n n ℂ) * rows (X, w))ᴴ *ᵥ v = √r • w := by
-    have h_unitary : (u : Matrix n n ℂ)ᴴ * u = 1 := by
-      simpa [star_eq_conjTranspose] using mem_unitaryGroupOf_iff.1 u.property
-    rw [← hu, mulVec_mulVec, conjTranspose_mul, Matrix.mul_assoc, h_unitary]
-    simp [funext_iff, v₀, rows, mulVec_smul]
+      ((u : Matrix n n ℂ) * joinRow e (X, w))ᴴ *ᵥ v = √r • w :=
+    conjTranspose_U_mul_joinRow_mulVec e u hu X w
   have h_outer (w : n' → ℂ) : r⁻¹ • outerCoords (√r • w) = outerCoords w := by
     simp [outerCoords, star_trivial, smul_comm I, smul_smul, hr.le, hr.ne']
   -- For fixed `w`, the translate of `F` by `outerCoords w` is supported in `W`.
