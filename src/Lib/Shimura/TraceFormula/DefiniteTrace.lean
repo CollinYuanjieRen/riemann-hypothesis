@@ -383,10 +383,8 @@ private lemma New.Variety.exists_finite_isCompact_isFrameFor {E n : Type} [Field
     have h0 := congrArg (Φ v) (hZ.isotropic i hi i hi)
     rw [map_zero] at h0
     have h_mat : (Z.valᴴ * J.val * Z.val).map (Φ v) =
-        (Z.val.map (Φ v))ᴴ * J.val.map (Φ v) * Z.val.map (Φ v) := by
-      rw [← RingHom.mapMatrix_apply, map_mul, map_mul, RingHom.mapMatrix_apply,
-        RingHom.mapMatrix_apply, RingHom.mapMatrix_apply,
-        conjTranspose_map _ (map_star_complex (Φ v))]
+        (Z.val.map (Φ v))ᴴ * J.val.map (Φ v) * Z.val.map (Φ v) :=
+      map_conjTranspose_mul_mul (Φ v) (map_star_complex (Φ v)) Z.val J.val
     exact (congr_fun₂ h_mat i i).symm.trans h0
   -- With the dual basis `Y`, `y = Y⁻¹ x` lies in `Cf` and is a frame for the form `β ∈ F`.
   let Y : GL n E := formDual J Z
