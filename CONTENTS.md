@@ -103,7 +103,8 @@ The heads of these files give an overview of a theory: `Lib/ClassField/Global/Ar
 **The seesaw identity**
 
 - `New/UpperBound/Seesaw/IntegralAsCosetSum` (280): Integrals over a quotient as finite sums over cosets with controlled multiplicity
-- `New/UpperBound/Seesaw/AdmissibleCombinations` (529): Graded lattices, integrality away from q and admissible combinations of translates
+- `New/UpperBound/Seesaw/AdmissibleCombinations` (465): Graded lattices, unimodular bases and admissible coefficients
+- `New/UpperBound/Seesaw/AdmissibleCalculus` (359): Integrality away from q and admissible combinations of translates
 - `New/UpperBound/Seesaw/StandardLines` (370): The standard lattice of a graded space, line by line
 - `New/UpperBound/Seesaw/GluedLevel` (88): Congruence levels inside the stabilizer of a glued lattice
 - `New/UpperBound/Seesaw/Sandwich` (163): Bounds for the lattices of points on graded spaces
