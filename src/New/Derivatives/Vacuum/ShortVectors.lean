@@ -535,11 +535,8 @@ private lemma sum_add_mul_le_pow_six {N : ℕ} {M : N.primeFactors → ℕ}
   set c : ℕ := ∑ ℓ : N.primeFactors, (N + M ℓ * (1 + 2 * n * (z + ℓ.val * (M ℓ * e))))
   have h_card : Fintype.card N.primeFactors ≤ N := by
     rw [Fintype.card_coe]
-    calc N.primeFactors.card ≤ (Finset.Icc 1 N).card :=
-          Finset.card_le_card fun p hp ↦
-            Finset.mem_Icc.2 ⟨(Nat.prime_of_mem_primeFactors hp).pos,
-              Nat.le_of_mem_primeFactors hp⟩
-      _ = N := by simp
+    exact (Finset.card_le_card fun _ hp ↦ Nat.mem_divisors.2 (Nat.mem_primeFactors.1 hp).2).trans
+      (Nat.card_divisors_le_self N)
   have h_term_le (ℓ : N.primeFactors) :
       N + M ℓ * (1 + 2 * n * (z + ℓ.val * (M ℓ * e))) ≤ P.d ^ 6 * N ^ 5 :=
     add_mul_le_pow_six_mul_pow_five (hM_le ℓ) (Nat.le_of_mem_primeFactors ℓ.property)
