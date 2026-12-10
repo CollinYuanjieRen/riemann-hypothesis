@@ -114,6 +114,45 @@ lemma inclMatrix_transpose_mul_cancel_left (u : r ↪ n) (A : Matrix r n' R) :
   classical
   rw [← Matrix.mul_assoc, inclMatrix_transpose_mul_self, Matrix.one_mul]
 
+section
+
+variable {R R' r n : Type} [CommRing R] [CommRing R'] [DecidableEq n] (ι : r ↪ n) [Fintype r]
+
+/-- The square matrix `(u' 0; u'' 1)`: its columns `ι` are the columns of `u`, and its other columns
+are those of the identity matrix. -/
+def completeColumns (u : Matrix n r R) : Matrix n n R :=
+  1 + (u - inclMatrix R ι) * (inclMatrix R ι)ᵀ
+
+/-- The columns `ι` of `(u' 0; u'' 1)` are the columns of `u`. -/
+lemma completeColumns_mul_inclMatrix [Fintype n] (u : Matrix n r R) :
+    completeColumns ι u * inclMatrix R ι = u := by
+  let : DecidableEq r := Classical.decEq r
+  simp [completeColumns, Matrix.add_mul, Matrix.mul_assoc]
+
+/-- The determinant of `completeColumns ι u = (u' 0; u'' 1)` is that of `u' = u.submatrix ι id`, the
+block of the rows `ι` of `u`. -/
+lemma det_completeColumns [DecidableEq r] [Fintype n] (u : Matrix n r R) :
+    (completeColumns ι u).det = (u.submatrix ι id).det := by
+  rw [completeColumns, det_one_add_mul_comm, Matrix.mul_sub, inclMatrix_transpose_mul_self,
+    add_sub_cancel, inclMatrix_transpose_mul]
+
+/-- The upper right block of `completeColumns ι u = (u' 0; u'' 1)` is zero: its entry at row `ι a`
+and column `b` outside the range of `ι` is `0`. -/
+lemma completeColumns_apply_of_notMem
+    (u : Matrix n r R) (a : r) {b : n} (hb : b ∉ Set.range ι) :
+    completeColumns ι u (ι a) b = 0 := by
+  let : DecidableEq r := Classical.decEq r
+  have h_ne (c : r) : ι c ≠ b := fun h ↦ hb ⟨c, h⟩
+  simp [completeColumns, inclMatrix, Matrix.mul_apply, Matrix.one_apply, h_ne]
+
+/-- Completing matrix columns commutes with scalar ring homomorphisms `f`. -/
+lemma map_completeColumns (f : R →+* R') (u : Matrix n r R) :
+    (completeColumns ι u).map f = completeColumns ι (u.map f) := by
+  ext a b
+  simp [completeColumns, inclMatrix, Matrix.mul_apply, Matrix.one_apply, apply_ite f]
+
+end
+
 open scoped Classical in
 /-- For a family of places `w i` of E, the function on finite adelic matrices x
 (given as vectors on index pairs) equal to f of the family of the reductions of x at the places
