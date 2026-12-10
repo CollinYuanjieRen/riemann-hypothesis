@@ -474,17 +474,12 @@ lemma Space.height_reindex (e : n ≃ m) (he : s ∘ e.symm = t) (g : G E s) :
     ext ⟨w, j⟩
     exact congrArg (fun f : m → 𝔸 E ↦ (f j).1 w) (h_vec ξ)
   suffices h_min : V'.firstMinimum = V.firstMinimum from congrArg (·⁻¹) h_min
-  simp only [firstMinimum]
-  congr 2
-  ext r
-  simp only [Set.mem_image]
-  refine ((e.piCongrLeft' fun _ ↦ E).exists_congr fun ξ ↦ ?_).symm
+  apply eq_of_forall_le_iff fun l ↦ ?_
+  rw [le_firstMinimum_iff, le_firstMinimum_iff]
+  refine and_congr_right' ((e.piCongrLeft' fun _ ↦ E).forall_congr fun ξ ↦ ?_).symm
+  have h_ne : ξ ∘ e.symm ≠ 0 ↔ ξ ≠ 0 :=
+    e.symm.surjective.injective_comp_right.ne_iff (x := ξ) (y := (0 : n → E))
   have h_eq : e.piCongrLeft' (fun _ ↦ E) ξ = ξ ∘ e.symm := rfl
-  have h_ne : ξ ∘ e.symm ≠ 0 ↔ ξ ≠ 0 := by
-    exact e.symm.surjective.injective_comp_right.ne_iff (x := ξ) (y := (0 : n → E))
-  change (ξ ∈ V.baseLattice ∧ ξ ≠ 0) ∧ ‖V.archCoords ξ‖ = r ↔
-    (e.piCongrLeft' (fun _ ↦ E) ξ ∈ V'.baseLattice ∧ e.piCongrLeft' (fun _ ↦ E) ξ ≠ 0) ∧
-      ‖V'.archCoords (e.piCongrLeft' (fun _ ↦ E) ξ)‖ = r
   rw [h_eq, h_mem, h_ne, h_norm]
 
 /-- A moderate weight times a rapidly decreasing cuspidal form is integrable on the quotient. -/
