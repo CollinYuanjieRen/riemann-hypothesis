@@ -83,12 +83,10 @@ lemma leftMul_mem_integralBox_iff {S : Set (FinPlace E)} (k : stdLevel E n) {x :
     leftMul E r n k x ∈ integralBox (n × r) S ↔ x ∈ integralBox (n × r) S := by
   have h_le (k : stdLevel E n) {x : n × r → 𝔸f E} (hx : x ∈ integralBox (n × r) S) :
       leftMul E r n k x ∈ integralBox (n × r) S := by
-    rintro ⟨a, b⟩
-    have h_entry : idem S * leftMul E r n k x (a, b) =
-        ∑ c : n, (k.val : Matrix n n (𝔸f E)) a c * (idem S * x (c, b)) := by
-      simp [leftMul_apply, matrixToVec, vecToMatrix, Matrix.mul_apply, mul_sum, mul_left_comm]
-    refine Set.mem_of_eq_of_mem h_entry (sum_mem (S := Ô E) fun c _ ↦ ?_)
-    exact mul_mem (mem_stdLevel.1 k.prop a c) (hx (c, b))
+    have h_int : IsIntMatrix (Ô E) ((k.val : Matrix n n (𝔸f E)) * (idem S • vecToMatrix x)) :=
+      IsIntMatrix.mul (mem_stdLevel.1 k.prop) (fun i j ↦ hx (i, j))
+    rw [Matrix.mul_smul] at h_int
+    exact fun ⟨a, b⟩ ↦ h_int a b
   exact ⟨fun h ↦ by simpa using h_le k⁻¹ h, h_le k⟩
 
 /-- For `k` in the maximal level `stdLevel E n`, the indicator `cosetIndicator S t z` of the class
