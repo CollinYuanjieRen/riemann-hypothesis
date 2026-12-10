@@ -989,6 +989,15 @@ private lemma isKillingCut_of_two_sizes {T : k.Letter → Prop} {s β : k.Letter
     obtain rfl : t = 1 := by simpa using ht
     rw [pow_one, hβ_thin _ h_thick]
 
+/-- If `7 ≤ q`, `b < K * q ^ 2`, `W ≤ K`, and `s ≤ b / q - 7 * K`, then `s + W ≤ q * K`. -/
+private lemma add_le_mul_of_le_div_sub {q b K W s : ℕ} (hq : 7 ≤ q) (hbK : b < K * q ^ 2)
+    (hWK : W ≤ K) (hs : s ≤ b / q - 7 * K) :
+    s + W ≤ q * K := by
+  have hK_seven : 7 * K ≤ q * K := Nat.mul_le_mul_right K hq
+  have h_div_lt : b / q < q * K := Nat.div_lt_of_lt_mul (by lia)
+  calc s + W ≤ b / q - 7 * K + K := Nat.add_le_add hs hWK
+    _ ≤ q * K := by omega
+
 /-- Let the Kummer chart `k` over `Γ` be unramified, and let the fixed prime `p` be at least `7`.
 Let the sides `S`, `S'`, paired by `h`, have their jumps at each letter `i` in `[-η, η]` and in
 opposite far windows of signs `∓ε i` and width `V`, which start at `b` at the b-letters (those with
@@ -1018,11 +1027,7 @@ lemma SidePairing.isScaledCupCoboundary_any_pattern {T : k.Letter → Prop} [Dec
   have hs_le (i : k.Letter) : s i ≤ b / p - 7 * K := by grind
   have h_sizes : k.CutSizes s β W X (4 * K) κ (b + W) K 1 s₀ (G + W) :=
     cutSizes_of_isUnramified hk hp hβ_le hs_le hbK hGK hWK
-  have h_shift (i : k.Letter) : s i + W ≤ p * K := by
-    have hK_seven : 7 * K ≤ p * K := Nat.mul_le_mul_right K hp
-    have h_div_lt : b / p < p * K := Nat.div_lt_of_lt_mul (by lia)
-    calc s i + W ≤ b / p - 7 * K + K := Nat.add_le_add (hs_le i) hWK
-      _ ≤ p * K := by omega
+  have h_shift (i : k.Letter) : s i + W ≤ p * K := add_le_mul_of_le_div_sub hp hbK hWK (hs_le i)
   -- A cut with a thin successor has shift `0`; one whose successor is a b-letter has
   -- `s₀ ≤ s i + 19 K`.
   have h_killing (i : k.Letter) (hi : s i < β i) : i.IsKillingCut s β W 1 (G + W) s₀ κ :=
