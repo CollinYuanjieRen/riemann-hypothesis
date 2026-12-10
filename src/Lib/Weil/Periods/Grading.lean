@@ -851,6 +851,12 @@ theorem isIdempotentKernel_dsCoeffInFrame [Nonempty n] (hl_gap : l.HasLargeGap A
       convolution_eq x y := by simp [← h_kernel.convolution_eq, ← integral_comp_frameEquiv] }
   simpa [dsKernel, HCParam.formalDegree, HCParam.dsCoeffInFrame] using h_pullback
 
+/-- A large-gap discrete-series coefficient is integrable in any frame. -/
+theorem integrable_dsCoeffInFrame [Nonempty n] (h : l.HasLargeGap A) :
+    Integrable (l.dsCoeffInFrame : U J → ℂ) :=
+  (integrable_const_mul_iff (Complex.ofReal_ne_zero.2 (formalDegree_pos h).ne').isUnit _).1
+    (isIdempotentKernel_dsCoeffInFrame h).integrable
+
 end New
 
 /-! ## Degree parts, the degree of T, invariance under the Bessel subgroups, and T†T -/
