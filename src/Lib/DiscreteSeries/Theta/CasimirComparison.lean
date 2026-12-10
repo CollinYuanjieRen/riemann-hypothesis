@@ -323,23 +323,28 @@ private theorem centered_row_action_eq (a b : R) :
     module
   · simp [hab]
 
+omit [Fintype R] [Fintype C] in
+/-- Commutation relation for the oscillator lowering and raising operators at variables indexed by
+the same row `r : R`. -/
+private theorem lowerOp_mul_raiseOp_varEquiv (r : R) (a b : C) :
+    lowerOp T.indexSign (T.varEquiv (r, a)) * raiseOp T.indexSign (T.varEquiv (r, b)) =
+      raiseOp T.indexSign (T.varEquiv (r, b)) * lowerOp T.indexSign (T.varEquiv (r, a)) +
+        if a = b then 1 else 0 := by
+  simpa [apply_ite T.renameEnd, T.rename_oscillator_operators] using congrArg T.renameEnd
+    (TauCeti.oscLower_mul_oscRaise (K := ℂ)
+      (p := TauCeti.IsEvenPair T.rowParity (columnParity ε')) (r, a) (r, b))
+
 /-- On a matrix unit, the centred column action is the renamed negative transpose of the Tau Ceti
 action multiplied by the column sign factor. -/
 private theorem centered_column_action_eq (a b : C) :
     T.swap.oscRows.E a b - (if a = b then T.swap.center • 1 else 0) =
       -(if ε' a = ε' b then 1 else T.globalSign : ℂ) •
         T.renameEnd (TauCeti.fockColHom ℂ T.rowParity (columnParity ε') (single b a 1)) := by
-  have h_comm (r : R) (a b : C) :
-      lowerOp T.indexSign (T.varEquiv (r, a)) * raiseOp T.indexSign (T.varEquiv (r, b)) =
-        raiseOp T.indexSign (T.varEquiv (r, b)) * lowerOp T.indexSign (T.varEquiv (r, a)) +
-          if a = b then 1 else 0 := by
-    simpa [apply_ite T.renameEnd, T.rename_oscillator_operators] using congrArg T.renameEnd
-      (TauCeti.oscLower_mul_oscRaise (K := ℂ)
-        (p := TauCeti.IsEvenPair T.rowParity (columnParity ε')) (r, a) (r, b))
   -- Commuting the two operators accounts for the scalar on the diagonal.
   rw [TauCeti.fockColHom_single, swap_oscRows_E]
   simp only [map_add, map_sum, map_mul, map_smul, apply_ite T.renameEnd, map_one, map_zero,
-    T.rename_oscillator_operators, h_comm, sum_add_distrib, sum_const, card_univ]
+    T.rename_oscillator_operators, T.lowerOp_mul_raiseOp_varEquiv, sum_add_distrib, sum_const,
+    card_univ]
   obtain rfl | hab := eq_or_ne a b
   · simp only [ite_true, one_smul, center, intCast_end_eq_smul_one, ← Nat.cast_smul_eq_nsmul ℂ]
     module
