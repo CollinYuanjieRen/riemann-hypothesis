@@ -71,6 +71,15 @@ open NumberField Matrix Real Finset UpperHalfPlane Function Prod ComplexConjugat
 
 namespace New.Rows
 
+/-- The complex unitary transvection with parameter `-t` is the identity minus the rank-one term
+`t • v v^* Q`. -/
+private lemma unitaryTransvection_neg_eq_sub_rankOne {n : Type} [Fintype n] [DecidableEq n]
+    (Q : Matrix n n ℂ) (v : n → ℂ) (t : ℂ) :
+    Q.unitaryTransvection (starRingEnd ℂ) v (-t) = 1 - t • vecMulVec v (star v) * Q := by
+  have h_star : starRingEnd ℂ ∘ v = star v :=
+    funext fun i ↦ (congrFun Complex.star_def (v i)).symm
+  simp [unitaryTransvection_def, h_star, vecMulVec_mul, sub_eq_add_neg, smul_mul_assoc]
+
 /-- Completing squares. Let `o` be injective, `v` isotropic for `J = diag s`, put
 `x k = s k |v k|²`, and suppose that the numbers `p a = 1 - 2 re t ∑ (x l, o l < a)` are positive.
 Then `1 - t v v^* J = h b` with `h` in `USign s` (preserving `diag s`) and `b` invertible and
@@ -99,10 +108,7 @@ lemma exists_unitary_mul_triangular_of_pos {n : Type} [Fintype n] [DecidableEq n
       (by rwa [hd_coe]) hp_le
   refine ⟨⟨h.val, by simpa only [hd_coe, USign, U, signMatrix] using h.property⟩,
     b, ⟨hb, hdet⟩, ?_, ?_⟩
-  · have h_star : starRingEnd ℂ ∘ v = star v :=
-      funext fun i ↦ (congrFun Complex.star_def (v i)).symm
-    simpa [signMatrix, hd_coe, unitaryTransvection_def, h_star, vecMulVec_mul,
-      sub_eq_add_neg, smul_mul_assoc] using heq
+  · simpa only [unitaryTransvection_neg_eq_sub_rankOne, hd_coe, signMatrix] using heq
   · simpa only [hp, Int.lt_add_one_iff, hx'] using hdiag
 
 /-- Let `o` be injective and put the signs `1` of `J = diag s` first, let the weight `u` have gap
@@ -126,10 +132,7 @@ lemma exists_unitary_mul_triangular {n : Type} [Fintype n] [DecidableEq n]
     TauCeti.exists_unitaryTransvection_eq_unitaryGroupOf_mul_blockTriangular_norm_prod_zpow_le
       ho.1 ho.2 (fun i j hi hj ↦ by simpa using hu i j hi hj) hB (by linarith) hv ht hy.le hη.le hη'
   refine ⟨h, b, ⟨hb_tri, hb_det⟩, ?_, h_norm⟩
-  have h_star : starRingEnd ℂ ∘ v = star v :=
-    funext fun i ↦ (congrFun Complex.star_def (v i)).symm
-  simpa [signMatrix, unitaryTransvection_def, h_star, vecMulVec_mul, sub_eq_add_neg,
-    smul_mul_assoc] using h_eq
+  simpa only [unitaryTransvection_neg_eq_sub_rankOne, signMatrix] using h_eq
 
 /-- Two transvections `1 - a y y^* J`, `1 - c y y^* J` along one vector `y` isotropic for
 `J = diag s` (`signMatrix s`) multiply by adding their parameters. -/
