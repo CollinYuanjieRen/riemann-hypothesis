@@ -139,6 +139,17 @@ lemma lintegral_quadricIndex {J : Matrix κ κ A}
   simpa only [h_index] using
     hl.lintegral_eq (fun p : A × (κ → A) ↦ G (quadricIndex p.1, p.2)) (by fun_prop)
 
+omit [Fintype B] [Fintype κ] in
+/-- Integrating a measurable function `f` against an s-finite kernel `l` shifted by `β - p.1`
+yields a measurable function of `(p.1, p.2)`. -/
+private lemma measurable_lintegral_kernel_sub {α γ : Type*} [MeasurableSpace α] [MeasurableSpace γ]
+    (l : Kernel (skewAdjoint A) γ) [IsSFiniteKernel l] (β : skewAdjoint A)
+    {f : α × γ → ℝ≥0∞} (hf : Measurable f) :
+    Measurable fun p : skewAdjoint A × α ↦ ∫⁻ z : γ, f (p.2, z) ∂l (β - p.1) :=
+  let k : Kernel (skewAdjoint A × α) γ :=
+    l.comap (fun p : skewAdjoint A × α ↦ β - p.1) (by fun_prop)
+  Measurable.lintegral_kernel_prod_right (κ := k) (by fun_prop)
+
 /-- Let the s-finite kernels l and l' disintegrate μ and μ' along the forms J and J', so that l(b)
 lives on the vectors whose value under the form has index b (`quadricIndex`). On the quadric of
 index β of the sum of the forms, one may let the first vector run freely and solve for the second,
@@ -150,16 +161,12 @@ theorem lintegral_lintegral_comm {μ' : Measure (B → A)}
     {f : (κ → A) × (B → A) → ℝ≥0∞} (hf : Measurable f) :
     ∫⁻ y : κ → A, ∫⁻ z : B → A, f (y, z) ∂l' (β - quadricIndex (star y ⬝ᵥ J *ᵥ y)) ∂μ =
       ∫⁻ z : B → A, ∫⁻ y : κ → A, f (y, z) ∂l (β - quadricIndex (star z ⬝ᵥ J' *ᵥ z)) ∂μ' := by
-  let k : Kernel (skewAdjoint A × (κ → A)) (B → A) :=
-    l'.comap (fun p : skewAdjoint A × (κ → A) ↦ β - p.1) (by fun_prop)
-  let k' : Kernel (skewAdjoint A × (B → A)) (κ → A) :=
-    l.comap (fun p : skewAdjoint A × (B → A) ↦ β - p.1) (by fun_prop)
   have h_meas : Measurable fun p : skewAdjoint A × (κ → A) ↦
       ∫⁻ z : B → A, f (p.2, z) ∂l' (β - p.1) :=
-    Measurable.lintegral_kernel_prod_right (κ := k) (by fun_prop)
+    measurable_lintegral_kernel_sub l' β hf
   have h_meas' : Measurable fun p : skewAdjoint A × (B → A) ↦
       ∫⁻ y : κ → A, f (y, p.2) ∂l (β - p.1) :=
-    Measurable.lintegral_kernel_prod_right (κ := k') (by fun_prop)
+    measurable_lintegral_kernel_sub l β (hf.comp measurable_swap)
   calc
     _ = ∫⁻ b : skewAdjoint A, ∫⁻ y : κ → A, ∫⁻ z : B → A, f (y, z) ∂l' (β - b) ∂l b ∂skewMeasure :=
       hl.lintegral_quadricIndex h_meas
