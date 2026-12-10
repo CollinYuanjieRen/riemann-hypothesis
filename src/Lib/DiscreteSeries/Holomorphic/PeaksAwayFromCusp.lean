@@ -78,7 +78,7 @@ private lemma unitaryTransvection_neg_eq_sub_rankOne {n : Type} [Fintype n] [Dec
     Q.unitaryTransvection (starRingEnd ℂ) v (-t) = 1 - t • vecMulVec v (star v) * Q := by
   have h_star : starRingEnd ℂ ∘ v = star v :=
     funext fun i ↦ (congrFun Complex.star_def (v i)).symm
-  simp [unitaryTransvection_def, h_star, vecMulVec_mul, sub_eq_add_neg, smul_mul_assoc]
+  simp [unitaryTransvection_def, h_star, vecMulVec_mul, sub_eq_add_neg]
 
 /-- Completing squares. Let `o` be injective, `v` isotropic for `J = diag s`, put
 `x k = s k |v k|²`, and suppose that the numbers `p a = 1 - 2 re t ∑ (x l, o l < a)` are positive.
