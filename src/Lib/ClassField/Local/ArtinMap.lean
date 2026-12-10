@@ -1028,7 +1028,7 @@ private lemma exists_mem_inertiaGroup_isPrimitiveRoot {π : Kˣ} (hπ : IsUnifor
   -- Inertia permutes the `N`-th roots of `π` transitively.
   obtain ⟨s, hs, hs_root⟩ : ∃ s ∈ inertiaGroup (decompGroup Gal(Ω/K) A) A, s • y N = ζ * y N :=
     (h.isLocalGalois_decompGroup Gal(Ω/K)).exists_inertia_smul_eq_of_pow_eq
-      (h.isUniformizer_map_fixedFieldOf_decompGroup Gal(Ω/K) hπ) hN_pos (hy N)
+      (h.isUniformizer_map_fixedFieldOf_decompGroup Gal(Ω/K) hπ) (hy N)
       (by rw [mul_pow, hζ.pow_eq_one, one_mul])
   refine ⟨s, hs, fun n hn ↦ ?_⟩
   -- With `N = k n`, `y N ^ k` is another `n`-th root of `π`, and `s` multiplies both by `ζ ^ k`.
