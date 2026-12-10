@@ -701,12 +701,11 @@ lemma exists_conjTranspose_mul_gradedGram_mul_eq_signMatrix (e : (X ⊕ Unit) �
     simp only [conjTranspose_submatrix, fromBlocks_conjTranspose, conjTranspose_one,
       conjTranspose_zero, Equiv.symm_symm, submatrix_mul_equiv, fromBlocks_multiply, mul_one,
       Matrix.mul_zero, add_zero, Matrix.zero_mul, Matrix.mul_one, zero_add,
-      gram_stringFrame_eq_signMatrix hN, signMatrix, Function.comp_apply, ← ext_iff,
-      submatrix_apply, diagonal_apply, reindex_equiv f.symm, Equiv.apply_symm_apply, Sum.forall,
-      EmbeddingLike.apply_eq_iff_eq, fromBlocks_apply₁₁, Matrix.one_apply, Sum.inl.injEq,
-      Sum.elim_inl, Pi.one_apply, Units.val_one, Int.cast_one, implies_true, and_self,
-      fromBlocks_apply₁₂, Matrix.zero_apply, reduceCtorEq, ↓reduceIte, fromBlocks_apply₂₁,
-      fromBlocks_apply₂₂, Sum.inr.injEq, Sum.elim_inr, σ]
+      gram_stringFrame_eq_signMatrix hN, signMatrix]
+    rw [← Matrix.diagonal_one, Matrix.fromBlocks_diagonal, Matrix.submatrix_diagonal_equiv]
+    congr 1
+    funext i
+    cases h : f i <;> simp [σ, Function.comp_apply, h]
   · simp only [hN1, conjTranspose_submatrix, fromBlocks_conjTranspose, conjTranspose_one,
       conjTranspose_zero, Equiv.symm_symm, submatrix_mul_equiv, fromBlocks_multiply, mul_one,
       Matrix.mul_zero, add_zero, Matrix.zero_mul, Matrix.mul_one,
