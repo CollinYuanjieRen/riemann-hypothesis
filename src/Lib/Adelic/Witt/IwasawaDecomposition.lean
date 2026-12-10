@@ -392,26 +392,36 @@ lemma exists_unitary_mul_eq_of_isotropic {A B : Matrix n p ℂ} (hA : Aᴴ * A =
     rw [submatrix_mul_eq_toSquareBlock_mul (mem_maxCompactU.1 κ.property) A ε, h_blocks, hg]
   exact ⟨κ.val, κ.property, Matrix.ext fun i j ↦ congrFun₂ (h_rows (s i)) ⟨i, rfl⟩ j⟩
 
+omit [WeilData E] [Fintype p] [DecidableEq p] in
+/-- An adelic frame isotropic for `stdForm E s` is isotropic for `signMatrix s` at every infinite
+place `w`. -/
+private lemma map_evalInf_isotropic {Z : Matrix n p (𝔸 E)} (hZ : Zᴴ * stdForm E s * Z = 0)
+    (w : NumberField.InfinitePlace E) :
+    (Z.map (evalInf w))ᴴ * signMatrix s * Z.map (evalInf w) = 0 := by
+  rw [Matrix.mul_assoc, conjTranspose_map_evalInf_mul_signMatrix_mul, ← Matrix.mul_assoc, hZ]
+  simp
+
+omit [WeilData E] [Fintype p] [DecidableEq p] in
+/-- An adelic frame isotropic for `stdForm E s` is isotropic for the identity form over the finite
+adeles. -/
+private lemma map_fin_isotropic {Z : Matrix n p (𝔸 E)} (hZ : Zᴴ * stdForm E s * Z = 0) :
+    (Z.map (RingHom.snd (NumberField.InfinitePlace E → ℂ) (𝔸f E)))ᴴ *
+      Z.map (RingHom.snd (NumberField.InfinitePlace E → ℂ) (𝔸f E)) = 0 := by
+  let fin := RingHom.snd (NumberField.InfinitePlace E → ℂ) (𝔸f E)
+  have hs : (stdForm E s).map fin = 1 := by simp [stdForm, fin]
+  simpa only [Matrix.map_mul, conjTranspose_map fin (fun _ ↦ rfl), hs, Matrix.mul_one,
+    Matrix.map_zero _ (map_zero _)] using congrArg (fun M ↦ Matrix.map M fin) hZ
+
 /-- Two normalised adelic frames isotropic for the signed standard form are carried to one
 another by the maximal compact subgroup of the adelic unitary group. -/
 lemma exists_mem_maxCompact_mul_eq_of_isotropic {X Y : Matrix n p (𝔸 E)}
     (hX : IsNormalizedAdelicFrame X) (hY : IsNormalizedAdelicFrame Y)
     (hX₀ : Xᴴ * stdForm E s * X = 0) (hY₀ : Yᴴ * stdForm E s * Y = 0) :
     ∃ κ ∈ maxCompact E s, κ.adeleMatrix * X = Y := by
-  let fin := RingHom.snd (NumberField.InfinitePlace E → ℂ) (𝔸f E)
-  have inf_iso {Z : Matrix n p (𝔸 E)} (hZ : Zᴴ * stdForm E s * Z = 0)
-      (w : NumberField.InfinitePlace E) :
-      (Z.map (evalInf w))ᴴ * signMatrix s * Z.map (evalInf w) = 0 := by
-    rw [Matrix.mul_assoc, conjTranspose_map_evalInf_mul_signMatrix_mul, ← Matrix.mul_assoc, hZ]
-    simp
-  have fin_iso {Z : Matrix n p (𝔸 E)} (hZ : Zᴴ * stdForm E s * Z = 0) :
-      (Z.map fin)ᴴ * Z.map fin = 0 := by
-    have hs : (stdForm E s).map fin = 1 := by simp [stdForm, fin]
-    simpa only [Matrix.map_mul, conjTranspose_map fin (fun _ ↦ rfl), hs, Matrix.mul_one,
-      Matrix.map_zero _ (map_zero _)] using congrArg (fun M ↦ Matrix.map M fin) hZ
-  choose a ha h_inf using fun w ↦ exists_unitary_mul_eq_of_isotropic
-    (hX.orthonormal w) (hY.orthonormal w) (inf_iso hX₀ w) (inf_iso hY₀ w)
-  obtain ⟨c, hc, h_fin⟩ := witt_Ô hX.primitive hY.primitive ((fin_iso hX₀).trans (fin_iso hY₀).symm)
+  choose a ha h_inf using fun w ↦ exists_unitary_mul_eq_of_isotropic (hX.orthonormal w)
+    (hY.orthonormal w) (map_evalInf_isotropic hX₀ w) (map_evalInf_isotropic hY₀ w)
+  obtain ⟨c, hc, h_fin⟩ := witt_Ô hX.primitive hY.primitive
+    ((map_fin_isotropic hX₀).trans (map_fin_isotropic hY₀).symm)
   refine ⟨(a, c), ⟨fun w _ ↦ ha w, hc⟩, matrix_ext_𝔸 (fun w ↦ ?_) ?_⟩
   · rw [Matrix.map_mul]
     exact h_inf w
