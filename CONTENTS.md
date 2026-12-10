@@ -312,7 +312,8 @@ The heads of these files give an overview of a theory: `Lib/ClassField/Global/Ar
 - `New/Determinant/AuxiliaryForms/Turns` (643): Turning path data, and turns off the diagonal
 - `New/Determinant/AuxiliaryForms/DiagonalTurns` (459): Turns on the diagonal, and the transfer of periods from the first path to the last
 - `New/Determinant/AuxiliaryForms/FirstPath` (262): The maps `Θ^♭` and `res^♭`, and the first path
-- `New/Determinant/AuxiliaryForms/LastPath` (743): The branching pairing and the periods on the last path
+- `New/Determinant/AuxiliaryForms/InterlacingBranching` (194): Branching pairing of interlacing weights of GL(n+1) and GL(n)
+- `New/Determinant/AuxiliaryForms/LastPath` (594): The periods on the last path (re-exporting `InterlacingBranching`)
 - `New/Determinant/AuxiliaryForms/SpanningForms` (531): Denominators and sizes on the last path, and the auxiliary forms
 
 ### Lower bound: one lift
