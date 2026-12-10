@@ -25,6 +25,7 @@ public import Lib.General.Topology
 import Lib.Adelic.Unitary.Defs
 import Lib.General.LinearAlgebra.HermiteForm
 import TauCeti.RepresentationTheory.Subrepresentation
+import TauCeti.RingTheory.Valuation.Basic
 
 /-!
 # Parahoric and pro-p Iwahori subgroups of GL_n over a local field and U_t operators
@@ -405,10 +406,7 @@ lemma diagGL_conj_mem_proIwahori (hg : g ∈ proIwahori)
     rw [h_entry]
     rcases lt_or_ge (v (t j : F)) (v (t i : F)) with h_lt | h_ge
     · simp [hg_tri h_lt]
-    · have h_ratio : v (t i : F) * (v (t j : F))⁻¹ ≤ 1 := mul_inv_le_one_of_le₀ h_ge zero_le
-      calc v ((t i : F) * g i j * (t j : F)⁻¹) = v (g i j) * (v (t i : F) * (v (t j : F))⁻¹) := by
-            rw [map_mul, map_mul, map_inv₀, mul_comm (v (t i : F)), mul_assoc]
-        _ ≤ v (g i j) := mul_le_of_le_one_right' h_ratio
+    · exact v.map_mul_mul_inv_le h_ge
   obtain ⟨hg_int, hg_below, hg_diag⟩ :
       (∀ i j : n, v (g i j) ≤ 1) ∧ (∀ i : n, ∀ j < i, v (g i j) < 1) ∧ ∀ i : n, v (g i i - 1) < 1 :=
     mem_proIwahori.mp hg
