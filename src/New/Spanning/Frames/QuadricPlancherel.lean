@@ -331,11 +331,39 @@ lemma partialCorrelation_weylRatio_heisenbergElem {q : ℕ → Aˣ} {ε : ℕ} (
   rw [simpleRootSum_weylRatio_conj a hs hj, h_pow]
   ring
 
+/-- The conjugated and translated Heisenberg substitution
+`(heisenbergElem a w)⁻¹ * (t⁻¹ * heisenbergElem a v * t) *`
+`(heisenbergElem a w * heisenbergElem a z)` on floor `a`. -/
+private noncomputable abbrev conjHeisenbergElem (t : T.G)
+    (w z v : ({i : 𝔰.BesselIndex // a + 1 ≤ floorOf i} → A) × skewAdjoint A) : T.G :=
+  (P.heisenbergElem a w)⁻¹ * (t⁻¹ * P.heisenbergElem a v * t) *
+    (P.heisenbergElem a w * P.heisenbergElem a z)
+
+/-- If `t ∈ floorGroup (a + 1)`, then `conjHeisenbergElem a t w z v` lies in `floorUnipotent a`. -/
+private lemma conjHeisenbergElem_mem_floorUnipotent (ht : t ∈ floorGroup (a + 1))
+    (w z v : ({i : 𝔰.BesselIndex // a + 1 ≤ floorOf i} → A) × skewAdjoint A) :
+    conjHeisenbergElem a t w z v ∈ floorUnipotent a := by
+  simp only [conjHeisenbergElem, mul_heisenbergElem (inv_mem ht), inv_mul_cancel_right]
+  exact mul_mem
+    (mul_mem (inv_mem (heisenbergElem_mem_floorUnipotent a w))
+      (heisenbergElem_mem_floorUnipotent a _))
+    (mul_mem (heisenbergElem_mem_floorUnipotent a w) (heisenbergElem_mem_floorUnipotent a z))
+
+/-- Multiplying `t * heisenbergElem a w * heisenbergElem a z` on the right by the inverse of
+`t * heisenbergElem a w * conjHeisenbergElem a t w z v` cancels `t`, `w`, and `z`, leaving
+`(heisenbergElem a v)⁻¹`. -/
+private lemma mul_conjHeisenbergElem_inv (t : T.G)
+    (w z v : ({i : 𝔰.BesselIndex // a + 1 ≤ floorOf i} → A) × skewAdjoint A) :
+    t * P.heisenbergElem a w * P.heisenbergElem a z *
+        (t * P.heisenbergElem a w * conjHeisenbergElem a t w z v)⁻¹ =
+      (P.heisenbergElem a v)⁻¹ := by
+  simp only [conjHeisenbergElem]
+  group
+
 /-- Let `k` be a pairing kernel from floor `a + 1` for `d`, `ε : ℕ`, `ξ` the unit frequency by
 which the characters of `n ^ ε * x` and `n * y` differ on floor `a` (`h_twist`), and `u` a unit.
 Let `t ∈ floorGroup (a + 1)` and let `w, z, v` be Heisenberg parameters on floor `a`. For
-`n = (heisenbergElem a w)⁻¹ * (t⁻¹ * heisenbergElem a v * t) *`
-`(heisenbergElem a w * heisenbergElem a z)` (whose vector part is `t⁻¹ v.1 + z.1`), the partial
+`n = conjHeisenbergElem a t w z v` (whose vector part is `t⁻¹ v.1 + z.1`), the partial
 correlation for `k` at `(n ^ ε * x, n * y)` is the Fourier transform on floor `a + 1` at frequency
 `-ξ * star u`, evaluated at the scaled translate `u⁻¹ • v.1 + u⁻¹ • t *ᵥ z.1`. -/
 private lemma partialCorrelation_conj_heisenbergElem_eq_integral (ξ u : Aˣ) (ε : ℕ)
@@ -345,16 +373,16 @@ private lemma partialCorrelation_conj_heisenbergElem_eq_integral (ξ u : Aˣ) (�
         ξ * simpleRootSum s)
     (ht : t ∈ floorGroup (a + 1))
     (w z v : ({i : 𝔰.BesselIndex // a + 1 ≤ floorOf i} → A) × skewAdjoint A) :
-    let n : T.G := (P.heisenbergElem a w)⁻¹ * (t⁻¹ * P.heisenbergElem a v * t) *
-      (P.heisenbergElem a w * P.heisenbergElem a z)
+    let n : T.G := conjHeisenbergElem a t w z v
     F.partialCorrelation (a + 1) k (n ^ ε * x) (n * y) =
       ∫ σ : T.G, ψ ((-ξ * star u).val * star (u⁻¹.val • inclMatrix A Subtype.val *ᵥ v.1 +
           u⁻¹.val • t.val.val *ᵥ inclMatrix A Subtype.val *ᵥ z.1) ⬝ᵥ
             T.splitGram *ᵥ t *ᵥ orbitPoint a.succ σ) *
         F.partialCorrelation (a + 1 + 1) k (σ * x) (σ * y) ∂F.floorMeasure (a + 1) := by
   intro n
-  simp only [n, mul_heisenbergElem (inv_mem ht), inv_mul_cancel_right, heisenbergElem_inv,
-    heisenbergElem_mul, partialCorrelation_heisenbergElem_eq_integral a hk h_twist]
+  simp only [n, conjHeisenbergElem, mul_heisenbergElem (inv_mem ht), inv_mul_cancel_right,
+    heisenbergElem_inv, heisenbergElem_mul, partialCorrelation_heisenbergElem_eq_integral a hk
+      h_twist]
   congr 3 with σ
   simp only [← add_assoc, ← form_mulVec_mulVec t _ (orbitPoint _ _), mulVec_add,
     inclMatrix_mulVec_floor_block a.isLt, inv_mem, ht]
@@ -416,13 +444,9 @@ lemma parseval_heisenbergMeasure_le {S : Set T.G} {i : ℕ} {Φ : T.G → ℝ≥
     exists_floorGroup_mul_floorUnipotent ht₀
   obtain ⟨w, rfl⟩ := exists_eq_heisenbergElem_of_mem hr
   obtain ⟨z, rfl⟩ := exists_eq_heisenbergElem_of_mem hn₀
-  let N (v : ({i : 𝔰.BesselIndex // a + 1 ≤ floorOf i} → A) × skewAdjoint A) : T.G :=
-    (P.heisenbergElem a w)⁻¹ * (t⁻¹ * P.heisenbergElem a v * t) *
-      (P.heisenbergElem a w * P.heisenbergElem a z)
   have hN (v : ({i : 𝔰.BesselIndex // a + 1 ≤ floorOf i} → A) × skewAdjoint A) :
-      N v ∈ floorUnipotent a := by
-    simp only [N, mul_heisenbergElem (inv_mem ht), inv_mul_cancel_right]
-    exact mul_mem (mul_mem (inv_mem hr) (heisenbergElem_mem_floorUnipotent a _)) (mul_mem hr hn₀)
+      conjHeisenbergElem a t w z v ∈ floorUnipotent a :=
+    conjHeisenbergElem_mem_floorUnipotent a ht w z v
   -- the measure is invariant under the group on both sides and under conjugation by `t`
   have h_subst : ∫⁻ n, Φ n ∂heisenbergMeasure a =
       ∫⁻ n, Φ ((P.heisenbergElem a w)⁻¹ * (t⁻¹ * n * t) *
@@ -436,12 +460,11 @@ lemma parseval_heisenbergMeasure_le {S : Set T.G} {i : ℕ} {Φ : T.G → ℝ≥
     (Γ.correlation_plancherel (b := a.succ) ht h_size hk y h_unip (-ξ * star u)
       (u⁻¹.val • t.val.val *ᵥ inclMatrix A Subtype.val *ᵥ z.1) (.inl rfl))
     fun v h_ne ↦ ?_
-  obtain ⟨h_mem, h_le⟩ := hΦ (N v) (hN v) h_ne
+  obtain ⟨h_mem, h_le⟩ := hΦ (conjHeisenbergElem a t w z v) (hN v) h_ne
   have h_inv : t * P.heisenbergElem a w * P.heisenbergElem a z *
-      (t * P.heisenbergElem a w * N v)⁻¹ = (P.heisenbergElem a v)⁻¹ := by
-    simp only [N]
-    group
-  exact ⟨h_inv ▸ h_close (N v) h_mem,
+      (t * P.heisenbergElem a w * conjHeisenbergElem a t w z v)⁻¹ = (P.heisenbergElem a v)⁻¹ :=
+    mul_conjHeisenbergElem_inv a t w z v
+  exact ⟨h_inv ▸ h_close (conjHeisenbergElem a t w z v) h_mem,
     partialCorrelation_conj_heisenbergElem_eq_integral a ξ u ε hk y h_twist ht w z v ▸ h_le⟩
 
 end New.Floors.Gauge
