@@ -297,6 +297,9 @@ noncomputable def weylNormSq : ℝ :=
 lemma weylNormSq_nonneg : 0 ≤ weylNormSq ξ := weylGramOver_posDef.posSemidef.re_dotProduct_nonneg ξ
 
 omit [(τ : Φ) → DecidableEq (n τ)] in
+/-- Homogeneity `weylNormSq (t • ξ) = ‖t‖ ^ 2 * weylNormSq ξ`, used in
+`weylNormSq_mulVec_le_of_equivariant`, `New.exists_toPoly_eq_det_and_weylNormSq_le`, and
+`weylNormSq_det_smul_weylRep_mulVec_weylEval_le`. -/
 lemma weylNormSq_smul (t : ℂ) : weylNormSq (t • ξ) = ‖t‖ ^ 2 * weylNormSq ξ := by
   simp [weylNormSq, mulVec_smul, ← mul_assoc, mul_conj', sq]
 
