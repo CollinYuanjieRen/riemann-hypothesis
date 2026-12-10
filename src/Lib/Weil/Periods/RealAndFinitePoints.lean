@@ -79,19 +79,25 @@ lemma exists_measurePreserving_besselProdEquiv :
   ⟨haarScalarFactor ν haar, haarScalarFactor_pos_of_isHaarMeasure ν haar,
     Y.besselProdEquiv.continuous.measurable, isMulLeftInvariant_eq_smul ν haar⟩
 
-/-- The group `R(F_∞)` of real points of the Bessel subgroup `R` is unimodular: its left Haar
-measure is right invariant. -/
-theorem isMulRightInvariant_haar_besselReal [Fintype X] :
-    (haar : Measure Y.besselReal).IsMulRightInvariant := by
+/-- The product Haar measure on `Y.besselReal × Y.besselFin` is right invariant, by pulling back
+the right-invariant Haar measure on `Y.besselGroup` along `Y.besselProdEquiv`. -/
+private lemma isMulRightInvariant_haar_prod_bessel [Fintype X] :
+    (haar.prod haar : Measure (Y.besselReal × Y.besselFin)).IsMulRightInvariant := by
   -- `R(𝔸)` is unimodular and `Y.besselProdEquiv` identifies `haar.prod haar` with `c • haar`.
   obtain ⟨c, -, h_mp⟩ := Y.exists_measurePreserving_besselProdEquiv
   -- Pulling `c • haar` back along the isomorphism gives the product measure.
   have h_emb : MeasurableEmbedding Y.besselProdEquiv :=
     Y.besselProdEquiv.toHomeomorph.measurableEmbedding
-  have h_prod : (haar.prod haar : Measure (Y.besselReal × Y.besselFin)).IsMulRightInvariant := by
-    rw [← h_emb.comap_map (haar.prod haar), h_mp.map_eq]
-    exact IsMulRightInvariant.comap (c • haar)
-      (f := Y.besselProdEquiv.toMulEquiv.toMonoidHom) h_emb
+  rw [← h_emb.comap_map (haar.prod haar), h_mp.map_eq]
+  exact IsMulRightInvariant.comap (c • haar)
+    (f := Y.besselProdEquiv.toMulEquiv.toMonoidHom) h_emb
+
+/-- The group `R(F_∞)` of real points of the Bessel subgroup `R` is unimodular: its left Haar
+measure is right invariant. -/
+theorem isMulRightInvariant_haar_besselReal [Fintype X] :
+    (haar : Measure Y.besselReal).IsMulRightInvariant := by
+  have h_prod : (haar.prod haar : Measure (Y.besselReal × Y.besselFin)).IsMulRightInvariant :=
+    isMulRightInvariant_haar_prod_bessel Y
   obtain ⟨U, -, -, hU_pos, hU_fin⟩ := (haar : Measure Y.besselReal).exists_subset_measure_lt_top
     MeasurableSet.univ (measure_univ_pos.2 (NeZero.ne _))
   obtain ⟨V, -, -, hV_pos, hV_fin⟩ := (haar : Measure Y.besselFin).exists_subset_measure_lt_top
