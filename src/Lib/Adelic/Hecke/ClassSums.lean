@@ -666,23 +666,6 @@ end New
 end CompactMean
 
 /-!
-## Sums over coset representatives
-
-`New.sum_mul_out`: for `H` of finite index in `G` and `f` right `H`-invariant, the sum of `f` over
-the chosen representatives `q.out` of the cosets `q` equals the sum of `f (a * q.out)`.
--/
-
-/-- A sum over coset representatives of `G ⧸ H` of a right `H`-invariant function does not
-change under left translation. -/
-lemma New.sum_mul_out {G B : Type*} [Group G] [AddCommMonoid B] (H : Subgroup G) [Fintype (G ⧸ H)]
-    (f : G → B) (hf : ∀ x : G, ∀ y ∈ H, f (x * y) = f x) (a : G) :
-    ∑ q : G ⧸ H, f (a * q.out) = ∑ q : G ⧸ H, f q.out := by
-  -- `q ↦ a • q` permutes the cosets, and `(a • q).out = a * q.out * y` for some `y ∈ H`.
-  refine Fintype.sum_equiv (MulAction.toPerm a) _ _ fun q ↦ ?_
-  obtain ⟨y, hy⟩ := QuotientGroup.mk_out_eq_mul H (a * q.out)
-  rw [MulAction.toPerm_apply, ← MulAction.Quotient.mk_smul_out, smul_eq_mul, hy, hf _ _ y.prop]
-
-/-!
 ## Commutation, integrality and a bound for class sums
 
 Under `New.HasFiniteType`, the class sum commutes with a second class sum and with multiplication by
