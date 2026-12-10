@@ -291,7 +291,7 @@ theorem IsHolOfWeight.mul {Φ : Type} [Fintype Φ] {u v : Φ → n → ℤ} {F G
 
 /-- For any decidable predicate `p` on `n`, `New.principalMinor x p` agrees with Tau Ceti's
 `Matrix.principalMinor` on the finset `{a | p a}`. -/
-private lemma principalMinor_eq_matrix_principalMinor (x : Matrix n n ℂ) (p : n → Prop)
+lemma principalMinor_eq_matrix_principalMinor (x : Matrix n n ℂ) (p : n → Prop)
     [DecidablePred p] :
     New.principalMinor x p = x.principalMinor {a | p a} := by
   let e : {a : n // p a} ≃ ({a | p a} : Finset n) :=
