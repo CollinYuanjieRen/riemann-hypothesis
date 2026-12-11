@@ -372,17 +372,6 @@ private lemma conjForm_transposedChain_mem_levelSpace (ϑ : D.MFoldTwist)
         ((LevelPlaces.ker_reductionGL_eq _).ge (mem_levelOf.1 k.property).2)
     exact h_fix.trans (one_smul ℂ _).symm
 
-/-- On forms `f` of level `J_M` on `Y₀`, the chain of theta lifts `lowerChainUpTo ϑ D.m f` agrees
-with `weightedChain` using the level-group orders `triangleGLCard` as weights. -/
-private lemma lowerChainUpTo_eq_weightedChain (ϑ : D.MFoldTwist)
-    (f : D.principalForms (D.spaceY 0)) :
-    D.lowerChainUpTo ϑ D.m f =
-      weightedChain (fun ϑ n ↦ (D.triangleGLCard false ϑ n : ℝ))
-        (D.triangleLift false) ϑ 0 D.m f.val := by
-  simp +unfoldPartialApp [liftY, lowerChainUpTo, Exchange.weightedChain_eq_compUpTo,
-    ← LevelPlaces.card_GL_levelModulus]
-  rfl
-
 variable {D} in
 /-- Let `r` be a restriction map at `g` (`IsFlatRestriction`): it sends a form `φ` of level `𝔟` on
 `Ỹ^m_0` to the form on `Y₀` with the Petersson products of `h ↦ (Θ^♭ φ) (h g)`. Let `y'` be in
