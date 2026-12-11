@@ -793,11 +793,8 @@ private lemma card_comap_map_stabilizer_dvd {G H Δ : Type*} [Group G] [Group H]
   -- The stabiliser of `g Γ` in `K` has the same order as `classAut Γ K g⁻¹` by conjugation.
   have h_stab : Nat.card (stabilizer K p) ∣ m := by
     obtain ⟨g, rfl⟩ : ∃ a : G, (a : G ⧸ Γ) = p := QuotientGroup.mk_surjective p
-    have h_classAut : TauCeti.mackeySubgroup g⁻¹ K Γ = classAut Γ K g⁻¹ := by
-      ext δ
-      simp
     have h_card := TauCeti.natCard_mackeySubgroup_inv_subgroupOf Γ K g⁻¹
-    rw [inv_inv, h_classAut] at h_card
+    rw [inv_inv, ← classAut_eq_mackeySubgroup Γ K g⁻¹] at h_card
     rw [TauCeti.stabilizer_eq_mackeySubgroup_subgroupOf, h_card]
     exact h_aut g⁻¹
   calc Nat.card (((stabilizer K p).map π).comap ψ)

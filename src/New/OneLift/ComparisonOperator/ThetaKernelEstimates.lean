@@ -348,7 +348,7 @@ lemma dataInner_traceChar {𝔪 : Modulus E} (t : Matrix n n' 𝔪.ResidueRing)
       vecToMatrix]
   let y : n' × n → 𝔸 E := finVec (star (idem 𝔪.places • 𝔪.generator⁻¹.val • Subtype.val ∘ tLift))
   let zf : n' × n → 𝔸 E := fun i ↦ (0, (z i).2)
-  have h_zf : finVec (finCoord z) = zf := funext fun i ↦ by simp [finVec, finCoord, zf]
+  have h_zf : finVec (finCoord z) = zf := finVec_finCoord z
   rw [h_zf]
   -- the pairing splits into a real and a finite part; `ϱ y` is unitary and cancels after `rho_swap`
   trans fockInner v (realHeisenbergOp (realCoord z) w) *
@@ -490,13 +490,13 @@ lemma sum_dataInner_traceChar_div_card {𝔪 : Modulus E} (p : G E (homSigns s s
         𝔪.liftFn (traceChar t ∘ vecToMatrix) (finCoord x) *
           (fockInner v (realHeisenbergOp (realCoord x) w) * vacuumFn (finVec (finCoord x))) := by
     simp [x, dataInner_omega_left, omega_rho, rep_apply_apply, dataInner_traceChar, vecAtPoint_move]
-  simp only [h_term, ← sum_mul]
+  simp only [h_term, ← sum_mul, finVec_finCoord]
   by_cases hx : ∀ (i : n') (k : n), α⁻¹.val * (x (i, k)).2 ∈ Ô E
   · -- The sum of the characters `traceChar t` at a matrix vanishes unless the matrix is `0`.
     simp [finCoord, sum_addChar_trace_mul, isPrimitive_primAddChar, ← ext_iff, div_eq_inv_mul,
-      liftFn_apply, traceChar, vecToMatrix, vacuumFn, finVec, hx, h_red, mul_mem, idem_mem_Ô]
+      liftFn_apply, traceChar, vecToMatrix, vacuumFn, hx, h_red, mul_mem, idem_mem_Ô]
   · -- Off the integral vectors the vacuum vanishes.
-    simp [finCoord, vacuumFn, finVec, hx]
+    simp [finCoord, vacuumFn, hx]
 
 /-- Let the characters `a`, `b` of the unitary adeles of `E` (`AutChar`) have weights `γ`, `γ'` at
 the infinite places and tame parts `ψ`, `ψ'` at the finite ones, and let `Ψ` be the average of the
