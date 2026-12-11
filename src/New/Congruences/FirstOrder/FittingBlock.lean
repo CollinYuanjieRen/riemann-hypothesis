@@ -489,12 +489,13 @@ lemma coeff_mul_prod_of_mem_colon [Fintype J] [DecidableEq J] {t : ℕ} (ty : J 
   have h_zero : (F * (∏ e : Fin t, (d e + ζ e) - ∏ e : Fin t, d e)).coeff i = 0 :=
     mem_nonDivisorIdeal_iff_coeff_eq_zero.1
       ((nonDivisorIdeal O J).mul_mem_left F (prod_add_sub_prod_mem_nonDivisorIdeal ty hζ hdζ)) i hi
+  -- The error has zero coefficient in the range under consideration, so the products agree there.
+  have h_coeff : (F * ∏ e : Fin t, (d e + ζ e)).coeff i = (F * ∏ e : Fin t, d e).coeff i := by
+    simpa only [mul_sub, AddMonoidAlgebra.coeff_sub_apply, sub_eq_zero] using h_zero
   have h_main : F * ∏ e : Fin t, (d e + ζ e) =
       (F * ∏ e : Fin t, Γ e) * monomial (∑ j : J, Finsupp.single j 1) 1 := by
     simp [hdζ, sum_fiberwise, MvPolynomial.X, ← mul_assoc, ← monomial_sum_one, prod_mul_distrib]
-  rw [show ∏ e : Fin t, d e =
-      ∏ e : Fin t, (d e + ζ e) - (∏ e : Fin t, (d e + ζ e) - ∏ e : Fin t, d e) by ring,
-    mul_sub, AddMonoidAlgebra.coeff_sub_apply, h_zero, sub_zero, h_main, coeff_mul_monomial']
+  rw [← h_coeff, h_main, coeff_mul_monomial']
   simp +contextual [hi.ge_iff_eq', ← constantCoeff_eq]
 
 /-- Let `χ x` (`x : Y`) be representations of the group algebra `Λ[G]` by `σ × σ` matrices and `η₀`
