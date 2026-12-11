@@ -153,7 +153,10 @@ lemma entireL_ne_zero (hs : 1 ≤ s.re) : entireL χ s ≠ 0 := by
 
 /-- For `re s > 1`, the series `∑ χ(n) Λ(n) n^{-s}` has the sum `-L'/L(s, χ)`, written through
 `entireL χ`, which is `L(s, χ)`, or `(s - 1) L(s, χ)` for principal `χ`. The term `1 / (s - 1)` is
-present only for `χ = 1`. -/
+present only for `χ = 1`.
+
+Reference: [Strömbergsson, *Analytic Number Theory -- Lecture Notes Based on Davenport's Book*
+(§11.2, proof of Lemma 11.2, (398), p. 174)][strombergsson2023]. -/
 lemma LSeriesHasSum_mul_vonMangoldt (hs : 1 < s.re) :
     LSeriesHasSum (fun n : ℕ ↦ χ n * Λ n) s
       ((if χ = 1 then 1 else 0) / (s - 1) - logDeriv (entireL χ) s) := by

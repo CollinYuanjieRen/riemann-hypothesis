@@ -413,7 +413,10 @@ lemma exists_galConjugate_of_g₂_g₃ (L : PeriodPair) (hg₂ : L.g₂ = σ C.g
 
 /-- For a CM datum `C` with `d` a prime `≡ 7 (mod 8)` and an automorphism `σ` of `ℂ` over
 `K = ℚ(√-d)` there is a CM datum whose number `a₁` is the conjugate `σ C.a₁` of that of `C`.
-The proof takes the lattice with the invariants `σ g₂`, `σ g₃`. -/
+The proof takes the lattice with the invariants `σ g₂`, `σ g₃`.
+
+The proof uses [Sutherland, *Elliptic curves over C (part 2)*
+(Corollary 15.12 (Uniformization Theorem), p. 8)][sutherland2023]. -/
 lemma exists_galConjugate : ∃ C' : CMLattice d, C'.a₁ = σ C.a₁ := by
   obtain ⟨L, hg₂, hg₃⟩ : ∃ L : PeriodPair, L.g₂ = σ C.g₂ ∧ L.g₃ = σ C.g₃ :=
     PeriodPair.exists_g₂_g₃_eq

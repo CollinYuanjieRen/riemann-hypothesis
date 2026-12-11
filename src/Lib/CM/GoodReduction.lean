@@ -586,7 +586,9 @@ has `℘''(t) = 2`, and let `ι` be a ring homomorphism `ℂ → ℂ_[p]`. Then 
 `a₁² = 12 ℘(t)`, has norm `1`. This number is the discriminant `g₂³ - 27 g₃²` of the lattice
 (`disc_eq`).
 
-This is the unit property of Siegel units (Ramachandra, Robert) at the point `t` of order two only,
+This is the unit property of Siegel units (Ramachandra; [Robert, *Unités elliptiques et formules
+pour le nombre de classes des extensions abéliennes d'un corps quadratique imaginaire*
+(§2.3, Remarque after Théorème 2, p. 18)][robert1973]) at the point `t` of order two only,
 expressed as norm 1 of the normalised discriminant under every ring homomorphism `ℂ → ℂ_[p]`. -/
 lemma norm_disc_eq_one {p : ℕ} [Fact p.Prime] (ι : ℂ →+* ℂ_[p]) : ‖ι C.a₁ ^ 4 - 64‖ = 1 := by
   -- The discriminants of a family of CM lattices, one in each ideal class, are integral and have

@@ -133,7 +133,9 @@ lemma classGroup_sq_bijective :
   exact (sq.ker_eq_bot_iff.mp (sq.ker.eq_bot_of_card_eq h_card)).bijective_of_finite
 
 /-- The Dedekind zeta function of `ℚ(√−d)` factors as `ζ(s) L(s, χ)` for `Re(s) > 1`, where `χ`
-is the twist of the trivial character modulo one by the Legendre symbol modulo `d`. -/
+is the twist of the trivial character modulo one by the Legendre symbol modulo `d`.
+
+This is a special case of [Gross, *On the periods of abelian varieties* (§3, p. 5)][gross2020]. -/
 lemma dedekindZeta_eq_zeta_mul_legendreTwist {s : ℂ} (hs : 1 < s.re) :
     dedekindZeta (QuadField d) s = riemannZeta s * (legendreTwist (N := 1) 1 d).LFunction s := by
   rw [TauCeti.NumberField.dedekindZeta_eq_riemannZeta_mul_LFunction (finrank_eq_two d) hs,
@@ -267,7 +269,10 @@ contains a multiple `Ω e`; and that for each `x ∈ K` and each `x' ∈ K` clos
 the finite adeles, `σ` takes the Taylor series of the translate of `θ` by `x Ω₀` to that of the
 translate by `x' Ω` of the theta function of the conjugate curve. A case of the main theorem of
 complex multiplication (Shimura, Introduction to the arithmetic theory of automorphic functions,
-1971, Theorem 5.4), without the reciprocity law. -/
+1971, Theorem 5.4), without the reciprocity law.
+
+This is a special case of [Milne, *Complex Multiplication*
+(Chapter II, Theorem 9.17, p. 80)][milne2020]. -/
 lemma complex_multiplication_theta (C : CMLattice d) (σ : Gal(ℂ/QuadField d)) {Ω₀ : ℂˣ}
     (h₀ : C.latticeModule = scaledIdeal d (Ω₀, 1)) :
     ∃ (Ω : ℂˣ) (β : 𝔸f (QuadField d)),
@@ -418,7 +423,13 @@ private lemma CMLattice.ideal_image_eq_of_eq_mul_tau {C : CMLattice d}
 /-- Kronecker's limit formula summed over CM lattices `E c`, where the lattice of `E c` is `u 𝔞` for
 `v c = (u, 𝔞)` and the ideals represent each class once: the sum of the constant terms
 `2 γ - log (area / (k π²)) - log |disc| / 6`, `k = 2/√d`, is the class number times
-`γ + Re L'/L(1, χ) = 2 γ - chowlaSelbergConst d`, with `χ` the Legendre symbol modulo `d`. -/
+`γ + Re L'/L(1, χ) = 2 γ - chowlaSelbergConst d`, with `χ` the Legendre symbol modulo `d`.
+
+Reference: [Selberg and Chowla, *On Epstein's zeta-function*
+(§12, formula (1) and the comparison of constant terms, p. 109)][selberg-chowla1967]. The proof
+uses [Siegel, *On Advanced Analytic Number Theory*
+(Chapter I, §1, Theorem 1, p. 13)][siegel1961]; [Chamizo, *A simple evaluation of a theta value
+and the Kronecker limit formula* (Proposition 3.1)][chamizo2021]. -/
 lemma CMLattice.sum_kronecker_terms {E : ClassGroup (𝓞 (QuadField d)) → CMLattice d}
     {v : ClassGroup (𝓞 (QuadField d)) →
       ℂˣ × (FractionalIdeal (nonZeroDivisors (𝓞 (QuadField d))) (QuadField d))ˣ}
@@ -577,7 +588,11 @@ private lemma CMLattice.area_mul_norm_sq_eq_of_pow_eq (C : CMLattice d)
 /-- The formula of Chowla and Selberg, with a unit: for a CM lattice `C` for `K = ℚ(√-d)` there is
 a number `u`, a unit at every `p`-adic place `ιₚ : ℂ → ℂ_p`, such that for the automorphisms `σ` of
 `ℂ` over `K` the lattices `σ(u) Λ^σ`, `Λ^σ` the lattice of `C.galConjugate σ`, all have the area
-`π exp (γ - Re L'/L(1, χ_K)) 2π / √d`, where the exponent is `chowlaSelbergConst d`. -/
+`π exp (γ - Re L'/L(1, χ_K)) 2π / √d`, where the exponent is `chowlaSelbergConst d`.
+
+The proof follows [Selberg and Chowla, *On Epstein's zeta-function*
+(§12, formula before (2), p. 110)][selberg-chowla1967]; [Gross, *On the periods of abelian
+varieties* (§3, The Chowla-Selberg formula, p. 4)][gross2020]. -/
 lemma CMLattice.chowla_selberg (C : CMLattice d) :
     ∃ u : ℂ,
       -- `u` has norm one at every `p`-adic place
