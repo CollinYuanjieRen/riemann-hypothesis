@@ -225,20 +225,13 @@ at `b` in direction `v`, then the `ε`-component of `θ` vanishes on `a`. -/
 private lemma New.Variety.snd_of_isJet_away_eq_zero {A : Type*} [CommRing A] {d : ℕ} {X : Scheme}
     {W : X.Opens} [Algebra A Γ(X, W)] {f : Γ(X, W)}
     {φ : (Fin d → ℂ) → (Spec (of ℂ) ⟶ X)} {b v : Fin d → ℂ} (hW : IsAffineOpen W)
-    {θ : of (Away f) ⟶ of (TrivSqZeroExt ℂ ℂ)}
+    (hb : LandsIn (φ b) W) {θ : of (Away f) ⟶ of (TrivSqZeroExt ℂ ℂ)}
     (hτ : IsJet φ b (applyₗ v)
       (Spec.map θ ≫ specMap (algebraMap Γ(X, W) (Away f)) ≫ hW.fromSpec))
     {a : A}
     (ha : fderiv ℂ
       (fun w : Fin d → ℂ ↦ PointFn.ofSection (algebraMap A Γ(X, W) a) (of ℂ) (φ w)) b v = 0) :
     (θ (algebraMap A (Away f) a)).snd = 0 := by
-  have h_jet_lands :
-      LandsIn (Spec.map θ ≫ specMap (algebraMap Γ(X, W) (Away f)) ≫ hW.fromSpec) W := by
-    rw [← Category.assoc]
-    exact landsIn_fromSpec hW _
-  have hb : LandsIn (φ b) W := by
-    rw [← hτ.fst_comp]
-    exact h_jet_lands.comp _
   have jet : θ (algebraMap Γ(X, W) (Away f) (algebraMap A Γ(X, W) a)) =
       .inl (PointFn.ofSection (algebraMap A Γ(X, W) a) (of ℂ) (φ b)) + .inr (fderiv ℂ
         (fun w ↦ PointFn.ofSection (algebraMap A Γ(X, W) a) (of ℂ) (φ w)) b v) := by
@@ -254,7 +247,7 @@ is invertible. If the functions coming from `A` are constant to first order on t
 lemma New.Variety.eq_zero_of_fderiv_ofSection_eq_zero {A : Type*} [CommRing A] {d : ℕ} {X : Scheme}
     {W : X.Opens} [Algebra A Γ(X, W)] {f : Γ(X, W)} [FormallyUnramified A (Away f)]
     {φ : (Fin d → ℂ) → (Spec (of ℂ) ⟶ X)} {b v : Fin d → ℂ} (hW : IsAffineOpen W)
-    (h_imm : IsHolomorphicImmersionAt φ b)
+    (h_imm : IsHolomorphicImmersionAt φ b) (hb : LandsIn (φ b) W)
     (hb_f : LandsIn (φ b) (specMap (algebraMap Γ(X, W) (Away f)) ≫ hW.fromSpec).opensRange)
     (hA : ∀ a : A, fderiv ℂ
       (fun w : Fin d → ℂ ↦ PointFn.ofSection (algebraMap A Γ(X, W) a) (of ℂ) (φ w)) b v = 0) :
@@ -269,7 +262,7 @@ lemma New.Variety.eq_zero_of_fderiv_ofSection_eq_zero {A : Type*} [CommRing A] {
       Spec.map θ ≫ specMap (algebraMap Γ(X, W) (Away f)) ≫ hW.fromSpec = τ :=
     landsIn_opensRange.1 (hτ.landsIn hb_f)
   have θ_snd (a : A) : (θ (algebraMap A (Away f) a)).snd = 0 :=
-    snd_of_isJet_away_eq_zero hW hτ (hA a)
+    snd_of_isJet_away_eq_zero hW hb hτ (hA a)
   have θ_eq : θ = ofHom ((inlHom ℂ ℂ).comp ((fstHom ℂ ℂ ℂ).toRingHom.comp θ.hom)) :=
     hom_ext (eq_inl_comp_fst_of_formallyUnramified θ.hom θ_snd)
   rw [← hτ.fst_comp]
@@ -298,6 +291,7 @@ lemma New.Variety.eq_zero_of_eventually_ofSection_eq_zero {R : Type*} [CommRing 
     [FormallyUnramified (MvPolynomial (Fin d) R) (Away f)]
     {φ : (Fin d → ℂ) → (Spec (of ℂ) ⟶ X)} {b : Fin d → ℂ} {u : R →+* ℂ}
     {Z : (Fin d → ℂ) → Fin d → ℂ} (hW : IsAffineOpen W) (h_imm : IsHolomorphicImmersionAt φ b)
+    (hb : LandsIn (φ b) W)
     (hb_f : LandsIn (φ b) (specMap (algebraMap Γ(X, W) (Away f)) ≫ hW.fromSpec).opensRange)
     (hu : Function.Injective u) (hZ : AnalyticAt ℂ Z b)
     (h_eval : ∀ P : MvPolynomial (Fin d) R,
@@ -310,7 +304,7 @@ lemma New.Variety.eq_zero_of_eventually_ofSection_eq_zero {R : Type*} [CommRing 
     Q = 0 := by
   -- The derivative of `Z` is injective, hence onto, so `Z` is a submersion at `b`.
   have Z_imm (v : Fin d → ℂ) (hv : fderiv ℂ Z b v = 0) : v = 0 := by
-    refine eq_zero_of_fderiv_ofSection_eq_zero hW h_imm hb_f
+    refine eq_zero_of_fderiv_ofSection_eq_zero hW h_imm hb hb_f
       fun P : MvPolynomial (Fin d) R ↦ ?_
     rw [(h_eval P).fderiv_eq, fderiv_comp b
       (AnalyticOnNhd.eval_mvPolynomial _ _ ⟨⟩).differentiableAt hZ.differentiableAt]
@@ -379,7 +373,7 @@ lemma eq_zero_of_ofSection_eq_zero [Algebra (MvPolynomial (Fin d) R) Γ(X, W)] {
     (φ_hol (isRegularOn_ofSection 0) hb).1
   have Z_an : AnalyticAt ℂ (fun (w : Fin d → ℂ) i ↦ PointFn.ofSection (z i) (of ℂ) (φ w)) b :=
     .pi fun i ↦ (φ_hol (isRegularOn_ofSection (z i)) hb).2
-  refine eq_zero_of_eventually_ofSection_eq_zero hW h_imm hb_f hu Z_an
+  refine eq_zero_of_eventually_ofSection_eq_zero hW h_imm hb hb_f hu Z_an
     (fun P ↦ by simpa only [hz] using ofSection_eval₂Hom_eventuallyEq hW hρ hs h_near z P) ?_
   filter_upwards [h_spec] with w hspec
   exact ofSection_eq_zero_of_specializes hspec hQ
@@ -496,7 +490,7 @@ lemma New.Variety.exists_landsIn_smoothOfRelativeDimension {d : ℕ} {X : Scheme
   -- In an affine chart `Spec B`, `d` functions `z` give a map to affine `d`-space over `R` that is
   -- unramified at the closed point of the arc. On the family `φ` it is a submersion at `w₀`, hence
   -- it is dominant, hence étale near the arc because `R` is normal.
-  obtain ⟨W, hW, arc_W⟩ := exists_isAffineOpen_landsIn arc
+  obtain ⟨W, hW, _⟩ := exists_isAffineOpen_landsIn arc
   let B : CommRingCat := Γ(X, W)
   -- On the chart, `s` and the arc are given by ring maps `ρ : R ⟶ B` and `α : B ⟶ V`.
   obtain ⟨ρ, hρ⟩ : ∃ ρ : R ⟶ B, Spec.map ρ = hW.fromSpec ≫ s := map_surjective _
