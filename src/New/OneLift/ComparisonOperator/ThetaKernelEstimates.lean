@@ -789,7 +789,8 @@ lemma eight_mul_card_sq_lt : 8 * card n ^ 2 < 10 * card n ^ 3 := by
 
 variable [DecidableEq n]
 
-/-- In rank `1 ≤ n ≤ t = D.t` let the order `o` put the signs `+1` first, and let the weight `v` be
+omit [Nonempty n] in
+/-- For rank `n ≤ t = D.t` let the order `o` put the signs `+1` first, and let the weight `v` be
 dominant within each sign block, with gap `300 n_*` between the blocks, `n_* = nStar D`. Let
 `2 ρ = twoRho (-o) ⊤`, with entries `#{j | o i < o j} - #{j | o j < o i}`. Then `l = 2 v + 2 ρ` is a
 doubled Harish-Chandra parameter of gap `500 n³ + 8 n_*`, and its discrete series coefficient
@@ -801,7 +802,7 @@ lemma hasLargeGap_and_dsCoeff_eq_holMinors (h_rank : card n ≤ D.t) (ho : IsPos
     l.HasLargeGap (8 * nStar D) ∧ ∀ g : USign s, l.dsCoeff g = holMinors s v g := by
   have hgap : 500 * card n ^ 3 + 8 * nStar D + card n + 1 < 300 * nStar D := by
     linarith [two_mul_card_pow_three_le_nStar h_rank, Nat.le_self_pow three_ne_zero (card n),
-      Fintype.card_pos (α := n)]
+      D.nStar_pos]
   exact dsCoeff_eq_holMinors ho (8 * nStar D) (300 * nStar D) v hv_dom hv_gap hgap
 
 /-- Let `D` be admissible data, `b = D.b`, `t = D.t`, and let the rank satisfy `1 ≤ n ≤ t`. For an
@@ -842,6 +843,7 @@ omit [Nonempty n] [DecidableEq n] in
 private noncomputable abbrev holMinorsNormSq (s : n → ℤˣ) (u : D.Φ → n → ℤ) : ℝ :=
   ∫ h : GInf D.E s, ‖holMinorsPi s u h‖ ^ 2
 
+omit [Nonempty n] in
 /-- Placewise Harish-Chandra parameters `holMinorsParam s o (u τ)` have large gap `8 * nStar D` and
 their discrete series coefficients agree with `holMinors s (u τ)`. -/
 private lemma hasLargeGap_and_dsCoeff_eq_holMinors_pi (h_rank : card n ≤ D.t)
