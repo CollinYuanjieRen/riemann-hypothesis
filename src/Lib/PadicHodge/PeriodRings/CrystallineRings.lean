@@ -542,13 +542,14 @@ lemma BPlus.exists_p_pow_mul_eq_amax : ∃ (m : ℕ) (b : Amax), p ^ m * y = (b 
   rw [mul_comm, ← map_natCast (algebraMap Amax BPlus) p]
   exact hb
 
-/-- `τ = [ε^(1/p)] - 1` divides `ξ - p`: each of the `p` terms `[ε^(1/p)] ^ i` of `ξ` is congruent
-to `1` modulo `τ`. -/
+/-- Each power of `x` contributes `1` modulo `x - 1`. -/
+lemma sub_one_dvd_geom_sum_sub (x : Ainf) (m : ℕ) : x - 1 ∣ ∑ i ∈ Finset.range m, x ^ i - m := by
+  simpa using (Finset.range m).dvd_sum fun i _ ↦ sub_one_dvd_pow_sub_one x i
+
+/-- The geometric sum for `ξ` gives `ξ ≡ p` modulo `τ = [ε^(1/p)] - 1`. -/
 lemma tau_dvd_xi_sub_p : tau ∣ xi - p := by
-  have h_sum : xi - p = ∑ i ∈ Finset.range p, (WittVector.teichmuller p epsRoot ^ i - 1) := by
-    simp [xi_eq_sum]
-  rw [h_sum, tau]
-  exact Finset.dvd_sum fun i _ ↦ sub_one_dvd_pow_sub_one _ i
+  rw [xi_eq_sum, tau]
+  exact sub_one_dvd_geom_sum_sub _ _
 
 /-- `τ` divides `ξ - p * b` for some `b` in `A_inf` (namely `b = 1`): `ξ` lies in the ideal
 `(p, τ)`. -/

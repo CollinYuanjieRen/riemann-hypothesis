@@ -371,7 +371,7 @@ The heads of these files give an overview of a theory: `Lib/ClassField/Global/Ar
 **Congruences to first order**
 
 - `New/Congruences/FirstOrder/RibetMethod` (433): Amitsur's formula and Ribet's method for matrices over an algebra
-- `New/Congruences/FirstOrder/FittingBlock` (526): Modules of functions, Fitting ideals and trace ideals for Ribet's method
+- `New/Congruences/FirstOrder/FittingBlock` (473): Modules of functions, Fitting ideals and trace ideals for Ribet's method
 - `New/Congruences/FirstOrder/RibetMatrices` (691): Tied rows and the matrices of Ribet's method to first order
 - `New/Congruences/FirstOrder/RibetLemma` (476): Ribet's method to first order over a discrete valuation ring
 - `New/Congruences/FirstOrder/OnePrime` (551): Norms, logarithms and first-order deformations of the norm
@@ -479,7 +479,7 @@ The heads of these files give an overview of a theory: `Lib/ClassField/Global/Ar
 **Hecke**: Hecke operators and class sums
 
 - `Lib/Adelic/Hecke/Basic` (241): Level spaces, Hecke operators, stabilisers and class sums
-- `Lib/Adelic/Hecke/ClassSums` (482): Class sums as integrals over Γ\G, orbit unfolding and means over compact subgroups
+- `Lib/Adelic/Hecke/ClassSums` (417): Class sums as integrals over Γ\G, orbit unfolding and means over compact subgroups
 
 **QuotientMeasure**: Measures on quotients and unfolding
 
