@@ -255,7 +255,7 @@ lemma isIntegralOff_weylElem_mul {c c' : S.Classes} {σ : S.G E} {p : ℕ → E�
     (h_off : S.IsIntegralOff T (S.translateByClassReps c c' σ)) :
     S.IsIntegralOff T (S.translateByClassReps c c' (weylElem 𝔰.ϱ p * σ)) := by
   rw [translateByClassReps_weylElem_mul]
-  refine mul_mem (weylOn_mem_intGL S.isUnimodular_latticeMiddle.splitGram fun a ha ↦ ?_) h_off
+  refine mul_mem (weylOn_mem_intGL fun a ha ↦ ?_) h_off
   rw [Ring.inverse_unit]
   exact hp a ha
 
