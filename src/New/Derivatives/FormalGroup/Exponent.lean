@@ -165,11 +165,16 @@ variable [PadicPlace p]
 /-- Let `d ≡ 7` mod `8` be a prime and `p` a prime with Legendre symbol `chiK d p = (p / d) ≠ 1`.
 The numbers `π_p = piPrime d p`, `q_p = primeNorm d p`, `i₀ = leastFlatDegree d p` are `√-d`, `p`,
 `2` if `p = d`, and `p`, `p²`, `p + 1` if `p` is inert; `π_p` is read in `ℂ_p` by the embedding `ιₚ`
-that `PadicPlace p` fixes. If `ϖ ≠ 0` and `‖ϖ‖ ^ (q_p - 1) = ‖π_p‖`, then `π_p ϖ ^ i₀ / (q_p c_ϖ)`
-has norm one. -/
-lemma norm_piPrime_mul_pow_leastFlatDegree_div {ϖ : ℂ_[p]} (hϖ0 : ϖ ≠ 0)
+that `PadicPlace p` fixes. If `‖ϖ‖ ^ (q_p - 1) = ‖π_p‖`, then `π_p ϖ ^ i₀ / (q_p c_ϖ)` has
+norm one. -/
+lemma norm_piPrime_mul_pow_leastFlatDegree_div {ϖ : ℂ_[p]}
     (hϖ : ‖ϖ‖ ^ (primeNorm d p - 1) = ‖ιₚ (piPrime d p)‖) :
     ‖ιₚ (piPrime d p) * ϖ ^ leastFlatDegree d p / (primeNorm d p * (ϖ ^ (p + 1) / p))‖ = 1 := by
+  have hϖ0 : ϖ ≠ 0 := by
+    rintro rfl
+    have h_exp : primeNorm d p - 1 ≠ 0 := (Nat.sub_pos_of_lt (one_lt_primeNorm d p)).ne'
+    have hπ : ‖ιₚ (piPrime d p)‖ ≠ 0 := by simp [piPrime_ne_zero]
+    exact hπ (by simpa [h_exp] using hϖ.symm)
   have hp0 : (p : ℂ_[p]) ≠ 0 := Nat.cast_ne_zero.2 (Fact.out : p.Prime).ne_zero
   rcases ramified_or_inert hp with ⟨hd, hq⟩ | ⟨hpd_ne, -, hq⟩
   · have h_norm : ‖ιₚ (piPrime d p)‖ = ‖ϖ ^ (p - 1)‖ := by rw [norm_pow, ← hϖ, hq]
@@ -371,10 +376,9 @@ lemma exists_functional_equation_exponentSeries
   set q : ℕ := primeNorm d p
   set i : ℕ := leastFlatDegree d p
   have hq0 : (q : ℂ_[p]) ≠ 0 := Nat.cast_ne_zero.2 (one_lt_primeNorm d p).ne_bot
-  have hϖ0 : ϖ ≠ 0 := ne_zero_of_norm_eq_rpow hϖ
   have hϖπ : ‖ϖ‖ ^ (q - 1) = ‖π‖ := by rw [hϖ, norm_piPrime_eq_rpow_pow]
   let u : ℂ_[p] := -(π * ϖ ^ i / (q * (ϖ ^ (p + 1) / p)))
-  have hu : ‖u‖ = 1 := (norm_neg _).trans (norm_piPrime_mul_pow_leastFlatDegree_div hp hϖ0 hϖπ)
+  have hu : ‖u‖ = 1 := (norm_neg _).trans (norm_piPrime_mul_pow_leastFlatDegree_div hp hϖπ)
   refine ⟨⟨u, hu.le⟩ * l, fun n ↦ ?_⟩
   have h_scaled_coeff : q * coeff n (rescale ϖ C.negLogThetaPart) -
       π ^ n * coeff n (rescale ϖ C.negLogThetaPart) =
