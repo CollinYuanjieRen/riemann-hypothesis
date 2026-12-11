@@ -60,7 +60,7 @@ private lemma exists_E_dvd_xi_sub_p_mul : ∃ b : Ainf, c.E.val ∣ xi - p * b :
 `Ainf`. -/
 lemma tau_dvd_of_dvd_E_pow_mul {h : ℕ} {a : Ainf}
     (h_dvd : ainfToBPlus tau ∣ ainfToBPlus (c.E ^ h * a)) : tau ∣ a :=
-  c.dvd_of_dvd_E_pow_mul not_p_dvd_tau exists_tau_dvd_xi_sub_p_mul theta_tau_ne_zero h_dvd
+  c.dvd_of_dvd_E_pow_mul exists_tau_dvd_xi_sub_p_mul theta_tau_ne_zero h_dvd
 
 /-- Let `tau` be the element τ = [ε^{1/p}] − 1 of `Ainf` = W(O^♭), the Witt vectors of the tilt of
 O_{C_p}. Let `c` be a chart, with the image `c.S` of Λ⟦X⟧ in `Ainf`, and let `c.E` be its element
