@@ -277,7 +277,8 @@ lemma map_mem_standardData {T : 𝒮 V →L[ℂ] 𝒮 V}
     (hT : ∀ x ∈ integralAfter δ fun w : FinPlace (P.E s) ↦ ↑p ∈ w.asIdeal,
       T (V.finHeisenbergOp x (intVacuum V)) ∈ standardData V δ)
     (hf : f ∈ standardData V δ) : T f ∈ standardData V δ := by
-  refine (span_le (p := (standardData V δ).comap (T.toLinearMap.restrictScalars embValRing))).2 ?_ hf
+  refine (span_le (p := (standardData V δ).comap (T.toLinearMap.restrictScalars embValRing))).2
+    ?_ hf
   rintro _ ⟨x, hx, rfl⟩
   exact hT x hx
 
