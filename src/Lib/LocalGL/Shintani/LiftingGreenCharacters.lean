@@ -667,6 +667,7 @@ lemma hasFixedField_iff_ne_one {σ : Gal(k'/k)} : HasFixedField k σ ↔ σ ≠ 
     _ ↔ fixed < ⊤ := (isSimpleOrder_of_finrank_prime k k' hp).lt_top_iff_eq_bot.symm
     _ ↔ σ ≠ 1 := by simp [h_fixed, lt_top_iff_ne_top, SetLike.ext_iff, DFunLike.ext_iff]
 
+omit [Finite k] in
 /-- Let `k'/k` have prime degree, and let the class functions `Φ` and `Ψ` on
 `GL n k' ⋊ Gal(k'/k)` descend to `F` and `G`. Then `#Gal(k'/k)` times the inner product of `Φ` and
 `Ψ` is the inner product of their restrictions to `GL n k'`, plus `#Gal(k'/k) - 1` times the inner
@@ -676,6 +677,7 @@ lemma DescendsTo.card_mul_classInner {F G : Hall k} {Φ Ψ : GalSemidirect k k' 
     (hΦF : DescendsTo Φ F) (hΨG : DescendsTo Ψ G) :
     Nat.card Gal(k'/k) * classInner Φ Ψ =
       classInner (Φ ∘ inl) (Ψ ∘ inl) + (Nat.card Gal(k'/k) - 1) * rankInner (Nat.card n) F G := by
+  let : Finite k := Finite.of_injective (algebraMap k k') (algebraMap k k').injective
   classical
   -- Split the mean over the cosets of `GL n k'`. The coset of `1` gives the inner product of the
   -- restrictions. Each `σ ≠ 1` has fixed field `k`, so by
