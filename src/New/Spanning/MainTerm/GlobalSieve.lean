@@ -5,15 +5,14 @@ public import New.Spanning.MainTerm.OneSidedPoisson
 import New.Spanning.RemainingTerms.Box
 
 /-!
-# One-sided Poisson summation, sums over frequencies, and the sieve over all places
+# The sieve over all places
 
 The sieve over the infinite places of the CM field `E` and a finite set `T` of finite places, which
-bounds the main term.
+bounds the main term. The one-sided Poisson summation step (`New.Filling.charOnPlaces`,
+`New.Filling.globalChar`, `New.Filling.sum_frequencies_le`, and
+`New.Filling.sum_ratPoint_le_mul_add_integral_of_fourier_le`) lives in
+`New.Spanning.MainTerm.OneSidedPoisson` and is re-exported here.
 
-* `New.Filling.charOnPlaces`, `New.Filling.globalChar`: the character of the product of the
-  completions at `T`, and its product with the characters at the infinite places.
-* `New.Filling.sum_ratPoint_le_mul_add_integral_of_fourier_le`: one-sided Poisson summation over the
-  infinite places and `T`, at rational points integral off `T`.
 * `New.Filling.entryDensity`, `New.Filling.densitySum`: the sum of densities at a common next entry,
   and the sums of densities in which the first `i` entries are summed over `A`.
 * `New.Filling.densitySum_succ_le_mul_densitySum_add`: each sum of densities is bounded by the one
@@ -22,8 +21,7 @@ bounds the main term.
 * `New.Filling.sieve`: the sieve for the product of one system for each infinite place and one
   system at `T`, read at rational points (`New.Filling.ratPoint`).
 
-Conventions: `𝔰.k` and `𝔰.n = 𝔰.ϱ + 1` are parameters of the shape `𝔰`; in
-`New.Filling.frequency_term_le` and `New.Filling.sum_frequencies_le`, `k` is any natural number.
+Conventions: `𝔰.k` and `𝔰.n = 𝔰.ϱ + 1` are parameters of the shape `𝔰`.
 `Φ v` is the chosen embedding of `E` at the infinite place `v`.
 
 Notions from other files:
