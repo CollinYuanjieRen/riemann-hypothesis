@@ -387,6 +387,14 @@ lemma IsIntMatrix.mul {N : Matrix n l A} (hM : IsIntMatrix R M) (hN : IsIntMatri
     IsIntMatrix R (M * N) :=
   fun i j ↦ R.sum_mem fun k _ ↦ R.mul_mem (hM i k) (hN k j)
 
+/-- Right multiplication by an integral matrix with an integral right inverse preserves and
+reflects integrality. -/
+lemma IsIntMatrix.mul_right_iff [Fintype l] [DecidableEq n] {P : Matrix n l A} {Q : Matrix l n A}
+    (hP : IsIntMatrix R P) (hQ : IsIntMatrix R Q) (hPQ : P * Q = 1) (M : Matrix m n A) :
+    IsIntMatrix R (M * P) ↔ IsIntMatrix R M := by
+  refine ⟨fun h ↦ ?_, fun h ↦ h.mul hP⟩
+  simpa only [Matrix.mul_assoc, hPQ, Matrix.mul_one] using h.mul hQ
+
 variable [DecidableEq n] (R M) (g : Aˣ) [StarRing A] [TopologicalSpace A]
 
 /-- The subring R is stable under the involution of A. -/
