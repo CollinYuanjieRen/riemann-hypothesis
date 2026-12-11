@@ -269,7 +269,7 @@ private lemma inv_cardStabilizerOnOrbit_doubleCoset_mk (Γ U : Subgroup G) (g : 
       (Nat.card (classAut Γ U g) : ℚ)⁻¹ := by
   simp only [TauCeti.cardStabilizerOnOrbit_doubleCosetQuotientEquivOrbitRelQuotient_mk,
     TauCeti.natCard_mackeySubgroup_inv_subgroupOf]
-  rw [show classAut Γ U g = TauCeti.mackeySubgroup g U Γ from Subgroup.ext (by simp)]
+  rw [classAut_eq_mackeySubgroup]
 
 omit [TopologicalSpace G] [IsTopologicalGroup G] in
 /-- Summing `(cardStabilizerOnOrbit q)⁻¹ • value (π q)` over the `L`-orbits on `G ⧸ Γ` groups by
@@ -487,9 +487,6 @@ lemma classSum_ite_card_classAut {G : Type*} [Group G] [TopologicalSpace G] {Γ 
   rw [classSum, finsum_eq_single _ (DoubleCoset.mk Γ K g₀) fun c hc ↦ by simp [out_eq', hc],
     out_eq', ite_eq_left rfl, Rat.smul_def, Rat.cast_inv, Rat.cast_natCast,
     inv_mul_cancel₀ (Nat.cast_ne_zero.2 Nat.card_pos.ne')]
-
-private lemma classAut_eq_mackeySubgroup {G : Type*} [Group G] (Γ K : Subgroup G) (g : G) :
-    classAut Γ K g = TauCeti.mackeySubgroup g K Γ := Subgroup.ext (by simp)
 
 private lemma doubleCosetClassSum_eq_classSum {G W : Type*} [Group G] [AddCommGroup W]
     [Module ℚ W] (Γ K : Subgroup G) (f : G → W) :
