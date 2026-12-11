@@ -495,6 +495,7 @@ lemma exists_norm_char_semidirect {S : Type*} [Monoid S] (α : Gal(k'/k) →* Mu
   have h_pow (i : ℕ) : ∏ l ∈ range i, ν ((α σ ^ l) s.left) = ν (s ^ i).left := by
     subst hs
     refine prod_range_induction _ (fun j ↦ ν (s ^ j).left) (by simp) i fun j _ ↦ ?_
+    -- The Galois part of `s ^ j` is the `j`-th power of that of `s`.
     have h_right : (s ^ j).right = s.right ^ j := map_pow rightHom s j
     simp [pow_succ, h_right]
   -- As `σ` generates the Galois group, `l ↦ σ ^ l` maps `range (orderOf σ)` bijectively onto it.
