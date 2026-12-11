@@ -49,6 +49,8 @@ Archive of Formal Proofs 2024.
 
 open Finset DirichletCharacter Matrix Nat Polynomial Complex NeZero ZMod Real
 
+/-- If `a ≡ 1 [MOD b]`, then `a` and `b` are coprime, used in `voronoi_congruence` and
+`sum_commutatorLog_eq_of_isJacobiFamily`. -/
 lemma Nat.ModEq.coprime_of_modEq_one {a b : ℕ} (h : a ≡ 1 [MOD b]) : a.Coprime b := by
   simpa using h.gcd_eq
 
