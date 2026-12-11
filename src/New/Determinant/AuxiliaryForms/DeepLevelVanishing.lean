@@ -441,8 +441,8 @@ lemma norm_realConv_translatedCoeff_le
         vol * sliceConst A α ω * S * (10 / m) := by
     rw [← poincare_period_translatedCoeff_eq_zero h_gap' h_orth x α]
     exact norm_poincare_period_sub_le hy hS Fact.out hy_level h_size.pow_le_norm_gridLevelGen
-      h_size.dim_le
-      h_size.rank_sq_lt h_gap' (by positivity) x h_large (h_size.places_le.trans h_size.beta_le_m)
+      h_size.dim_le h_size.rank_sq_lt h_gap' x h_large
+      (h_size.places_le.trans h_size.beta_le_m)
       (by linarith) ω α
   -- The positive volume `vol` of the level cancels.
   simpa [vol, measureReal_pos_of_isLevel, abs_of_pos, mul_assoc] using key
