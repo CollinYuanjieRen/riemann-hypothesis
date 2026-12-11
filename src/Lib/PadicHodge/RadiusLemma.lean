@@ -533,11 +533,7 @@ coordinate (`c.FixesThetaZ`), and let `tz = [ε]z`. Let Z be a matrix over `S_B`
 with Z′Z = E^h and tZ = ZG for some G over `A_inf`, and let 3e ≤ p^l and b ∈ ℕ. Then there are V
 invertible over `New.Period.Amax` and C over B⁺ with `IsRadiusFactorization`: C is fixed by every g
 that fixes Λ, φ^l(Z) = φ^l(E)^b·C·V, and, whenever e·A ≤ p^l·δ, the y with Vy natural modulo E^A
-span at least `p^{4δ}S^d`.
-
-References:
-{cite "kisin2006"}[Kisin, _Crystalline representations and F-crystals_ (Lemma (1.2.6))];
-{cite "kisin2008"}[Kisin, _Potentially semi-stable deformation rings_ (Lemma (2.2))]. -/
+span at least `p^{4δ}S^d`. -/
 lemma radius_lemma (ht_fixes : c.FixesThetaZ t)
     (ht_z : t • c.z.val = teichmuller p epsTilt * c.z.val) {Z Z' : Matrix d d BPlus}
     {h : ℕ} (hZ : ∀ i j : d, Z i j ∈ c.bicommutant) (hZ' : Z' * Z = c.E ^ h • 1)
