@@ -409,17 +409,25 @@ lemma New.ThetaObject.TorusModel.mem_map_span_of_periodic
 
 end
 
+/-- The pullback along multiplication by `c` is invariant under translation by a
+`c`-torsion section. -/
+lemma New.ThetaObject.pull_nsmul_eq_pull_translation {R : Type} [CommRing R]
+    (x : ThetaObject X (Spec (CommRingCat.of R))) {c : ℕ}
+    (z : 𝟙_ (Over (Spec (CommRingCat.of R))) ⟶ x.groupScheme) (hz : c • z = 0) :
+    x.lineBundle.pull (c • 𝟙 x.groupScheme).left =
+      (x.lineBundle.pull (c • 𝟙 x.groupScheme).left).pull (translation z).left := by
+  simp [← pull_comp _, ← comp_nsmul _, hz, ← Over.comp_left, comp_nsmul]
+
 /-- Let `a` model `y` over `O` on a complex torus, `c ≠ 0`, `F` an enumeration of the sections
-`z` with `c • z = 0`, and `M = [c]^* N` (`N = y.lineBundle`), which `h_transl` identifies with its
-pull-backs along the translations by these sections. The trace of a section of `M`, the sum of these
+`z` with `c • z = 0`, and `M = [c]^* N` (`N = y.lineBundle`), which is invariant under
+translation by these sections. The trace of a section of `M`, the sum of these
 pull-backs, is the pull-back along `[c]` of an `O`-linear combination of the coordinates of `N`. -/
 lemma New.ThetaObject.TorusModel.sum_pullSections_translation_mem_map_span
     (a : y.TorusModel Y) {c : ℕ} (hc0 : c ≠ 0) {n : ℕ}
     (F : Fin n ≃ {z : 𝟙_ (Over (Spec (CommRingCat.of O))) ⟶ y.groupScheme // c • z = 0})
-    (h_transl : ∀ i : Fin n, y.lineBundle.pull (c • 𝟙 y.groupScheme).left =
-      (y.lineBundle.pull (c • 𝟙 y.groupScheme).left).pull (translation (F i).val).left)
     (s : (y.lineBundle.pull (c • 𝟙 y.groupScheme).left).H0 O) :
-    (∑ i : Fin n, pullSections (RingHom.id O) (by simp) (h_transl i)) s ∈
+    (∑ i : Fin n, pullSections (RingHom.id O) (by simp)
+        (y.pull_nsmul_eq_pull_translation (F i).val (F i).prop)) s ∈
       Submodule.map (pullSections (RingHom.id O) (by simp) rfl)
         (span O (range (coordSection y.isProjEmbedding.isLinearSystem))) := by
   -- The trace is periodic along `z ↦ expMap (z / c)`: adding a period `l` there adds the
@@ -543,14 +551,14 @@ lemma New.ThetaObject.TorusModel.span_coordSection_eq_top_of_isPullbackAlong
   have h_transl {R : Type} [CommRing R] {x : ThetaObject X (Spec (CommRingCat.of R))}
       (j : (𝟙_ _ ⟶ y.groupScheme) →+ (𝟙_ _ ⟶ x.groupScheme)) (i : Fin (Nat.card Tors)) :
       M x = (M x).pull (translation (j (F i).val)).left := by
-    simp [M, ← pull_comp _, ← comp_nsmul _, (F i).prop, ← Over.comp_left, comp_nsmul, ← map_nsmul]
+    exact x.pull_nsmul_eq_pull_translation (j (F i).val) (by simp [← map_nsmul, (F i).prop])
   let trace {R : Type} [CommRing R] {x : ThetaObject X (Spec (CommRingCat.of R))}
       (j : (𝟙_ _ ⟶ y.groupScheme) →+ (𝟙_ _ ⟶ x.groupScheme)) : (M x).H0 R →ₗ[R] (M x).H0 R :=
     ∑ i, pullSections (.id R) (by simp) (h_transl j i)
   -- Over `O`, a trace lies in `S y`; base change along `hx.schemeMap` maps `S y` into `S x` and
   -- commutes with the trace.
   have h_trace (s : (M y).H0 O) : trace (AddMonoidHom.id _) s ∈ S y :=
-    a.sum_pullSections_translation_mem_map_span hc0 F (h_transl (AddMonoidHom.id _)) s
+    a.sum_pullSections_translation_mem_map_span hc0 F s
   have hQS : S y ≤ comap Q (S x) := by
     refine (map_span_le ..).mpr (forall_mem_range.mpr fun j ↦
       ⟨coordSection x.isProjEmbedding.isLinearSystem j, subset_span ⟨j, rfl⟩, ?_⟩)
