@@ -102,6 +102,14 @@ private lemma map_functionModule_eq_formsMod {O R G n ι : Type} [CommRing O] [C
     cases u
     rfl
 
+/-- An injective linear map reflects the elements killed by a scalar. -/
+private lemma comap_torsionBy {R M P : Type*} [CommRing R] [AddCommGroup M]
+    [Module R M] [AddCommGroup P] [Module R P] (f : M →ₗ[R] P) (hf : Function.Injective f) (r : R) :
+    (torsionBy R P r).comap f = torsionBy R M r := by
+  ext x
+  change r • f x = 0 ↔ r • x = 0
+  rw [← map_smul, map_eq_zero_iff f hf]
+
 /-- A change of coefficient coordinates preserves the triangle inequalities and their two
 quotient lengths. -/
 private lemma triangleCost_of_map_equiv {O G J : Type} {B B' : Type*} [CommRing O] [LinearOrder J]
@@ -114,16 +122,11 @@ private lemma triangleCost_of_map_equiv {O G J : Type} {B B' : Type*} [CommRing 
   have hvan : (pi A (⊥ : G → Submodule O B')).comap f = pi A (fun _ ↦ ⊥) := by
     ext c
     simp [Submodule.mem_pi, f, LinearMap.compLeft]
-  have htor : (torsionBy O (G → B') C).comap f = torsionBy O (G → B) C := by
-    ext c
-    change C • f c = 0 ↔ C • c = 0
-    rw [← map_smul, map_eq_zero_iff f e.injective.comp_left]
   refine Submodule.hasTriangleCost_iff.mpr ⟨A, ?_, ?_⟩
   · intro j hj c hc hτ hφ
     apply e.injective
     rw [map_smul, map_smul]
-    have hv : c ∈ (pi A (⊥ : G → Submodule O B')).comap f := hvan.symm ▸ hc.2
-    exact htri j hj (f c) ⟨mem_map_of_mem (f := f) hc.1, hv⟩
+    exact htri j hj (f c) ⟨mem_map_of_mem (f := f) hc.1, hvan.ge hc.2⟩
       fun i hi ↦ ⟨congrArg e (hτ i hi), fun hI ↦ congrArg e (hφ i hI hi)⟩
   · intro S hS hτ hφ
     have hSf : S.map f ≤ Z.map f ⊓ pi A ⊥ :=
@@ -134,14 +137,9 @@ private lemma triangleCost_of_map_equiv {O G J : Type} {B B' : Type*} [CommRing 
       exact ⟨fun j ↦ ⟨e.map_eq_zero_iff.mpr (hτ d hd j).1,
         e.map_eq_zero_iff.mpr (hτ d hd j).2⟩,
         fun j hj ↦ congrArg e (hφ d hd j hj)⟩
-    rw [← relLength_comap Z f, ← relLength_comap S f, hvan, htor] at bound
-    have sub_torsion : (torsionBy O (G → B) C).submoduleOf S = torsionBy O S C := by
-      ext c
-      change C • (c : G → B) = 0 ↔ C • c = 0
-      exact ⟨fun h ↦ Subtype.ext h, fun h ↦ congrArg Subtype.val h⟩
-    unfold relLength at bound
-    rw [sub_torsion] at bound
-    exact bound
+    rw [← relLength_comap Z f, ← relLength_comap S f, hvan,
+      comap_torsionBy f e.injective.comp_left C] at bound
+    rwa [← comap_torsionBy S.subtype S.subtype_injective C]
 
 /-- Let `O` be a discrete valuation ring, `R` the polynomial ring over `O` in the variables `X j`,
 let `Φ : O^n → R^s` and put `y g = Φ (z g)`. Suppose `p ≠ 0` and `Φ (p • O^n) ⊆ N`. Suppose that
