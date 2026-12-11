@@ -467,13 +467,11 @@ lemma exists_adic_extension (I : Ideal S) [IsAdicComplete I C] (β : F →ₗ[S]
     exact calc
       g (a n) ≡ g (a (n + n)) [SMOD I ^ n • ⊤] := (a.map I g).property le_add_self
       _ ≡ 0 [SMOD I ^ n • ⊤] := zero.2 (Submodule.mem_comap.1 (h_cont n hβ))
-  -- `e` identifies the completion of `M` with a quotient of that of `F`; `G` is the induced map.
-  let e : (AdicCompletion I F ⧸ LinearMap.ker (AdicCompletion.map I β)) ≃ₗ[AdicCompletion I S]
-      AdicCompletion I M := LinearMap.quotKerEquivOfSurjective _ hsurj
+  -- Descend the completed map of `g` along the surjection on completions.
   let G : AdicCompletion I M →ₗ[AdicCompletion I S] AdicCompletion I C :=
-    liftQ _ (AdicCompletion.map I g) hker ∘ₗ e.symm.toLinearMap
+    (AdicCompletion.map I β).liftOfSurjective hsurj ⟨AdicCompletion.map I g, hker⟩
   exact ⟨(ofLinearEquiv I C).symm.toLinearMap ∘ₗ G.restrictScalars S ∘ₗ of I M, fun _ ↦ by
-    simp [G, e, ← map_of, LinearEquiv.symm_apply_eq]⟩
+    simp [G, ← map_of, LinearEquiv.symm_apply_eq]⟩
 
 /-- An element lies in `(a, b) M` if and only if it has the form `a • u + b • v`. -/
 lemma mem_span_pair_smul_top {a b : S} {x : M} :
