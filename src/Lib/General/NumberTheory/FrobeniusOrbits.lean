@@ -196,12 +196,14 @@ private lemma minimalPeriod_frobenius_of_root :
 
 end RootPeriod
 
+omit [Finite k] in
 /-- If `P` over `k` and `Q` over a finite extension `k'` are irreducible with a common root,
 the degree of `Q` is the degree of `P` divided by its gcd with `[k' : k]`. -/
 lemma natDegree_eq_div_gcd_of_common_root (k' : Type*) [Field k'] [Finite k'] [Algebra k k']
     [Algebra k' K] {P : k[X]} {Q : k'[X]} (hP : Irreducible P) (hQ : Irreducible Q)
     {x : K} (hxP : aeval x P = 0) (hxQ : aeval x Q = 0) :
     Q.natDegree = P.natDegree / Nat.gcd P.natDegree (Module.finrank k k') := by
+  let : Finite k := Finite.of_injective _ (algebraMap k k').injective
   have h_iterate :
       (fun y : K ↦ y ^ Nat.card k)^[Module.finrank k k'] = fun y ↦ y ^ Nat.card k' := by
     funext y
