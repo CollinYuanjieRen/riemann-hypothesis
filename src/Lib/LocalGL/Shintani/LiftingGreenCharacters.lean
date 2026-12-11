@@ -156,12 +156,13 @@ variable {k L K : Type*} {r : ℕ}
   [Algebra k L] [Field K] [Algebra k K] [Algebra k' K] [IsScalarTower k k' K]
   (T : MulChar K ℂ) {P : k[X]} {x : K}
 
-omit [IsScalarTower k k' K] in
+omit [Finite k] [IsScalarTower k k' K] in
 /-- Let irreducible polynomials `S` over `k'` and `P` over `k` have a common root `z`. Then
 `deg S ∣ n ↔ deg P ∣ [k' : k] * n`, as both sides say that `z ^ |k'| ^ n = z`. -/
 lemma natDegree_dvd_iff_of_common_root (hP : Irreducible P) {S : k'[X]} (hS : Irreducible S)
     {z : K} (hzS : Polynomial.aeval z S = 0) (hzP : Polynomial.aeval z P = 0) (n : ℕ) :
     S.natDegree ∣ n ↔ P.natDegree ∣ finrank k k' * n := by
+  let : Finite k := Finite.of_injective (algebraMap k k') (algebraMap k k').injective
   rw [← root_pow_card_pow_eq_self_iff hS hzS, ← root_pow_card_pow_eq_self_iff hP hzP, Nat.pow_mul,
     ← natCard_eq_pow_finrank (K := k) (V := k')]
 
