@@ -249,7 +249,7 @@ lemma exists_norm_fourier_coherent_le {d : EuclideanSpace ℂ p → ℂ} (d_smoo
               d x * (realHeisenbergOp (A x y) vacVector : fockSpace ε') w)
             b‖ ≤
         C * (1 + ‖y‖) ^ (2 * M + n) := by
-  obtain ⟨B, B_pos, hB⟩ := (d_supp.image hA.continuous).isBounded.exists_pos_norm_le
+  obtain ⟨B, -, hB⟩ := (d_supp.image hA.continuous).isBounded.exists_pos_norm_le
   -- The coherent state at `A x y` takes the value `exp (q ((y, w), x))` at `w`.
   obtain ⟨q, exp_q, q_smooth, q_homog⟩ := exists_smooth_exponent_coherent (ε' := ε') hA
   -- Non-stationary phase, for the functions `d x * exp (q (s, x) / a)`.
