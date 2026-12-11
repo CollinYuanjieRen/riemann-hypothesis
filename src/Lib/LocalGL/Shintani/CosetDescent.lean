@@ -195,6 +195,7 @@ private lemma moebius_add_one_sub_constOne_pow_succ_mul (N : ℕ) :
 
 /-! ### First properties and examples of lifts -/
 
+omit [Finite k₀] in
 /-- Let σ have fixed field k₀. Then the matrices γ in GL_n(k₀) have (a) a natural choice of
 (ord σ)-th roots r(γ) over σ in GL_n(k') ⋊ Gal(k'/k) (`New.IsRootChoice`) such that (b) the matrix
 part of r(γ) lies in every k'-subalgebra of matrices that contains the image of γ. -/
@@ -205,6 +206,7 @@ lemma exists_isRootChoice_GL [Finite k'] (hσ : HasFixedField k₀ σ) :
       -- (b) the matrix part of `r γ` lies in every subalgebra that contains `γ`
       ∀ (B : Subalgebra k' (Matrix n n k')) (γ : GL n k₀),
         (γ.map (algebraMap k₀ k')).val ∈ B → (r γ).left.val ∈ B := by
+  have : Finite k₀ := Finite.of_injective _ (algebraMap k₀ k').injective
   let j : GL n k₀ →* GL n k' := map (algebraMap k₀ k')
   -- A matrix over `k'` is fixed by `σ` exactly when its entries lie in `k₀`.
   have h_fixed (u : GL n k') : u ∈ j.range ↔ galActionGL k k' n σ u = u := by
@@ -388,11 +390,13 @@ lemma sum_evalGL_prod_rankPart {m : ℕ} (γ : GL (Fin m) k) :
     card_fin_lt_of_le ∘ mem_Iic.mp, finrank_quotient, (finrank_le _).trans, evalGL,
     finsum_eq_sum_of_fintype]
 
+omit [Finite k] in
 /-- `F` lifts to `F'` over `Z` (`New.Lift`) when, for every `m`, one `Z`-combination of characters
 of `GL_m(k') ⋊ Gal(k'/k)` descends (`New.DescendsTo`) both to `F` over `k` and to `F'` over `k'`.
 Lifting is multiplicative: if `F` lifts to `F'` and `G` lifts to `G'` over `Z`, then the
 parabolic-induction product `F * G` lifts to `F' * G'`. -/
 lemma Lift.mul (h : Lift Z F F') (h' : Lift Z G G') : Lift Z (F * G) (F' * G') := by
+  have : Finite k := Finite.of_injective _ (algebraMap k k').injective
   -- For each `a ≤ m` split `Fin m` into blocks of sizes `a` and `m - a`, pull the characters of the
   -- two lifts back along the blocks, induce from the parabolic subgroup, and sum over `a`.
   intro m
@@ -806,11 +810,13 @@ private lemma exists_lift_neg_greenCuspidal {I : Hall k'}
     simp only [Hall.evalGL, Hall.add_apply, Hall.neg_apply] at h0 ⊢
     linear_combination h0
 
+omit [Finite k] in
 /-- For a multiplicative character `θ` of `K`, let `β_θ = New.Hall.brauerLift k θ` send a matrix
 over `k` to the sum of `θ` over the roots of its characteristic polynomial, with multiplicity. Then
 some class function `B : Hall k'` lifts `β_θ` over `ℤ` (`New.Lift`). That is, for each `m` one
 ℤ-combination of characters of `GL_m(k') ⋊ Gal(k'/k)` descends to both. -/
 lemma exists_lift_brauerLift [IsAlgClosed K] : ∃ B : Hall k', Lift ℤ (brauerLift k θ) B := by
+  have : Finite k := Finite.of_injective _ (algebraMap k k').injective
   obtain ⟨I, hI⟩ := exists_lift_greenCuspidal_mulMoebius k k' θ
   obtain ⟨C, hC⟩ := exists_lift_neg_greenCuspidal k k' θ hI
   exact ⟨C * constOne, by
