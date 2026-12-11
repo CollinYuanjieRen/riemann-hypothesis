@@ -545,7 +545,7 @@ structure GL.MixedCartanEmbedding where
   gram_eq :
     matrixᵀ * weylGram (fun _ : Φ ↦ n) kp ⊗ₖ weylGram (fun _ : Φ ↦ n) km * matrix =
       weylGram (fun _ : Φ ↦ n) l
-  /-- Over a field of characteristic zero, M ev₁ = ev₁ ⊗ ev_{w₀}: `M` sends the evaluation vector
+  /-- Over any field, M ev₁ = ev₁ ⊗ ev_{w₀}: `M` sends the evaluation vector
   `New.GL.weylEvalAt` of weight `l` at the identity to the tensor of that of weight `kp` at the
   identity and that of weight `km` at the reversal w₀. Here `(vecMulVec x y).vec` has the entry
   `x j * y i` at `(i, j)`. -/
