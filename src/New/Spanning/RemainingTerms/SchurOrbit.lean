@@ -80,12 +80,8 @@ lemma frameProducts_eq_of_mem_doubleCoset {δ : S.G E}
     (hδ : δ ∈ doubleCoset γ (S.classUnipotent₀ c) (S.classUnipotent₀ c')) :
     S.frameProducts δ = S.frameProducts γ := by
   obtain ⟨u, ⟨-, hu_frame⟩, x, ⟨-, hx_frame⟩, rfl⟩ := mem_doubleCoset.1 hδ
-  obtain ⟨hu_bessel, hu_matrix⟩ := mem_besselU0_iff.1 (inv_mem hu_frame)
-  obtain ⟨hx_bessel, hx_matrix⟩ := mem_besselU0_iff.1 hx_frame
-  have h_gram : S.frameProducts (u⁻¹⁻¹ * γ * x) =
-      (frameMatrix u⁻¹)ᴴ * S.frameProducts γ * frameMatrix x :=
-    frameGram_inv_mul_mul hu_bessel hx_bessel
-  simpa [hu_matrix, hx_matrix] using h_gram
+  rw [mul_assoc, frameProducts_mul_of_mem_besselU0 hu_frame]
+  simp only [frameProducts, frameGram_eq_frameImage, frameImage_mul_of_mem_besselU0 hx_frame]
 
 /-- The terms of an orbit lie over the same block `(c, s, c')`: if `γ ∈ S.termsOver c s c'` (its
 translate by the class representatives is integral with residue `s`), then so is every `δ` in the
