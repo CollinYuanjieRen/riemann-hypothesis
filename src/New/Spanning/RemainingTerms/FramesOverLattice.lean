@@ -229,7 +229,8 @@ private lemma exists_frameImage_mul_eq_of_sub_mem [HasEnoughRootsOfUnity E 5040]
     ∃ u ∈ S.classUnipotent₀ c, frameImage (u * γ).val.val = frameImage γ'.val.val := by
   subst hγ
   have hd_ne : S.frameModulus j (S.frameProducts γ) ≠ 0 := frameModulus_ne_zero h_minor
-  let ξ := (frameImage γ'.val.val).toRows₁ - (frameImage γ.val.val).toRows₁
+  let ξ : Matrix (Fin 𝔰.ϱ) (Fin 𝔰.n) E :=
+    (frameImage γ'.val.val).toRows₁ - (frameImage γ.val.val).toRows₁
   have hξ : IsIntMatrix ((Ô E).comap (algebraMap E (𝔸f E)))
       ((S.frameModulus j (S.frameProducts γ))⁻¹ • ξ) :=
     fun i a ↦ (inv_smul_mem_of_finAdele_mem_smul (v := ξ i) hd_ne hd (h_congr i)) a
