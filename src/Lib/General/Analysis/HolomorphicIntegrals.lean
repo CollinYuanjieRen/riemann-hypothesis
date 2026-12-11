@@ -239,21 +239,16 @@ lemma New.eq_fderiv_of_smul {𝕜 V W : Type*} [NontriviallyNormedField 𝕜]
     (P : V → W) (hP : DifferentiableAt 𝕜 P 0) {a : 𝕜} (ha : 1 < ‖a‖)
     (h_scale : ∀ x, P (a • x) = a • P x) (w : V) : P w = fderiv 𝕜 P 0 w := by
   have ha₀ : a ≠ 0 := norm_pos_iff.mp (zero_lt_one.trans ha)
-  have ha₁ : a ≠ 1 := by
-    intro h
-    simp [h] at ha
   have h_zero : P 0 = 0 := by
-    have h : (a - 1) • P 0 = 0 := by
-      rw [sub_smul, one_smul, ← h_scale, smul_zero, sub_self]
-    exact (smul_eq_zero.mp h).resolve_left (sub_ne_zero.mpr ha₁)
-  have h_inverse (x : V) : a • P (a⁻¹ • x) = P x := by
-    rw [← h_scale, smul_inv_smul₀ ha₀]
+    by_contra h
+    have ha₁ : a = 1 := (smul_left_inj h).mp (by rw [← h_scale, smul_zero, one_smul])
+    simp [ha₁] at ha
+  have h : Function.Semiconj P (a • ·) (a • ·) := h_scale
+  have h_pow (n : ℕ) (x : V) : P (a ^ n • x) = a ^ n • P x := by
+    simpa only [smul_iterate] using h.iterate_right n x
   -- The difference quotients along the shrinking vectors `(a ^ n)⁻¹ • w` all equal `P w`.
   have quotient_eq (n : ℕ) : a ^ n • (P (0 + (a ^ n)⁻¹ • w) - P 0) = P w := by
-    rw [zero_add, h_zero, sub_zero]
-    induction n with
-    | zero => simp
-    | succ n ih => rw [pow_succ, mul_inv_rev, mul_smul, mul_smul, h_inverse, ih]
+    rw [zero_add, h_zero, sub_zero, ← h_pow, smul_inv_smul₀ (pow_ne_zero n ha₀)]
   have h_norm : Filter.Tendsto (fun n : ℕ ↦ ‖a ^ n‖) .atTop .atTop := by
     simpa only [norm_pow] using tendsto_pow_atTop_atTop_of_one_lt ha
   exact tendsto_const_nhds_iff.1 ((hP.hasFDerivAt.lim w h_norm).congr quotient_eq)
