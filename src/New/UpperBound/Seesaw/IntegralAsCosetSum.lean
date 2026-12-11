@@ -293,8 +293,8 @@ omit [Fintype X] in
 `Y.besselFin ⊓ A` mass one, a measurable cutoff `β` on `G E ε` with unit `Y.besselGroup`-orbit
 integrals, a level `J`, and a finite cut `T ⊆ Gf E ι ⧸ J` stable under `Y.besselFin ⊓ A`, the
 product weight `w g = α g.1 * ψ g.2` built from `α g = ∫⁻ u, β (g, u) ∂η` and
-`ψ = indicator T (coverMultiplicity Y.besselFin A T ·)⁻¹` is measurable along with `α` and `ψ`. Its integral over
-each `Y.besselGroup`-orbit equals the indicator of
+`ψ = indicator T (coverMultiplicity Y.besselFin A T ·)⁻¹` is measurable along with `α` and `ψ`.
+Its integral over each `Y.besselGroup`-orbit equals the indicator of
 `U = {g | coverMultiplicity Y.besselFin A T g.2 ≠ 0}`. -/
 private lemma orbit_weight_properties (A : Subgroup (Gf E ι)) [IsLevel A]
     {η : Measure Y.besselFin} [IsMulLeftInvariant η]
