@@ -126,7 +126,8 @@ private lemma triangleCost_of_map_equiv {O G J : Type} {B B' : Type*} [CommRing 
   · intro j hj c hc hτ hφ
     apply e.injective
     rw [map_smul, map_smul]
-    exact htri j hj (f c) ⟨mem_map_of_mem (f := f) hc.1, hvan.ge hc.2⟩
+    have hv : c ∈ (pi A (⊥ : G → Submodule O B')).comap f := hvan.ge hc.2
+    exact htri j hj (f c) ⟨mem_map_of_mem (f := f) hc.1, hv⟩
       fun i hi ↦ ⟨congrArg e (hτ i hi), fun hI ↦ congrArg e (hφ i hI hi)⟩
   · intro S hS hτ hφ
     have hSf : S.map f ≤ Z.map f ⊓ pi A ⊥ :=
