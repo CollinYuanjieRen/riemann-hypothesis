@@ -405,7 +405,8 @@ lemma ker_conjTranspose_mul_transpose {t s : ℕ} {x : Matrix κ (Fin t) E} {y :
   refine (Submodule.eq_of_le_of_finrank_eq ?_ ?_).symm
   · simp [IsConcreteLE.le_iff, hyx, Matrix.mul_assoc]
   -- Both spaces have codimension equal to the rank of y.
-  have h_rank := congrArg (fun V : Submodule E (κ → E) ↦ finrank E V) hy
+  have h_rank : finrank E (colSpan y) = finrank E xᴴ.mulVecLin.ker :=
+    congrArg (fun V : Submodule E (κ → E) ↦ finrank E V) hy
   have hB' : IsUnit Bᵀ.det := by simpa using hB
   simp only [colSpan, finrank_range_mulVecLin, Matrix.finrank_ker_mulVecLin,
     rank_conjTranspose_of_field] at h_rank ⊢
