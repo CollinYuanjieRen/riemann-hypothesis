@@ -604,11 +604,9 @@ lemma PairOccursInColumnsAt.of_le
       PairOccursInColumnsAt P P' μ μ' i.castSucc → PairOccursInColumnsAt P P' μ μ' i.succ)
     (h_start : PairOccursInColumnsAt P P' μ μ' j) (hjl : j ≤ l) :
     PairOccursInColumnsAt P P' μ μ' l := by
-  induction l using Fin.induction with
-  | zero => rwa [Fin.le_zero_iff.1 hjl] at h_start
-  | succ i ih =>
-    obtain rfl | h_lt := hjl.eq_or_lt
-    exacts [h_start, h_step i (ih (le_castSucc_iff.2 h_lt))]
+  have h_mono : Monotone (fun i : Fin (n + 1) ↦ PairOccursInColumnsAt P P' μ μ' i) :=
+    Fin.monotone_iff_le_succ.2 h_step
+  exact h_mono hjl h_start
 
 /-- If every linear form `m` that kills the columns of index below `j` of `P` and `P'` takes the
 same value on `μ` times column `j` of `P` and `μ'` times column `j` of `P'`, then some vector lies
