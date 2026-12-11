@@ -236,8 +236,10 @@ lemma prod_embeddings_eq_prod_pairs [IsTotallyComplex E] [NumberField E] [PlaceE
   have h_fibre : univ.filter (fun σ : E →+* ℂ ↦ mk σ = v) = {Φ v, conjugate (Φ v)} := by
     ext σ
     simp only [mem_filter, mem_univ, true_and, mem_insert, mem_singleton]
-    rw [eq_comm (a := mk σ), ← mk_Φ v, mk_eq_iff]
-    exact or_congr eq_comm eq_comm
+    calc
+      mk σ = v ↔ mk (Φ v) = mk σ := by rw [mk_Φ]; exact eq_comm
+      _ ↔ σ = Φ v ∨ σ = conjugate (Φ v) :=
+        mk_eq_iff.trans (or_congr eq_comm eq_comm)
   rw [h_fibre]
   exact prod_pair (conjugate_ne_self (Φ v)).symm
 
