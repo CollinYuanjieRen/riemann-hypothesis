@@ -469,17 +469,24 @@ lemma ofSection_fromSpecStalk {x : X} (hx : x ∈ U) (s : Γ(X, U)) :
       Subsingleton.elim _ (𝟙 _)]
   rw [ofSection_eq (landsIn_fromSpecStalk hx), h_eval]
 
-/-- A point of `U` lands in the basic open of the section `s` exactly when the value of `s` there
+/-- A point lands in the basic open of the section `s` exactly when the value of `s` there
 is a unit. -/
-lemma landsIn_basicOpen (h : LandsIn t U) (s : Γ(X, U)) :
-    LandsIn t (X.basicOpen s) ↔ IsUnit (ofSection s A t) := by
-  -- The preimage of the basic open of `s` is the basic open of its value `a` in `A`, and the
-  -- latter is all of `Spec A` exactly when `a` generates the unit ideal.
-  have h_preimage : t ⁻¹ᵁ X.basicOpen s = PrimeSpectrum.basicOpen (evalSection t h s) := by
-    rw [← top_inf_eq (t ⁻¹ᵁ X.basicOpen s), ← basicOpen_appLE t ⊤ U h s]
-    exact basicOpen_eq_of_affine' (t.appLE U ⊤ h s)
-  rw [LandsIn, top_le_iff, h_preimage, ofSection_eq h]
-  exact PrimeSpectrum.basicOpen_eq_top_iff _
+lemma landsIn_basicOpen (s : Γ(X, U)) : LandsIn t (X.basicOpen s) ↔ IsUnit (ofSection s A t) := by
+  by_cases h : LandsIn t U
+  · -- The inverse image is the basic open of the value of `s` in `A`.
+    have h_preimage : t ⁻¹ᵁ X.basicOpen s = PrimeSpectrum.basicOpen (evalSection t h s) := by
+      rw [← top_inf_eq (t ⁻¹ᵁ X.basicOpen s), ← basicOpen_appLE t ⊤ U h s]
+      exact basicOpen_eq_of_affine' (t.appLE U ⊤ h s)
+    rw [LandsIn, top_le_iff, h_preimage, ofSection_eq h]
+    exact PrimeSpectrum.basicOpen_eq_top_iff _
+  · have : Nontrivial A := by
+      rcases subsingleton_or_nontrivial A with hA | hA
+      · let : Subsingleton A := hA
+        exact (h fun y _ ↦ isEmptyElim (show PrimeSpectrum A from y)).elim
+      · exact hA
+    rw [ofSection_eq_zero h]
+    exact ⟨fun ht ↦ (h (ht.mono (X.basicOpen_le s))).elim,
+      fun h_unit ↦ (not_isUnit_zero h_unit).elim⟩
 
 /-- The value at `t` of the pull-back of a global section `c` along `p : Y ⟶ X` is the value of `c`
 at `t ≫ p`. -/
@@ -784,11 +791,11 @@ lemma IsSection.isFrame_of_eq_mul [Surjective p] {r : κ → PointFn X}
     refine le_of_cover (L.pull p).isOpenCover fun a B x ha hx ↦ ?_
     have hxa : LandsIn (x ≫ p) (L.opens a) := by simpa using ha
     have hxi : LandsIn (x ≫ p) (M.opens i) := by simpa using hx
-    rw [landsIn_preimage, landsIn_basicOpen hxi, hc B _ hxi, h_eq i a B x hxi hxa]
+    rw [landsIn_preimage, landsIn_basicOpen, hc B _ hxi, h_eq i a B x hxi hxa]
     exact (u_unit (i, a) B x (by simp [hxi, hxa])).mul (s_unit a B (x ≫ p) hxa)
   have h_le : M.opens i ≤ X.basicOpen c := p.surjective.forall.2 h_preimage
   rw [← hc A t ht]
-  exact (landsIn_basicOpen ht c).1 (ht.mono h_le)
+  exact (landsIn_basicOpen c).1 (ht.mono h_le)
 
 /-- Let `π : Y ⟶ X` be flat, surjective and quasi-compact, and let `u` be a section of the
 pullback of `M ⊗ L⁻¹` along `π` whose value at a point of `Y` depends only on its image in `X`.
