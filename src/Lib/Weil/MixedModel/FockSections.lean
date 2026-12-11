@@ -115,7 +115,7 @@ lemma MixedModel.exists_fockMoment_slice_le (N M : ℕ) :
         mul_self_nonneg]
     grw [← ofReal_norm (Complex.exp _), h_half]
     simpa (disch := bound) [ENNReal.ofReal_add] using
-      ofReal_le_ofReal (pow_mul_realVac_le M h_tri (by positivity) (by positivity))
+      ofReal_le_ofReal (pow_mul_realVac_le M h_tri (by positivity))
   set C : ℝ≥0∞ :=
     .ofReal (.exp (M ^ 2)) * (1 + ‖A‖ₑ) ^ M *
       ((1 + ‖W‖ₑ) ^ N * fockMoment N (vacVector : fockSpace ε))
@@ -198,7 +198,7 @@ private lemma norm_realHeisenbergOp_vacVector_le {A : (ι → ℂ) →L[ℝ] ι'
     grw [norm_le_norm_sub_add w (A y), le_opNorm, hA]
     nlinarith [norm_nonneg y, norm_nonneg (w - A y), mul_nonneg hB_nonneg (norm_nonneg y)]
   simpa [le_div_iff₀, mul_comm _ (ρ ^ m), mul_assoc, ← mul_pow, ρ_pos, norm_eq_one] using
-    pow_mul_realVac_le m h_rho_le ρ_pos.le (by positivity)
+    pow_mul_realVac_le m h_rho_le ρ_pos.le
 
 omit [DecidableEq ι'] in
 /-- Rescaling step of non-stationary phase: if `q` is homogeneous of degree two in `t = (y, w)`
