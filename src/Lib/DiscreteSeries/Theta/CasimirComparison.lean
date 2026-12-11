@@ -330,10 +330,10 @@ private theorem lowerOp_mul_raiseOp_varEquiv (r : R) (a b : C) :
     lowerOp T.indexSign (T.varEquiv (r, a)) * raiseOp T.indexSign (T.varEquiv (r, b)) =
       raiseOp T.indexSign (T.varEquiv (r, b)) * lowerOp T.indexSign (T.varEquiv (r, a)) +
         if a = b then 1 else 0 := by
-  let : DecidableEq R := Classical.decEq R
-  simpa [apply_ite T.renameEnd, T.rename_oscillator_operators] using congrArg T.renameEnd
-    (TauCeti.oscLower_mul_oscRaise (K := ℂ)
-      (p := TauCeti.IsEvenPair T.rowParity (columnParity ε')) (r, a) (r, b))
+  classical
+  apply LinearMap.ext fun P ↦ ?_
+  simpa [DFunLike.ite_apply] using
+    lowerOp_raiseOp T.indexSign (T.varEquiv (r, a)) (T.varEquiv (r, b)) P
 
 /-- On a matrix unit, the centred column action is the renamed negative transpose of the Tau Ceti
 action multiplied by the column sign factor. -/
