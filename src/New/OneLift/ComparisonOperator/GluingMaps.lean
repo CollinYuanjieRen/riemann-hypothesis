@@ -477,19 +477,9 @@ lemma inner_adjoint_glue_goodLift_eq_integral (y : D.goodForms (D.spaceW j)) (ζ
     inner ℂ ζ ((glue j ϑ).adjoint (D.goodLift ϑ j y)) =
       ∫ g : G D.E (D.signsW j), (y : G D.E (D.signsW j) → ℂ) g *
         conj ((D.descentPair ϑ j).normalizedDescent (glue j ϑ ζ) g) ∂(D.spaceW j).quotMeasure := by
-  -- The lift of `y` is `∫ y(g) θ(g, ·) dg`, and `⟨θ(g, ·), glue ζ⟩` is the descent of `glue ζ`.
-  set μ : Measure (G D.E (D.signsW j)) := (D.spaceW j).quotMeasure
-  let θ (g : G D.E (D.signsW j)) : (D.descentPair ϑ j).FormV :=
-    (D.descentPair ϑ j).vectorKernelForm g
-  have h_lift : D.goodLift ϑ j y = ∫ g, (y : G D.E (D.signsW j) → ℂ) g • θ g ∂μ :=
-    D.singleLift_eq_integral ϑ y.val
-  have h_integrable : Integrable (fun g ↦ (y : G D.E (D.signsW j) → ℂ) g • θ g) μ :=
-    (D.descentPair ϑ j).integrable_smul_vectorKernelForm (D.fitsParams_descentPair ϑ j) y.val.val
-  have h_descent (g : G D.E (D.signsW j)) :
-      (D.descentPair ϑ j).normalizedDescent (glue j ϑ ζ) g = inner ℂ (θ g) (glue j ϑ ζ) :=
-    (D.descentPair ϑ j).normalizedDescent_eq_inner_vectorKernelForm (glue j ϑ ζ) g
-  rw [adjoint_inner_right, h_lift, ← integral_inner h_integrable]
-  simp [h_descent, inner_smul_right]
+  rw [adjoint_inner_right, ← inner_conj_symm]
+  simpa only [Space.petersson, ← integral_conj, map_mul, Complex.conj_conj] using!
+    congrArg (starRingEnd ℂ) (D.inner_singleLift ϑ y.val (glue j ϑ ζ))
 
 /-- The product of a good form `y` on `W_j`, the series `Ξ_i = firstFactorPairing j ϑ i` and the
 pairing `⟨ζ, θ° (g, ·)⟩` (`thetaKernelPairing`) is a rapidly decreasing automorphic function. -/
