@@ -609,6 +609,7 @@ lemma toWittResidue_tau : toWittResidue tau = 0 := by
     intro h_unit
     have h_mu : IsUnit mu := by simpa using h_unit.map frobEnd
     exact (h_mu.map theta).ne_zero theta_mu
+  -- Otherwise τ = [ε^{1/p}] - [1] would be a unit.
   have h_res : residue OFlat epsRoot = 1 := by
     rw [← map_one (residue OFlat)]
     by_contra h_ne
@@ -639,7 +640,8 @@ lemma toWittResidue_smul_of_isFrob {n : ℕ} (h_isFrob : IsFrob (intQpBar p) (p 
   -- Distinct residues would make the difference of the Teichmüller lifts a unit.
   suffices h_res : residue OFlat ((ofAdd n, g) • x) = residue OFlat x from h_res
   by_contra h_ne
-  have hx := isUnit_teichmuller_sub_of_residue_ne h_ne
+  have hx : IsUnit (teichmuller p ((ofAdd n, g) • x) - teichmuller p x) :=
+    isUnit_teichmuller_sub_of_residue_ne h_ne
   -- so its image under `θ` has norm at least `1`, against `h_frob` at the point `y₀ = g • x^♯`
   let y₀ : ℂ_[p] := ((g • x.untilt : OC) : ℂ_[p])
   have h_norm_ge : 1 ≤ dist (g⁻¹ • y₀ - y₀ ^ p ^ n) 0 := by
