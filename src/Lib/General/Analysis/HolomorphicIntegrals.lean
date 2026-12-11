@@ -370,11 +370,14 @@ run through `ℂ ^ κ` and `#κ ≥ 7`, and let `G` be positive definite. The in
 `C |det (G + vᴴ v)| ^ (-(#κ + #ι))` is at most `C |det S| ^ (-2 #κ) |det G| ^ (-#κ)`. -/
 lemma New.lintegral_norm_det_add_inv_pow_le {ι κ : Type} [Fintype ι] [DecidableEq ι] [Fintype κ]
     [DecidableEq κ] {S : Matrix ι ι ℂ} (hS : S.det ≠ 0) (c : Matrix ι κ ℂ) {G : Matrix κ κ ℂ}
-    (hG : G.PosDef) {C : ℝ} (hC : 0 ≤ C) (hκ : 7 ≤ card κ) :
+    (hG : G.PosDef) {C : ℝ} (hκ : 7 ≤ card κ) :
     ∫⁻ A : ι → κ → ℂ,
         ENNReal.ofReal (C * ‖(G + (S * of A + c)ᴴ * (S * of A + c)).det‖⁻¹ ^ (card κ + card ι)) ≤
       ENNReal.ofReal (C * (‖S.det‖⁻¹ ^ (2 * card κ) * ‖G.det‖⁻¹ ^ card κ)) := by
-  simp_rw [ENNReal.ofReal_mul hC]
+  have ofReal_mul_factor (x : ℝ) (hx : 0 ≤ x) :
+      ENNReal.ofReal (C * x) = ENNReal.ofReal C * ENNReal.ofReal x := by
+    rw [mul_comm C, ENNReal.ofReal_mul hx, mul_comm]
+  simp (disch := positivity) only [ofReal_mul_factor]
   rw [lintegral_const_mul' _ _ ENNReal.ofReal_ne_top]
   gcongr
   exact hG.lintegral_norm_det_add_conjTranspose_mul_inv_pow_le_of_seven_le_card hS c hκ

@@ -993,9 +993,8 @@ private lemma lintegral_majorant_le (h : IsTriangularBasis hi y Z ω L) {ρ θ :
   have h_hua : ∫⁻ A : Fin i → 𝔰.κ → ℂ, majorant hi Z L G c A ≤
       ENNReal.ofReal (majorantConst hi Z L *
         (‖(leadingBlock L).det‖⁻¹ ^ (2 * 𝔰.k) * ‖G.det‖⁻¹ ^ 𝔰.k)) := by
-    have hC : 0 ≤ majorantConst hi Z L := by unfold majorantConst; positivity
     have hL₁_star : (leadingBlock L)ᴴ.det ≠ 0 := by simpa using hL₁
-    simpa [majorant] using lintegral_norm_det_add_inv_pow_le hL₁_star c hG hC hk
+    simpa [majorant] using lintegral_norm_det_add_inv_pow_le hL₁_star c hG hk
   refine h_hua.trans (ENNReal.ofReal_le_ofReal ?_)
   calc
     _ = (2 ^ (i + 1) * ‖L.det‖ ^ 2) ^ i *
