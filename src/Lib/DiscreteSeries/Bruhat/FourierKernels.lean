@@ -575,14 +575,14 @@ theorem IsSolvedIn.fourierSqNormLe [DecidableEq κ] (h' : IsSolvedIn blk' ρ' R'
         (P.kernelBound / P.modulus ξ) ^ card ι) := by
   classical
   -- Build compatible block charts for `ρ'` and `ρ` sharing the inner coordinates and locate `blk'`.
-  have h_inj' : Function.Injective (inner ⊕ᵥ blk') := by
+  have h_inj_block {D : Type} (j : D → B' ⊕ B) (hj : Function.Injective j) :
+      Function.Injective (inner ⊕ᵥ ((blk' ⊕ᵥ blk) ∘ j)) := by
     simpa [Sum.elim_comp_map] using
-      h_inj.comp (Sum.map_injective.2 ⟨Function.injective_id, inl_injective⟩)
+      h_inj.comp (Sum.map_injective.2 ⟨Function.injective_id, hj⟩)
+  have h_inj' : Function.Injective (inner ⊕ᵥ blk') := h_inj_block inl inl_injective
   obtain ⟨η', _, e', ζ', _, h_inner', rfl, h_card', h_chart', h_mass'⟩ :=
     h'.exists_blockChart h_inj'
-  have h_inj_blk : Function.Injective (inner ⊕ᵥ blk) := by
-    simpa [Sum.elim_comp_map] using
-      h_inj.comp (Sum.map_injective.2 ⟨Function.injective_id, inr_injective⟩)
+  have h_inj_blk : Function.Injective (inner ⊕ᵥ blk) := h_inj_block inr inr_injective
   obtain ⟨η, _, e, ζ, _, rfl, rfl, h_card, h_chart, h_mass⟩ := h.exists_blockChart h_inj_blk
   -- The block of `v` consists of outer coordinates of `y`.
   have h_outer : ∀ i : B', ∃ k : η, e (inl (inl k)) = e' (inr i) :=
