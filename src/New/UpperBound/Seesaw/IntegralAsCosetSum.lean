@@ -69,14 +69,11 @@ private lemma coverMultiplicity_eq_orbitWeight (t : H ⧸ J) :
     coverMultiplicity S A T t = (A.subgroupOf S).orbitWeight (T : Set (H ⧸ J)) t := by
   let e := QuotientGroup.quotientRightRelEquivQuotientLeftRel (A.subgroupOf S)
   rw [coverMultiplicity, Subgroup.orbitWeight_def, ← ncard_image_of_injective _ e.injective]
-  congr 1
-  ext c
-  simp only [mem_image, mem_ofPred_eq, Subgroup.mem_orbitWeightCosets]
-  constructor
-  · rintro ⟨r, hr, rfl⟩
-    exact ⟨_, ⟨r⁻¹, hr, rfl⟩, by change mk (r⁻¹)⁻¹ = mk r; rw [inv_inv]⟩
-  · rintro ⟨_, ⟨r, hr, rfl⟩, rfl⟩
-    exact ⟨r⁻¹, by simpa using hr, rfl⟩
+  have h : (A.subgroupOf S).orbitWeightCosets (T : Set (H ⧸ J)) t =
+      Quotient.mk (rightRel (A.subgroupOf S)) '' {r : S | r • t ∈ T} :=
+    Set.ext fun _ ↦ Subgroup.mem_orbitWeightCosets
+  rw [h, image_image]
+  exact congrArg Set.ncard (image_inv_of_apply_inv_eq (s := {r : S | r • t ∈ T}) fun _ _ ↦ rfl)
 
 /-- The number `coverMultiplicity S A T t` of classes of `r ∈ S` modulo `S ⊓ A` with `r⁻¹ • t ∈ T`
 is constant on the `S`-orbit of the coset `t ∈ H ⧸ J`. -/
