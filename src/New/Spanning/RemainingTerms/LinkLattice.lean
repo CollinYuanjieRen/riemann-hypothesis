@@ -737,14 +737,10 @@ lemma IsOrthogonalLift.eq_mul_of_isotropicRows_mul_eq_zero {σ : Type}
     by_cases hx : x.val < j
     · simp [Y, paddedLeading, hx]
     · simp [h_above x hx]
-  have h_left : (finAdeleMatrix Y⁻¹)ᴴ.submatrix castSucc id * (isotropicRows (finAdeleMatrix Y))ᴴ =
-    1 := by
-    have h_inv : (finAdeleMatrix Y⁻¹)ᴴ * (finAdeleMatrix Y)ᴴ = 1 := by
-      rw [← conjTranspose_mul, ← Matrix.map_mul, hj.paddedLeading_mul_inv]
-      simp
-    calc
-      _ = ((finAdeleMatrix Y⁻¹)ᴴ * (finAdeleMatrix Y)ᴴ).submatrix castSucc castSucc := rfl
-      _ = 1 := by rw [h_inv, submatrix_one _ (castSucc_injective _)]
+  have h_inv : finAdeleMatrix Y * finAdeleMatrix Y⁻¹ = 1 := by
+    rw [← Matrix.map_mul, hj.paddedLeading_mul_inv]
+    simp
+  obtain ⟨_, h_left⟩ := hasLeftInv_isotropicRows_conjTranspose h_inv
   rw [← sub_eq_zero, ← hd, ← Matrix.one_mul d, ← h_left, Matrix.mul_assoc, h_padded,
     Matrix.mul_zero]
 
