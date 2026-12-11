@@ -518,6 +518,13 @@ lemma HasLeftInv.of_mul {l : Type*} [Fintype l] {Y : Matrix l n R} {X : Matrix n
 /-- The matrix X has entries in the subring O and a left inverse with entries in O. -/
 def IsPrimitiveMatrix : Prop := IsIntMatrix O X ∧ ∃ L : Matrix k n R, IsIntMatrix O L ∧ L * X = 1
 
+/-- If `L` is an integral left inverse of `Y * X`, then `L * Y` is one of `X`. -/
+lemma IsPrimitiveMatrix.of_mul {l : Type*} [Fintype l] {O : Subring R} {Y : Matrix l n R}
+    {X : Matrix n k R} (h : IsPrimitiveMatrix O (Y * X)) (hY : IsIntMatrix O Y)
+    (hX : IsIntMatrix O X) : IsPrimitiveMatrix O X := by
+  obtain ⟨-, L, hL, hLX⟩ := h
+  exact ⟨hX, L * Y, hL.mul hY, (Matrix.mul_assoc L Y X).trans hLX⟩
+
 /-- A primitive matrix has a left inverse over the ambient ring. -/
 lemma IsPrimitiveMatrix.hasLeftInv {O : Subring R} {X : Matrix n k R}
     (hX : IsPrimitiveMatrix O X) : HasLeftInv X :=

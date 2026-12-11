@@ -121,9 +121,8 @@ omit [DecidableEq n] in
 lemma isPrimitiveMatrix_of_stdColDatum_ne_zero (hs : IsIntMatrix O s) (y : Matrix n b F)
     (hy : stdColDatum χ s y ≠ 0) :
     IsPrimitiveMatrix O y := by
-  obtain ⟨y_int, -, L, L_int, _⟩ := isIntMatrix_of_stdColDatum_ne_zero hs hy
-  -- `L` is an integral left inverse of `s * y`, so `L * s` is one of `y`.
-  exact ⟨y_int, L * s, L_int.mul hs, by rwa [L.mul_assoc]⟩
+  obtain ⟨hy_int, hsy⟩ := isIntMatrix_of_stdColDatum_ne_zero hs hy
+  exact hsy.of_mul hs hy_int
 
 /-- For integral `s`, the row datum `stdRowDatum e χ s` and the column datum `stdColDatum χ s` are
 partners for `χ` over `O`. The row datum sends `x` to `χ⁻¹ (det (s; x))` (rows ordered by `e`) if
