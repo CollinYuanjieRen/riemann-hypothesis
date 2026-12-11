@@ -169,14 +169,13 @@ private lemma New.Fock.norm_mul_norm_mulVec_add_le_dilateNormSq {ι : Type} [Fin
         grw [decayConst, ← mul_pow, ← one_le_pow₀ one_le, mul_one]
     _ = _ := by field_simp
 
-/-- Let ι be nonempty, P a complex polynomial with P(cx) = c^d P(x) for real c, v = v_P its Fock
-vector (`polyVector`), σ in U(ε), and y ≠ 0 in ℂ^ι. For natural numbers A ≥ d + |ι| and n,
+/-- Let P be a complex polynomial with P(cx) = c^d P(x) for real c, v = v_P its Fock vector
+(`polyVector`), σ in U(ε), and y ≠ 0 in ℂ^ι. For natural numbers A ≥ d + |ι| and n,
 |⟨v, ϱ(y)ω(σ)v⟩| ≤ (4(A + n))^n |y|^{−2n} ‖σ‖^{|ι| + 2n} ⟨v, v⟩.
 Here ϱ = `realHeisenbergOp` is the Heisenberg action on the Fock space and ω = `realWeil` the Weil
 representation of U(ε), |y| = `‖toLp 2 y‖` is the Euclidean norm, ‖σ‖ the ℓ² operator norm of the
 matrix of σ, and ⟨v, v⟩ is real. -/
 theorem New.Fock.norm_fockInner_realHeisenbergOp_le {ι : Type} [Fintype ι] [DecidableEq ι]
-    [Nonempty ι]
     {ε : ι → ℤˣ} {P : MvPolynomial ι ℂ} {v : fockSpace ε} {y : ι → ℂ} (σ : USign (n := ι) ε)
     (hv : v = polyVector ε P) {d A n : ℕ}
     (hP : ∀ (c : ℝ) (x : ι → ℂ), eval (c • x) P = c ^ d * eval x P) (hA : d + card ι ≤ A)
@@ -184,6 +183,11 @@ theorem New.Fock.norm_fockInner_realHeisenbergOp_le {ι : Type} [Fintype ι] [De
     ‖fockInner v (realHeisenbergOp y (realWeil σ v))‖ ≤
       ‖(σ : Matrix ι ι ℂ)‖ ^ (card ι + 2 * n) * (fockInner v v).re * (4 * (A + n)) ^ n *
         ‖toLp 2 y‖⁻¹ ^ (2 * n) := by
+  have hy_ne : y ≠ 0 := by
+    rintro rfl
+    simp at hy
+  obtain ⟨i, -⟩ := Function.ne_iff.mp hy_ne
+  have : Nonempty ι := ⟨i⟩
   -- The coefficient is at most `‖σ‖^|ι| ∫ ‖v x‖ ‖v (σ x + y)‖ dx`. Dilating by `c = √(n/A + 1)`
   -- takes a Gaussian factor out of `v`, which is small at `x` or at `σ x + y`; the rest is bounded
   -- by `2ab ≤ a² + b²`, which does the work of the Cauchy–Schwarz inequality as `a²` and `b²` have
