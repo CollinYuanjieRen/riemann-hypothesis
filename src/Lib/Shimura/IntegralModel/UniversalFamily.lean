@@ -8,6 +8,7 @@ public import Lib.General.Geometry.GaloisCovers
 public import Lib.Shimura.HeckeTower.Model
 public import Lib.Shimura.Uniformisation.TorusModel
 public import Lib.Shimura.Uniformisation.BallModel
+import Lib.Adelic.Adeles.StrongApproximation
 import Lib.General.Geometry.SerreTheorem
 import Lib.Shimura.AbelianScheme.Pairings
 import Lib.Shimura.ArcExtension
@@ -801,13 +802,28 @@ lemma mem_Ô_of_torsionClass_mulVec_eq_zero {n : Type} [Fintype n]
   simpa using torsionClass_eq_zero.mp (h_zero (Pi.single j 1)
     (torsionClass_eq_zero.mpr fun k ↦ by simp [Pi.single_apply, ite_mem])) i
 
+/-- Two invertible finite adelic matrices that induce the same map on torsion classes are equal. -/
+lemma Variety.eq_of_forall_torsionClass_mulVec_eq {n : Type} [Fintype n]
+    [DecidableEq n] {A B : GL n (𝔸f E)}
+    (h_tors : ∀ w : n → 𝔸f E, torsionClass (A.val.mulVec w) = torsionClass (B.val.mulVec w)) :
+    A = B := by
+  refine Units.ext (funext₂ fun k l ↦ sub_eq_zero.mp (eq_zero_of_forall_mul_integral fun a ↦ ?_))
+  -- Compare the classes of the torsion points of `a` times the `l`-th basis vector.
+  simpa [mul_comm, mul_sub] using torsionClass_eq_iff.mp (h_tors (Pi.single l a)) k
+
 /-- Let `k` be an adelic similitude (a member of `GU`) with integral entries and integral inverse,
-and `𝔞` a non-zero integer of E. If `k` fixes the class in (𝔸f / Ô)ⁿ of every vector whose class is
+and `𝔞` an integer of E. If `k` fixes the class in (𝔸f / Ô)ⁿ of every vector whose class is
 killed by `𝔞`, then `k` is congruent to 1 modulo `𝔞`: it lies in the level group `levelGU n 𝔞`. -/
 lemma mem_levelGU_of_torsionClass_mulVec_eq {n : Type} [Fintype n] [DecidableEq n]
-    {k : GL n (𝔸f E)} {𝔞 : 𝓞 E} (h𝔞 : 𝔞 ≠ 0) (h_sim : k ∈ GU E n) (h_int : k ∈ intGL n (Ô E))
+    {k : GL n (𝔸f E)} {𝔞 : 𝓞 E} (h_sim : k ∈ GU E n) (h_int : k ∈ intGL n (Ô E))
     (h_fix : ∀ y : n → 𝔸f E, 𝔞 • torsionClass y = 0 → torsionClass (k.val *ᵥ y) = torsionClass y) :
     k ∈ levelGU n 𝔞 := by
+  by_cases h𝔞 : 𝔞 = 0
+  · -- Every class is killed by zero, so the action on all torsion classes determines `k = 1`.
+    have hk : k = 1 := eq_of_forall_torsionClass_mulVec_eq fun y ↦ by
+      simpa using h_fix y (by simp [h𝔞])
+    rw [hk]
+    exact (levelGU n 𝔞).one_mem
   refine ⟨h_sim, h_int, fun i j ↦ mem_span_singleton_iff_exists_mul.mpr ?_⟩
   -- Test `h_fix` on the vector `y = 𝔞⁻¹ e_j`, whose class is killed by `𝔞`: the difference
   -- `k y - y = 𝔞⁻¹ (k - 1) e_j` is integral.
@@ -979,13 +995,13 @@ private lemma ThetaObject.TorusModel.exists_mem_levelGU_of_comp_toFamily_eq
   have h_int : k ∈ intGL D.Index (Ô E) := m.mem_intGL_of_torsionPoint_eq m' hz_tor
   -- If the two models agree on the 𝔞-torsion, k fixes every class killed by 𝔞, so it is
   -- congruent to 1 modulo 𝔞.
-  have h_level {𝔞 : 𝓞 E} (h𝔞 : 𝔞 ≠ 0)
+  have h_level {𝔞 : 𝓞 E}
       (h_ev : ∀ s : AdelicTorsion E D.Index, 𝔞 • s = 0 →
         m.fullStructure.torsionPoint s = m'.fullStructure.torsionPoint s) :
       k ∈ levelGU D.Index 𝔞 :=
-    mem_levelGU_of_torsionClass_mulVec_eq h𝔞 h_sim h_int fun y hy ↦
+    mem_levelGU_of_torsionClass_mulVec_eq h_sim h_int fun y hy ↦
       m'.fullStructure.injective ((hz_tor y).symm.trans (h_ev _ hy))
-  refine ⟨z, ⟨h_level D.level_ne_zero fun s hs ↦ ?_, h_level (by simp) fun s hs ↦ ?_⟩, hz,
+  refine ⟨z, ⟨h_level fun s hs ↦ ?_, h_level fun s hs ↦ ?_⟩, hz,
     fun i ↦ ?_⟩
   -- On the 𝔑-torsion both models extend the level points of x.
   · exact (m.fullStructure.levelPoints_eq ⟨s, hs⟩).symm.trans
