@@ -348,9 +348,7 @@ lemma stdColDatum_one_mul_mul {m : Type} [Fintype m] [DecidableEq m] {G P : Matr
   have h_det : (G * T * R).det = (R * G).det * T.det := by
     rw [← det_comm' hRP hPR, ← Matrix.mul_assoc, det_mul]
   have h_int : IsIntMatrix O (G * T * R) ↔ IsIntMatrix O T := by
-    rw [Matrix.mul_assoc, hG.isIntMatrix_mul_iff]
-    refine ⟨fun hT ↦ ?_, fun hT ↦ hT.mul hR⟩
-    simpa [Matrix.mul_assoc, hRP] using hT.mul hP
+    rw [Matrix.mul_assoc, hG.isIntMatrix_mul_iff, hR.mul_right_iff hP hRP]
   -- `invOnUnits χ` is multiplicative on `O`.
   simp only [stdColDatum, h_int, Matrix.one_mul, h_det]
   grind [invOnUnits_mul, IsIntMatrix.det_mem, IsIntMatrix.mul]
