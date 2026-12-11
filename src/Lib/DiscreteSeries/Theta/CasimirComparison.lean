@@ -323,13 +323,14 @@ private theorem centered_row_action_eq (a b : R) :
     module
   · simp [hab]
 
-omit [Fintype R] [Fintype C] in
+omit [Fintype R] [Fintype C] [DecidableEq R] in
 /-- Commutation relation for the oscillator lowering and raising operators at variables indexed by
 the same row `r : R`. -/
 private theorem lowerOp_mul_raiseOp_varEquiv (r : R) (a b : C) :
     lowerOp T.indexSign (T.varEquiv (r, a)) * raiseOp T.indexSign (T.varEquiv (r, b)) =
       raiseOp T.indexSign (T.varEquiv (r, b)) * lowerOp T.indexSign (T.varEquiv (r, a)) +
         if a = b then 1 else 0 := by
+  let : DecidableEq R := Classical.decEq R
   simpa [apply_ite T.renameEnd, T.rename_oscillator_operators] using congrArg T.renameEnd
     (TauCeti.oscLower_mul_oscRaise (K := ℂ)
       (p := TauCeti.IsEvenPair T.rowParity (columnParity ε')) (r, a) (r, b))
