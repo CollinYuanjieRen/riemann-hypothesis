@@ -57,13 +57,10 @@ lemma IsOrthogonalLift.exists_basis_orthogonal {v : Matrix (𝔰.MiddleIndex ⊕
       card 𝔰.BesselIndex = card (IndexNotBelow j ⊕ Fin r) + card (IndexNotBelow j) := by
   -- The pairing with `u₁` is onto, as the vectors `e*_b`, `b ≥ j`, are dual to `u₁`, so its kernel
   -- `I^⊥` has the codimension `card (IndexNotBelow j)`. It contains the columns of `u₁`.
-  let φ : (𝔰.BesselIndex → E) →ₗ[E] IndexNotBelow j → E :=
-    (u.toCols₁ᴴ * S.ratGram).mulVecLin
   have h_dual : (eStarCols E j)ᴴ * S.ratGram * u.toCols₁ = 1 := congrArg toCols₁ hu.dual
   have h_self : u.toCols₁ᴴ * S.ratGram * u.toCols₁ = 0 := congrArg toCols₁ hu.toCols₁_mul_self
-  have h_le : colSpan u.toCols₁ ≤ φ.ker := by
-    rintro _ ⟨x, rfl⟩
-    simp [φ, mulVec_mulVec, ← Matrix.mul_assoc, h_self]
+  have h_le : colSpan u.toCols₁ ≤ (u.toCols₁ᴴ * S.ratGram).mulVecLin.ker := by
+    rw [colSpan, LinearMap.range_le_ker_iff, ← mulVecLin_mul, h_self, mulVecLin_zero]
   have h_det : ((eStarCols E j)ᴴ * S.ratGram * u.toCols₁).det ≠ 0 := by simp [h_dual]
   obtain ⟨r, y, h⟩ := exists_isKernelExtension h_det h_le
   refine ⟨r, y, h.hasLeftInv, mul_eq_zero_of_colSpan_le_ker h.colSpan_fromCols.le, ?_⟩

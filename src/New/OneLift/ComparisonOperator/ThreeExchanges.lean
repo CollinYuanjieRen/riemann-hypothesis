@@ -769,17 +769,14 @@ indices, `k < D.reducedHalfGap`. The matrices `constantRows` have as rows either
 `W_j` and the padding, or the rows `i.rows τ k` of `D.shortRows i`, an invertible matrix over `E`
 with small rows in the lattice of the class, read at `τ` by the embedding `Φ τ`. For them
 `matchedPoly` involves only the rows of `W'`: it is `paddedMinorProd j`, a product of minors in the
-rows of `W_j` and the padding, times the determinants `pairedDetProd` in the rows of `W♭`. The maps
+rows of `W_j` and the padding, times the determinants `flatDetProd i` in the rows of `W♭`. The maps
 `renameRowsCols` place each factor in its block of rows. -/
 lemma matchedPoly_constantRows (i : D.RowChoice) :
     matchedPoly (.refl (Fin (2 * D.m) ⊕ Fin D.m)) (signOrder j) (constantRows j i (D.shortRows i)) =
-      renameRowsCols inr id (renameRowsCols inl id (paddedMinorProd j) * renameRowsCols inr id
-        (pairedDetProd
-          (fun (τ : InfinitePlace D.E) (r : D.FlatIndex) (c : Fin (2 * D.m)) ↦ .X ⟨τ, r, inl c⟩)
-          fun (τ : InfinitePlace D.E) (k : Fin D.reducedHalfGap) ↦
-            ((D.shortRows i).map (Φ τ)).submatrix (i.rows τ k) id)) := by
-  simp [signOrder, matchedPoly, pairedDetProd, variableMinor, ← mul_assoc, paddedMinorProd,
-    prod_sigma,
+      renameRowsCols inr id
+        (renameRowsCols inl id (paddedMinorProd j) * renameRowsCols inr id (flatDetProd i)) := by
+  simp [signOrder, matchedPoly, flatDetProd, pairedDetProd, variableMinor, ← mul_assoc,
+    paddedMinorProd, prod_sigma,
     AlgHom.map_det, Matrix.map, ← Finset.prod_mul_distrib, negIndex, constantRows, regroupEquiv]
   -- What is left: the exponent of the negative minor, the positive minors of `paddedMinorProd`, and
   -- the determinants on `W♭`. The last two agree entry by entry.
@@ -814,10 +811,8 @@ lemma integral_carrierForm_mul_eq_card_mul_choiceFn (i : ChoiceIndex j)
     ∫ x : New.G D.E (1 ⊕ᵥ -1), carrierForm D.E D.m x *
       modKernel (signedSpace D.E (1 ⊕ᵥ -1)) (enlargedSpace j) (upsilonU1 ^ D.m) (carrierChar j)
         (D.twistModulus ϑ 2) (invariantTraceChar ϑ j i.matrix)
-        (renameRowsCols inl id (paddedMinorProd j) * renameRowsCols inr id (pairedDetProd
-          (fun (τ : InfinitePlace D.E) (r : D.FlatIndex) (c : Fin (2 * D.m)) ↦ .X ⟨τ, r, inl c⟩)
-          fun (τ : InfinitePlace D.E) (k : Fin D.reducedHalfGap) ↦
-            ((D.shortRows i.rowChoice).map (Φ τ)).submatrix (i.rowChoice.rows τ k) id))
+        (renameRowsCols inl id (paddedMinorProd j) * renameRowsCols inr id
+          (flatDetProd i.rowChoice))
         x (enlargedPoint j i g) ∂(signedSpace D.E (1 ⊕ᵥ -1)).quotMeasure =
       card (GL D.CarrierIndex (D.untwistedModulus 2).ResidueRing) * choiceFn j i g := by
   obtain ⟨h_rapid, h_level⟩ :=
