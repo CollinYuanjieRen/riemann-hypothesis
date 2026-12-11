@@ -469,7 +469,7 @@ lemma CMLattice.sum_kronecker_terms {E : ClassGroup (𝓞 (QuadField d)) → CML
   have hterm (c) : 2 * eulerMascheroniConstant - Real.log ((E c).area / (2 / √d) / π ^ 2) -
       Real.log ‖(E c).a₁ ^ 4 - 64‖ / 6 =
       (2 * eulerMascheroniConstant + Real.log (2 * π / √d)) - (τ c).logPeriod := by
-    rw [logPeriod_eq_of_eq_mul_tau (hL c) (ha c) (h_area c), disc_eq]
+    rw [logPeriod_eq_of_eq_mul_tau (hL c) (h_area c), disc_eq]
     have hA := (area_pos (E c).periodPair).ne'
     rw [Real.log_div (div_ne_zero hA (by positivity)) (by positivity),
       Real.log_div hA (by positivity), Real.log_div (by norm_num) (by positivity),
