@@ -441,7 +441,8 @@ lemma measurePreserving_orbitPoint :
     _ = ∫⁻ u : V, ∫⁻ β : skewAdjoint A, Φ (χ t u β) ∂P.skewMeasure := by
       -- scaling the higher floors by `t` has modulus `modulus t` to the power of their dimension
       simpa only [d, card_subtype_succ_le_floorOf_eq] using
-        (Place.lintegral_scale_pi _ t fun u : V ↦ ∫⁻ β : skewAdjoint A, Φ (χ t u β) ∂P.skewMeasure).symm
+        (Place.lintegral_scale_pi _ t fun u : V ↦
+          ∫⁻ β : skewAdjoint A, Φ (χ t u β) ∂P.skewMeasure).symm
 
 /-- For a floor `b : Fin 𝔰.n`, that is b ≤ ϱ, and s in G^(b) = `floorGroup b`, the map σ ↦ s σ⁻¹ f,
 with f the frame vector of floor b, carries the floor measure `F.floorMeasure b` to the quadric
