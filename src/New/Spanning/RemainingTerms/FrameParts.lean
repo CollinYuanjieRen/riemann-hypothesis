@@ -440,8 +440,9 @@ lemma exists_conjTranspose_mul_eq_of_row_mem {c : S.Classes} {r : ℕ} {y : Matr
   let η : Matrix 𝔰.κ (Fin 𝔰.ϱ) E := y * (yᴴ * y)⁻¹ * wᴴ
   have h_adelic : finAdeleMatrix η = m * t := by
     -- The Gram projection fixes y, hence also every column of m t = y a t.
-    have h_proj := congrArg (fun z ↦ finAdeleMatrix z * a.val * t)
-      (Matrix.nonsing_inv_mul_cancel_right (yᴴ * y) y h_unit)
+    have h_proj : finAdeleMatrix (y * (yᴴ * y)⁻¹ * (yᴴ * y)) * a.val * t =
+        finAdeleMatrix y * a.val * t := by
+      rw [Matrix.nonsing_inv_mul_cancel_right _ _ h_unit]
     rw [finAdeleMatrix_mul, finAdeleMatrix_conjTranspose w, h_products, conjTranspose_mul,
       conjTranspose_conjTranspose]
     simpa only [m, Matrix.map_mul, finAdeleMatrix_conjTranspose, Matrix.mul_assoc] using h_proj
