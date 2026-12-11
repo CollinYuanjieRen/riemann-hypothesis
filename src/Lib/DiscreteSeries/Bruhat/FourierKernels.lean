@@ -46,8 +46,12 @@ open Matrix MeasureTheory Measure ProbabilityTheory ENNReal Fintype Set Sum
 μ(S) times the integral of its square over S. -/
 lemma enorm_integral_sq_le {Y E : Type*} [MeasurableSpace Y] [NormedAddCommGroup E]
     [NormedSpace ℝ E] {μ : Measure Y} {g : Y → E} {S : Set Y}
-    (hg_meas : AEStronglyMeasurable g μ) (hg_supp : ∀ y : Y, g y ≠ 0 → y ∈ S) :
+    (hg_supp : ∀ y : Y, g y ≠ 0 → y ∈ S) :
     ‖∫ y : Y, g y ∂μ‖ₑ ^ 2 ≤ μ S * ∫⁻ y : Y in S, ‖g y‖ₑ ^ 2 ∂μ := by
+  -- The Bochner integral of a nonintegrable function is zero.
+  by_cases! hg_int : ¬ Integrable g μ
+  · simp [integral_undef hg_int]
+  have hg_meas := hg_int.aestronglyMeasurable
   have h_supp : Function.support (fun y : Y ↦ ‖g y‖ₑ) ⊆ S :=
     fun y hy ↦ hg_supp y (eNorm_ne_zero.1 hy)
   have h_cs : (∫⁻ y : Y in S, ‖g y‖ₑ ∂μ) ^ 2 ≤
@@ -85,8 +89,7 @@ lemma lintegral_enorm_integral_kernel_sq_le {E : Type*} [NormedAddCommGroup E] [
   refine lintegral_mono fun w ↦ ?_
   have h_cs : ‖∫ z : Z, f (w, z) ∂ζ w‖ₑ ^ 2 ≤
       ζ w V * ∫⁻ z : Z in V, ‖f (w, z)‖ₑ ^ 2 ∂ζ w :=
-    enorm_integral_sq_le (hf.comp measurable_prodMk_left).aestronglyMeasurable
-      fun z ↦ h_supp (w, z)
+    enorm_integral_sq_le fun z ↦ h_supp (w, z)
   grw [h_cs, h_fibre w, setLIntegral_le_lintegral]
 
 /-- The integral over the fibres of an integrable function is integrable. -/
@@ -117,7 +120,7 @@ lemma enorm_integral_prod_compProd_sq_le {Y E : Type*} [MeasurableSpace Y] [Norm
     obtain ⟨z, hz⟩ := exists_ne_zero_of_integral_ne_zero hw
     exact h_supp ((y, w), z) hz
   rw [Measure.integral_compProd hf_int, integral_prod _ h_fibre]
-  grw [enorm_integral_sq_le h_fibre.integral_prod_left.aestronglyMeasurable h_supp',
+  grw [enorm_integral_sq_le h_supp',
     setLIntegral_le_lintegral]
 
 end Fibres
