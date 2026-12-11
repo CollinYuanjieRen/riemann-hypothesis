@@ -461,9 +461,10 @@ lemma norm_archCoords_le_of_vecAtPoint_eq [DecidableEq m] {ξ : n → E}
   -- At each infinite place, `‖k v‖ ≤ ‖k‖ * ‖v‖` for the operator norm.
   have h_place (w : NumberField.InfinitePlace E) :
       ∑ i, ‖(V.vecAtPoint ξ i).1 w‖ ^ 2 ≤ N ^ 2 * c ^ 2 * ∑ j, ‖(W.vecAtPoint η j).1 w‖ ^ 2 := by
-    have h := Matrix.sum_norm_sq_mulVec_le (k.map fun a : 𝔸 E ↦ a.1 w)
-      (fun j ↦ (W.vecAtPoint η j).1 w)
-    grw [hk_norm w] at h
+    have h : ∑ i, ‖((k.map fun a : 𝔸 E ↦ a.1 w) *ᵥ fun j ↦ (W.vecAtPoint η j).1 w) i‖ ^ 2 ≤
+        c ^ 2 * ∑ j, ‖(W.vecAtPoint η j).1 w‖ ^ 2 := by
+      grw [← hk_norm w]
+      exact Matrix.sum_norm_sq_mulVec_le _ _
     simpa [h_crd, mulVec, ← mul_sum, mul_pow, dotProduct, fst_sum, mul_assoc] using
       mul_le_mul_of_nonneg_left h (sq_nonneg (N : ℝ))
   -- Square both sides and sum over the places.
