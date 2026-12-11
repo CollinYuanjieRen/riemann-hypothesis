@@ -221,26 +221,22 @@ lemma tendsto_prod_div_sqrt_atImInfty {ι : Type} [Fintype ι] [Nonempty ι] {η
       (Filter.tendsto_comap.atTop_mul_const (hη i))).const_div_atTop _
   simpa [-prod_div_distrib] using tendsto_finsetProd univ fun i _ ↦ h_tendsto i
 
-/-- Along the complexified one-parameter transvection `x ζ = 1 - a (ζ - i) y y^* J`, a
-weight-`u` holomorphic function `F` invariant under the real transvection `t = x (1 + i)` extends
-to a `1`-periodic holomorphic function `φ ∘ x` on the upper half plane. -/
-private lemma periodic_and_mdifferentiable_transvection {u : InfinitePlace E → n → ℤ}
-    {F : GInf E s → ℂ} {φ : (InfinitePlace E → Matrix n n ℂ) → ℂ}
+/-- Along the complexified transvection `x ζ = 1 - a (ζ - i) y y^* J`, suppose `φ` is analytic
+at `x z = h z * b z` and its value is unchanged when `h z` is replaced by `t * h z`.
+Then `φ ∘ x` is holomorphic and `1`-periodic on the upper half plane. -/
+private lemma periodic_and_mdifferentiable_transvection
+    {φ : (InfinitePlace E → Matrix n n ℂ) → ℂ}
     {a : InfinitePlace E → ℂ} {y : InfinitePlace E → n → ℂ} {t : GInf E s}
     (iso : ∀ w : InfinitePlace E, star (y w) ⬝ᵥ signMatrix s *ᵥ y w = 0)
     (t_eq : ∀ w : InfinitePlace E,
       ((t w : USign s) : Matrix n n ℂ) =
         1 - a w • vecMulVec (y w) (star (y w)) * signMatrix s)
-    (t_fix : ∀ h : GInf E s, F (t * h) = F h)
     (h : ℍ → InfinitePlace E → USign s) (b : ℍ → InfinitePlace E → Matrix n n ℂ)
     (x_eq : ∀ (z : ℍ) w, 1 - (a w * ((z : ℂ) - .I)) • vecMulVec (y w) (star (y w)) *
       signMatrix s = h z w * b z w)
     (φ_shift_eq : ∀ z : ℍ,
       φ (fun w ↦ ((t * h z) w : USign s) * b z w) =
-        (∏ w, diagChar (u w) (b z w)) * F (t * h z))
-    (f_eq : ∀ z : ℍ,
-      φ (fun w ↦ 1 - (a w * ((z : ℂ) - .I)) • vecMulVec (y w) (star (y w)) * signMatrix s) =
-        (∏ w, diagChar (u w) (b z w)) * F (h z))
+        φ (fun w ↦ (h z w : Matrix n n ℂ) * b z w))
     (φ_an : ∀ z : ℍ, AnalyticAt ℂ φ (fun w ↦ (h z w : Matrix n n ℂ) * b z w)) :
     let x (ζ : ℂ) (w : InfinitePlace E) : Matrix n n ℂ :=
       1 - (a w * (ζ - .I)) • vecMulVec (y w) (star (y w)) * signMatrix s
@@ -252,13 +248,13 @@ private lemma periodic_and_mdifferentiable_transvection {u : InfinitePlace E →
     simp only [t_eq, x, transvection_mul _ _ (iso w)]
     ring_nf
   refine ⟨UpperHalfPlane.periodic_comp_ofComplex (h := 1) ?_, fun z ↦ ?_⟩
-  · -- periodicity: `x (z + 1) = t * x z`, and `t` leaves `F` unchanged
+  · -- The factorizations of `x (z + 1) = t * x z` and `x z` give the same value of `φ`.
     intro z
     have x_shift : x ((z : ℂ) + 1) = fun w ↦ ((t * h z) w : USign s) * b z w := funext fun w ↦ by
       rw [← x_add, show x z w = (h z w : Matrix n n ℂ) * b z w from x_eq z w]
       simp [mul_assoc]
     simpa only [UpperHalfPlane.coe_vadd, Complex.ofReal_one, add_comm (1 : ℂ), x_shift,
-      φ_shift_eq, t_fix] using (f_eq z).symm
+      φ_shift_eq] using (congrArg φ (funext (x_eq z))).symm
   · have φ_analytic : AnalyticAt ℂ φ (x z) := by
       rw [show x z = fun w ↦ (h z w : Matrix n n ℂ) * b z w from funext (x_eq z)]
       exact φ_an z
@@ -340,9 +336,8 @@ lemma norm_le_of_transvection_invariant {o : n → ℤ} {u : InfinitePlace E →
     bounded_and_isZeroAtImInfty_of_prod_div_sqrt_le C_pos η_pos η_sum f_le
   -- periodicity and holomorphy along the complexified transvection
   obtain ⟨f_per, f_hol⟩ :=
-    periodic_and_mdifferentiable_transvection iso t_eq t_fix h b x_eq
-      (fun z ↦ φ_eq _ _ (b_tri z))
-      (fun z ↦ (congr_arg φ (funext (x_eq z))).trans (φ_eq _ _ (b_tri z)))
+    periodic_and_mdifferentiable_transvection iso t_eq h b x_eq
+      (fun z ↦ by rw [φ_eq _ _ (b_tri z), φ_eq _ _ (b_tri z), t_fix])
       fun z ↦ (hφ _ _ (b_tri z) (by simp)).1
   -- the Schwarz lemma with the bound `C * e ^ 2`
   rw [← f_I, exp_add, ← mul_assoc]
