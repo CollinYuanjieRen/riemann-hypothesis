@@ -164,6 +164,11 @@ lemma IsOrthogonalLift.exists_mul_classOf_eq_and_linkMatrix_mul_eq [Fintype τ]
   · rw [hu.linkMatrix_mul, finAdeleMatrix, fromCols_map, fromCols_mul_fromRows]
     simp
 
+private lemma IsOrthogonalLift.classCoord_toCols₁ (hu : IsOrthogonalLift j γ v u) :
+    S.classCoord c * finAdeleMatrix u.toCols₁ = fromRows (finAdeleMatrix u.toCols₁.toRows₁) 0 := by
+  rw [hu.toCols₁_eq_fromRows, classCoord_eq_fromBlocks]
+  simp [finAdeleMatrix, fromRows_map, fromBlocks_mul_fromRows]
+
 /-- Let `u` be an orthogonal lift of `v` at `j`. Its first columns `u₁ = u.toCols₁`, one for each
 `b ≥ j`, then lie in `A`. Let `a` be an invertible matrix over the finite adeles `𝔸f E`. Write the
 columns of `u₁ a` in the basis of the lattice of `c`, by `S.classCoord c`, and suppose that their
@@ -176,11 +181,9 @@ lemma IsOrthogonalLift.col_mem_colLattice_isotropicFramePair (hu : IsOrthogonalL
     (S.classCoord c * finAdeleMatrix u.toCols₁ * a.val).col x ∈
       colLattice (Ô E) (isotropicFramePair k) := by
   -- The column lies in `A`, so it is the combination of the `e_b` with its own integral entries.
-  set ι : Matrix 𝔰.BesselIndex (IndexNotBelow j) (𝔸f E) :=
-    S.classCoord c * finAdeleMatrix u.toCols₁ * a.val with hι
+  set ι := S.classCoord c * finAdeleMatrix u.toCols₁ * a.val with hι
   have h_rows (b : 𝔰.MiddleIndex ⊕ Fin 𝔰.ϱ) : ι (inr b) x = 0 := by
-    rw [hι, hu.toCols₁_eq_fromRows, classCoord_eq_fromBlocks]
-    simp [Matrix.mul_apply]
+    simp [hι, hu.classCoord_toCols₁, fromRows_mul]
   let y : Fin 𝔰.ϱ ⊕ Fin 𝔰.ϱ → 𝔸f E := Sum.elim (fun b ↦ ι (inl b) x) 0
   have hy_int : y ∈ intVectors (Ô E) (Fin 𝔰.ϱ ⊕ Fin 𝔰.ϱ) := by
     rintro (b | b)
@@ -779,16 +782,11 @@ lemma hasLevelLifts_of_col_mem (hj : S.HasCellRank j γ) {ρ : Type} [Fintype ρ
     refine hu.eq_mul_of_isotropicRows_mul_eq_zero hj (ext_col fun b ↦ ?_)
     change P *ᵥ (n.toRows₁.col b - S.ideleM • ω b) = 0
     rw [mulVec_sub, h_products b, mulVec_smul, sub_self]
-  have h_shared :
-      S.classCoord c * finAdeleMatrix u.toCols₁ = fromRows (finAdeleMatrix u.toCols₁.toRows₁)
-        0 := by
-    rw [hu.toCols₁_eq_fromRows, classCoord_eq_fromBlocks]
-    ext (a | a) b <;> simp [Matrix.mul_apply, Matrix.one_apply]
   have h_new : S.classCoord c * finAdeleMatrix (fromCols t u.toCols₁) *
       fromRows w (-ι.submatrix (fun a : IndexNotBelow j ↦ a.val) id) =
         fromRows (S.ideleM • (of ω)ᵀ) n.toRows₂ := by
-    rw [finAdeleMatrix, fromCols_map, mul_fromCols, fromCols_mul_fromRows, h_shared, ← hn,
-      fromRows_mul, Matrix.mul_neg, ← hι, Matrix.zero_mul]
+    rw [finAdeleMatrix, fromCols_map, mul_fromCols, fromCols_mul_fromRows, hu.classCoord_toCols₁,
+      ← hn, fromRows_mul, Matrix.mul_neg, ← hι, Matrix.zero_mul]
     ext (a | a) b <;> simp [ι]
   have hω_int : IsIntMatrix (Ô E) (of ω)ᵀ := fun a b ↦ hω b a
   refine ⟨ρ ⊕ IndexNotBelow j, inferInstance, fromCols t u.toCols₁,
