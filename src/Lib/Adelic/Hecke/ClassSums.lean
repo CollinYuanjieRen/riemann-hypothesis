@@ -210,6 +210,12 @@ lemma HasFiniteType.of_le [H : HasFiniteType Γ K] [IsTopologicalGroup G] (h_le 
   · have h_aut : classAut Γ K' g ≤ classAut Γ K g := inf_le_inf_left Γ (comap_mono h_le)
     exact .of_injective _ (Subgroup.inclusion_injective h_aut)
 
+/-- If every stabiliser is trivial, each double coset has weight one in the class sum. -/
+private lemma classSum_eq_sum_of_free [HasFiniteType Γ K]
+    (h_free : ∀ g : G, classAut Γ K g = ⊥) :
+    classSum Γ K f = ∑ q : DoubleCosets Γ K, f q.out := by
+  simp [classSum, finsum_eq_sum_of_fintype, h_free]
+
 /-- For a pair `(Γ, K)` of finite type (`K` compact open in the topological group `G`, `Γ \ G / K`
 finite and every `Γ ∩ g K g⁻¹` finite) in which every stabiliser `classAut Γ K g = Γ ∩ g K g⁻¹` is
 trivial, the class sum of the constant function `1` equals the number of double cosets `Γ g K`, as a
@@ -217,7 +223,7 @@ real number. Here `classSum Γ K f` is the sum over double cosets `c` in `Γ \ G
 `f(g_c) / #(Γ ∩ g_c K g_c⁻¹)`, where `g_c` is a chosen representative of `c`. -/
 lemma card_classes_eq_classSum [HasFiniteType Γ K] (h_free : ∀ g : G, classAut Γ K g = ⊥) :
     (Nat.card (DoubleCosets Γ K) : ℝ) = classSum Γ K 1 := by
-  simp [classSum, finsum_eq_sum_of_fintype, h_free]
+  simp [classSum_eq_sum_of_free (f := (1 : G → ℝ)) h_free]
 
 /-- Suppose `(Γ, K)` has finite type and all `Γ ∩ g K g⁻¹` are trivial, and let `f` be right
 `K`-invariant with values in `A`. Then `classIntegral Γ K f`, the class sum of `f` at level
@@ -228,7 +234,7 @@ lemma classIntegral_mem_nsmul [HasFiniteType Γ K] (h_free : ∀ g : G, classAut
     classIntegral Γ K f ∈ Nat.card (DoubleCosets Γ K) • A := by
   have h_sum : ∑ q : DoubleCosets Γ K, f q.out ∈ ∑ _q : DoubleCosets Γ K, A :=
     Set.finsetSum_mem_finsetSum univ _ _ fun q _ ↦ hA _
-  simpa [classIntegral_eq_classSum hK, classSum, finsum_eq_sum_of_fintype, h_free] using h_sum
+  simpa [classIntegral_eq_classSum hK, classSum_eq_sum_of_free (f := f) h_free] using h_sum
 
 /-- The class sum of a nonnegative function that is positive at some class representative is
 positive. -/
