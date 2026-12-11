@@ -343,16 +343,19 @@ lemma stdForm_dotProduct_fst (a b : n → 𝔸 E) (w : NumberField.InfinitePlace
       star (fun i : n ↦ (a i).1 w) ⬝ᵥ signMatrix s *ᵥ fun i : n ↦ (b i).1 w := by
   simp [dotProduct, stdForm, mulVec_diagonal, fst_sum, signMatrix]
 
+/-- Multiplying the archimedean coordinates by the frame recovers the embedded rational vector. -/
+private lemma sum_mul_archCoords (ξ : n → E) (w : NumberField.InfinitePlace E) (i : n) :
+    ∑ j, (V.x.val i j).1 w * V.archCoords ξ (w, j) = Φ w (ξ i) := by
+  simpa [mulVec, dotProduct, fst_sum, archCoords] using congrArg (fun v : n → 𝔸 E ↦ (v i).1 w)
+    (show V.x.val *ᵥ V.vecAtPoint ξ = toAdele ∘ ξ by simp [vecAtPoint])
+
 /-- A rational vector `a` is zero if its adelic coordinates `V.vecAtPoint a = x⁻¹ a` (`x` the point
 of `V`) vanish at one infinite place `w`; `z.1 w` is the component at `w` of an adele `z`. -/
 lemma eq_zero_of_vecAtPoint_fst_eq_zero {a : n → E} {w : NumberField.InfinitePlace E}
     (h : (fun i : n ↦ (V.vecAtPoint a i).1 w) = 0) :
     a = 0 := by
-  -- Multiply by the point `V.x`, which takes `V.vecAtPoint a` back to the rational vector `a`.
-  have h_vec : V.x.val *ᵥ V.vecAtPoint a = toAdele ∘ a := by simp [vecAtPoint]
   ext i
-  have h_place := congrArg (fun v : n → 𝔸 E ↦ (v i).1 w) h_vec
-  simpa [mulVec, dotProduct, fst_sum, fun j ↦ congrFun h j] using h_place.symm
+  simpa [archCoords, fun j ↦ congrFun h j] using (sum_mul_archCoords (V := V) a w i).symm
 
 /-- Moving the point `x` of `V` to `x g`, for `g` in the adelic unitary group, multiplies the adelic
 coordinates `x⁻¹ ξ` of a rational vector `ξ` by the matrix of `g⁻¹`. -/
@@ -851,12 +854,9 @@ lemma span_eq_top_of_span_archCoords {S : Set (n → E)}
       map_add' u v := by simp [mul_add, add_mul, sum_add_distrib]
       map_smul' t u := by simp [mul_sum, sum_mul, mul_assoc, mul_left_comm] }
   have h_extend (ξ : n → E) : ψ (V.archCoords ξ) = Φ w (φ ξ) := by
-    have h_frame (i : n) : ∑ j : n, (V.x.val i j).1 w * V.archCoords ξ (w, j) = Φ w (ξ i) := by
-      simpa [mulVec, dotProduct, fst_sum, archCoords] using congrArg (fun v : n → 𝔸 E ↦ (v i).1 w)
-        (show V.x.val *ᵥ V.vecAtPoint ξ = toAdele ∘ ξ by simp [vecAtPoint])
     have h_sum : φ ξ = ∑ i : n, ξ i * φ (Pi.single i 1) := by
       simpa using congrArg φ (pi_eq_sum_univ' ξ)
-    simp [ψ, h_frame, h_sum]
+    simp [ψ, sum_mul_archCoords (V := V), h_sum]
   have hψ : ψ = 0 := LinearMap.ext_on h_span <| Set.forall_mem_image.2 fun ξ hξ ↦ by
     simp [h_extend, LinearMap.mem_ker.1 (hφ (subset_span hξ))]
   exact hφ_ne (LinearMap.ext fun ξ ↦ by simpa [hψ] using (h_extend ξ).symm)
