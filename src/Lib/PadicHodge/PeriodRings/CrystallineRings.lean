@@ -591,10 +591,17 @@ lemma dvd_of_dvd_prime_pow_mul {q y a : Ainf} {k : ℕ} (hq : Prime q) (hy : ¬q
     rw [pow_succ', mul_assoc] at h_dvd
     exact ih ((hq.left_dvd_or_dvd_right_of_dvd_mul h_dvd).resolve_left hy)
 
-/-- `A_inf ∩ y Amax = y A_inf`. Let `y` in `A_inf` not be divisible by `p`, and let `ξ` lie in the
-ideal `(p, y)`, that is, `y ∣ ξ - p b` for some `b`. If `a` is in `A_inf` and `y` divides `a` in
+/-- A divisor of `ξ - p * b` cannot be divisible by `p`, since then `p` would divide `ξ`. -/
+private lemma not_p_dvd_of_dvd_xi_sub {y b : Ainf} (hb : y ∣ xi - (p : Ainf) * b) :
+    ¬(p : Ainf) ∣ y := by
+  intro hy
+  have h := dvd_add (hy.trans hb) (dvd_mul_right (p : Ainf) b)
+  exact not_p_dvd_xi (by simpa only [sub_add_cancel] using h)
+
+/-- `A_inf ∩ y Amax = y A_inf`. Let `ξ` lie in the ideal `(p, y)`, so `y ∣ ξ - p b` for some `b`.
+If `a` is in `A_inf` and `y` divides `a` in
 `Amax`, then `y` divides `a` in `A_inf`. -/
-private lemma dvd_of_algebraMap_Amax_dvd {y a : Ainf} (hy_p : ¬(p : Ainf) ∣ y)
+private lemma dvd_of_algebraMap_Amax_dvd {y a : Ainf}
     (hy_xi : ∃ b : Ainf, y ∣ xi - p * b)
     (h_amax : algebraMap Ainf Amax y ∣ algebraMap Ainf Amax a) : y ∣ a := by
   -- Reduce through `Amax` modulo `(y, p ^ n)`: there `y` vanishes, hence so does `a`.
@@ -618,13 +625,13 @@ private lemma dvd_of_algebraMap_Amax_dvd {y a : Ainf} (hy_p : ¬(p : Ainf) ∣ y
     refine ⟨u, ?_⟩
     rw [Set.pair_eq_singleton, span_singleton_pow, Ideal.mem_span_singleton]
     exact ⟨u', h_eq⟩
-  exact dvd_of_forall_exists_sub_mem_span_pow Ainf.prime_p.not_isUnit Ainf.prime_p.not_isUnit hy_p
-    h_approx
+  exact dvd_of_forall_exists_sub_mem_span_pow Ainf.prime_p.not_isUnit Ainf.prime_p.not_isUnit
+    (not_p_dvd_of_dvd_xi_sub hb) h_approx
 
-/-- `A_inf ∩ y B⁺ = y A_inf`. Let `y` in `A_inf` not be divisible by `p`, and let `ξ` lie in the
-ideal `(p, y)`, that is, `y ∣ ξ - p b` for some `b`. If `a` is in `A_inf` and `y` divides `a` in
+/-- `A_inf ∩ y B⁺ = y A_inf`. Let `ξ` lie in the ideal `(p, y)`, so `y ∣ ξ - p b` for some `b`.
+If `a` is in `A_inf` and `y` divides `a` in
 `B⁺ = Amax[1/p]`, then `y` divides `a` in `A_inf`. -/
-lemma dvd_of_algebraMap_BPlus_dvd {y a : Ainf} (hy_p : ¬(p : Ainf) ∣ y)
+lemma dvd_of_algebraMap_BPlus_dvd {y a : Ainf}
     (hy_xi : ∃ b : Ainf, y ∣ xi - p * b)
     (h_dvd : algebraMap Ainf BPlus y ∣ algebraMap Ainf BPlus a) : y ∣ a := by
   -- Clear the denominator: `p ^ k * a = y * w` in the period ring `Amax`.
@@ -639,8 +646,9 @@ lemma dvd_of_algebraMap_BPlus_dvd {y a : Ainf} (hy_p : ¬(p : Ainf) ∣ y)
   have h_amax : algebraMap Ainf Amax ((p : Ainf) ^ k * a) = algebraMap Ainf Amax y * w :=
     injective_Amax_BPlus h_bplus
   -- `y` divides `p ^ k * a` in `Amax`, hence in `A_inf`, and `p ^ k` cancels.
-  have h_dvd_pow : y ∣ (p : Ainf) ^ k * a := dvd_of_algebraMap_Amax_dvd hy_p hy_xi ⟨w, h_amax⟩
-  exact dvd_of_dvd_prime_pow_mul Ainf.prime_p hy_p h_dvd_pow
+  have h_dvd_pow : y ∣ (p : Ainf) ^ k * a := dvd_of_algebraMap_Amax_dvd hy_xi ⟨w, h_amax⟩
+  obtain ⟨b, hb⟩ := hy_xi
+  exact dvd_of_dvd_prime_pow_mul Ainf.prime_p (not_p_dvd_of_dvd_xi_sub hb) h_dvd_pow
 
 /-! ### Approximation by `A_inf` and the kernel of `θ` on `B⁺` -/
 
