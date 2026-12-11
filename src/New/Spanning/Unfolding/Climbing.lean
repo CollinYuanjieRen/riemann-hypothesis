@@ -415,9 +415,8 @@ rational points `stdRatPoints` and the level subgroup `S.sourceLevel` of the fil
 level the stabilisers are trivial, so the class sum of `f` (the sum over the double cosets weighted
 by the inverse orders of the stabilisers) is the plain sum over the classes. -/
 lemma classSum_sourceLevel_eq_sum (f : Gf E 𝔰.κ → ℝ) :
-    classSum stdRatPoints S.sourceLevel f = (∑ c : S.Classes, f c.out : ℝ) := by
-  rw [← finsum_eq_sum_of_fintype]
-  exact finsum_congr fun c ↦ by simp [classAut_eq_bot]
+    classSum stdRatPoints S.sourceLevel f = (∑ c : S.Classes, f c.out : ℝ) :=
+  classSum_eq_sum_of_free S.classAut_eq_bot
 
 /-- The residue field at a chosen place `w` of index `i` has `S.levelPrime i` elements. -/
 lemma card_resField_eq_levelPrime (i : Fin 2) (w : S.chosenPlaces i) :
