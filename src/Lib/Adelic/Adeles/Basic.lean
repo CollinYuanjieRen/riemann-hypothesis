@@ -690,12 +690,16 @@ lemma exists_forall_mul_mem_Ô {ι : Sort*} [Finite ι] (x : ι → 𝔸f E) :
   simpa using exists_natCast_smul_mem_of_isCompact E (finite_range x).isCompact
     (isOpen_Ô.mem_nhds (zero_mem _))
 
-/-- Let `c ≠ 0` be a natural number. Every finite adele `y₀` of a number field `E` has a
+/-- For a natural number `c`, every finite adele `y₀` of a number field `E` has a
 neighbourhood `U` such that `(x - x') / c` is integral for any two elements `x`, `x'` of `E` whose
 images lie in `U`. -/
-lemma exists_mem_nhds_isIntegral_sub_div (y₀ : 𝔸f E) {c : ℕ} (hc : c ≠ 0) :
+lemma exists_mem_nhds_isIntegral_sub_div (y₀ : 𝔸f E) {c : ℕ} :
     ∃ U ∈ nhds y₀, ∀ x x' : E, algebraMap E (𝔸f E) x ∈ U → algebraMap E (𝔸f E) x' ∈ U →
       IsIntegral ℤ ((x - x') / c) := by
+  by_cases hc : c = 0
+  · subst c
+    refine ⟨univ, Filter.univ_mem, fun x x' _ _ ↦ ?_⟩
+    simpa only [Nat.cast_zero, div_zero] using (isIntegral_zero : IsIntegral ℤ (0 : E))
   -- Take for `U` the adeles `y₀ + c z` with `z` integral.
   let U : Set (𝔸f E) := {y | ∃ z ∈ Ô E, y - y₀ = c * z}
   have h_zero : {y : 𝔸f E | ∃ z ∈ Ô E, y = c * z} ∈ nhds 0 :=
