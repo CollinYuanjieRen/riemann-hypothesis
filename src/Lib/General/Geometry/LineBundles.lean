@@ -496,21 +496,26 @@ lemma ofSection_topIso_hom (c : Γ(U, ⊤)) (x : Spec A ⟶ U.toScheme) :
 /-- The affine line `Spec ℤ[T]` used to turn regular functions into scheme morphisms. -/
 private abbrev affineLine : Scheme := Spec (CommRingCat.of (FreeCommRing (Fin 1)))
 
+/-- The first projection from the pullback of an open inclusion lands in that open after
+composing with `p`. -/
+private lemma landsIn_pullback_fst (p : Y ⟶ X) {Z : Scheme} (r : Z ⟶ Limits.pullback p U.ι) :
+    LandsIn ((r ≫ fst p U.ι) ≫ p) U := by
+  simpa only [assoc, condition] using landsIn_comp_incl (t := r ≫ snd p U.ι)
+
 /-- Glue local regular functions `f a` on `p ⁻¹ᵁ U ⊓ V a` that agree on the fibres of `p` into a
 morphism `q : Limits.pullback p U.ι ⟶ affineLine` evaluating to `f a` on `fst p U.ι ⁻¹ᵁ V a`. -/
 private lemma exists_hom_affineLine_pullback (p : Y ⟶ X) {V : κ → Y.Opens} (hV : IsOpenCover V)
     (f : κ → PointFn Y) (hf : ∀ a : κ, IsRegularOn (f a) (p ⁻¹ᵁ U ⊓ V a))
     (h : ∀ (a b : κ) (A : CommRingCat) (t s : Spec A ⟶ Y), t ≫ p = s ≫ p → LandsIn (t ≫ p) U →
-      LandsIn t (V a) → LandsIn s (V b) → f a A t = f b A s)
-    (in_U : ∀ {Z : Scheme} (r : Z ⟶ Limits.pullback p U.ι), LandsIn ((r ≫ fst p U.ι) ≫ p) U) :
+      LandsIn t (V a) → LandsIn s (V b) → f a A t = f b A s) :
     ∃ q : Limits.pullback p U.ι ⟶ affineLine,
       ∀ (a : κ) (A : CommRingCat) (t : Spec A ⟶ Limits.pullback p U.ι),
         LandsIn t (fst p U.ι ⁻¹ᵁ V a) →
         t ≫ q = specMap (FreeCommRing.lift ![f a A (t ≫ fst p U.ι)]) := by
   refine exists_hom_of_cover (isOpenCover_preimage hV _) _ fun i j A B φ t hi hj ↦ ?_
   have natural : f j B ((map φ ≫ t) ≫ fst p U.ι) = φ (f i A (t ≫ fst p U.ι)) := by
-    rw [← hf i φ _ (landsIn_inf.2 ⟨in_U t, landsIn_preimage.1 hi⟩), ← assoc]
-    exact h j i B _ _ rfl (in_U _) hj (landsIn_preimage.1 (hi.comp _))
+    rw [← hf i φ _ (landsIn_inf.2 ⟨landsIn_pullback_fst p t, landsIn_preimage.1 hi⟩), ← assoc]
+    exact h j i B _ _ rfl (landsIn_pullback_fst p _) hj (landsIn_preimage.1 (hi.comp _))
   rw [← map_comp]
   -- both ring maps send the variable to the value in `natural`
   refine congrArg Spec.map (CommRingCat.hom_ext (FreeCommRing.hom_ext fun k ↦ ?_))
@@ -529,13 +534,11 @@ lemma exists_ofSection_glue (p : Y ⟶ X) [Flat p] [Surjective p] [QuasiCompact 
   -- A function is a morphism to the affine line `affineLine = Spec ℤ[T]`. Glue the `f a` to a
   -- morphism `q` on `p ⁻¹ᵁ U`, descend it along the effective epimorphism `p ⁻¹ᵁ U → U`, and pull
   -- back `T`.
-  have in_U {Z : Scheme} (r : Z ⟶ Limits.pullback p U.ι) : LandsIn ((r ≫ fst p U.ι) ≫ p) U := by
-    simpa only [assoc, condition] using landsIn_comp_incl (t := r ≫ snd p U.ι)
   obtain ⟨q, hq⟩ : ∃ q : Limits.pullback p U.ι ⟶ affineLine,
       ∀ (a : κ) (A : CommRingCat) (t : Spec A ⟶ Limits.pullback p U.ι),
         LandsIn t (fst p U.ι ⁻¹ᵁ V a) →
         t ≫ q = specMap (FreeCommRing.lift ![f a A (t ≫ fst p U.ι)]) :=
-    exists_hom_affineLine_pullback p hV f hf h in_U
+    exists_hom_affineLine_pullback p hV f hf h
   -- By `h`, the morphism `q` is constant on the fibres of `p`.
   have descends {Z : Scheme} (a b : Z ⟶ Limits.pullback p U.ι)
       (hab : a ≫ snd p U.ι = b ≫ snd p U.ι) : a ≫ q = b ≫ q := by
@@ -547,7 +550,8 @@ lemma exists_ofSection_glue (p : Y ⟶ X) [Flat p] [Surjective p] [QuasiCompact 
         LandsIn ((r ≫ b) ≫ fst p U.ι) (V i.2) := by simpa using hr
     have h_image : ((r ≫ a) ≫ fst p U.ι) ≫ p = ((r ≫ b) ≫ fst p U.ι) ≫ p := by
       simp [condition, reassoc_of% hab]
-    rw [← assoc, ← assoc, hq i.1 A _ ha, hq i.2 A _ hb, h i.1 i.2 A _ _ h_image (in_U _) ha hb]
+    rw [← assoc, ← assoc, hq i.1 A _ ha, hq i.2 A _ hb,
+      h i.1 i.2 A _ _ h_image (landsIn_pullback_fst p _) ha hb]
   let d : U.toScheme ⟶ affineLine := desc (snd p U.ι) q descends
   let T : Γ(affineLine, ⊤) := (ΓSpecIso _).inv (FreeCommRing.of 0)
   refine ⟨U.topIso.hom (d.appTop T), fun a A t ht hta ↦ ?_⟩
