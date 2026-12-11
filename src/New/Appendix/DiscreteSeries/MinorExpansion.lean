@@ -389,15 +389,14 @@ private lemma norm_sub_blockDiagPart_le (A : Matrix n n ℂ) :
   exact norm_entryMask_le
 
 /-- For `X = g - 1` with `‖X‖ ≤ 1 / 2` and `A = [coordProj p, X]`, the off-block-diagonal part
-`A - blockDiagPart ε A` has norm at most `3 * ‖A‖`, and it agrees with the commutator of
+`A - blockDiagPart ε A` agrees with the commutator of
 `coordProj p` with `(1 - lowerMask ε (-l) X) * g * (1 - lowerMask ε l X) - 1` up to an error of
 norm at most `8 * ‖X‖ * ‖A‖`. -/
-private lemma norm_offDiag_le_and_norm_lie_sub_le (g : Matrix n n ℂ) (hg : ‖g - 1‖ ≤ 2⁻¹)
+private lemma norm_lie_sub_offDiag_le (g : Matrix n n ℂ) (hg : ‖g - 1‖ ≤ 2⁻¹)
     (p : n → Prop) [DecidablePred p] (hp : ∀ i j, p i → ¬p j → l i < l j) :
     let A : Matrix n n ℂ := ⁅coordProj p, g - 1⁆
-    ‖A - blockDiagPart ε A‖ ≤ 3 * ‖A‖ ∧
-      ‖⁅coordProj p, (1 - lowerMask ε (-l) (g - 1)) * g * (1 - lowerMask ε l (g - 1)) - 1⁆ -
-        (A - blockDiagPart ε A)‖ ≤ 8 * ‖g - 1‖ * ‖A‖ := by
+    ‖⁅coordProj p, (1 - lowerMask ε (-l) (g - 1)) * g * (1 - lowerMask ε l (g - 1)) - 1⁆ -
+      (A - blockDiagPart ε A)‖ ≤ 8 * ‖g - 1‖ * ‖A‖ := by
   dsimp only
   set X : Matrix n n ℂ := g - 1
   set P : Matrix n n ℂ := coordProj p
@@ -411,9 +410,8 @@ private lemma norm_offDiag_le_and_norm_lie_sub_le (g : Matrix n n ℂ) (hg : ‖
     grind
   have hB_le : ‖⁅P, u⁆‖ ≤ ‖A‖ := hB_mask ▸ norm_entryMask_le
   have hC_le : ‖⁅P, v⁆‖ ≤ ‖A‖ := hC_mask ▸ norm_entryMask_le
-  exact ⟨(norm_sub_blockDiagPart_le A).trans (by linarith [norm_nonneg A]),
-    h_off ▸ norm_lie_one_sub_mul_mul_one_sub_sub_le hg norm_entryMask_le
-      norm_entryMask_le hB_le hC_le⟩
+  exact h_off ▸ norm_lie_one_sub_mul_mul_one_sub_sub_le hg norm_entryMask_le
+    norm_entryMask_le hB_le hC_le
 
 /-- Let `P = coordProj p` and `A_off = A - blockDiagPart ε A`. If `‖y - 1‖ ≤ δ ≤ 1 / 2`
 and `‖[P, y - 1] - A_off‖ ≤ 2 δ ‖A‖`, then for every `κ ∈ maxCompactU ε`, the
@@ -466,7 +464,7 @@ private lemma exists_principalMinor_conj_eq_exp {A y : Matrix n n ℂ} {δ : ℝ
 
 /-- If `y` satisfies `‖y - 1‖ ≤ 4 ‖X‖` (where `X = g - 1` and `4 ‖X‖ ≤ 2⁻¹`), has the same
 `exp (tr (logOneAdd (· - 1)))` and complementary minor on `¬p` as `g`, and satisfies the
-off-block-diagonal commutator bounds for `P = coordProj p`, then the principal minor of `κᴴ y κ` on
+off-block-diagonal commutator bound for `P = coordProj p`, then the principal minor of `κᴴ y κ` on
 `p` equals `exp (tr (P logOneAdd X) + ‖[P, X]‖² / 4 + r)` with
 `‖r‖ ≤ 200000 ‖X‖ (‖[P, X]‖² + ‖[P, κ]‖²)`. -/
 private lemma exists_principalMinor_conj_eq_exp_of_compl (g : USign ε) {y : Matrix n n ℂ}
@@ -558,7 +556,7 @@ lemma exists_principalMinor_eq_exp (hl : l.HasGap h) (g : USign ε)
     rw [← det_one_add_eq_exp_trace_logOneAdd (hy_near.trans hX_four), h_det_y,
       det_one_add_eq_exp_trace_logOneAdd hX_half]
   refine ⟨y, dsCoeff_eq_flenstedJensen_shift hl g (hg.trans (by norm_num)), fun p _ hp κ ↦ ?_⟩
-  obtain ⟨-, h_lie⟩ := norm_offDiag_le_and_norm_lie_sub_le (g : Matrix n n ℂ) hX_half p hp
+  have h_lie := norm_lie_sub_offDiag_le (g : Matrix n n ℂ) hX_half p hp
   exact exists_principalMinor_conj_eq_exp_of_compl g hX_four hy_near h_det p
     (principalMinor_one_sub_lowerMask_mul_mul hl X g _ (by tauto)) h_lie κ
 
