@@ -10,30 +10,20 @@ public import New.Determinant.Exchange.StableSpacesStandardData
 public import New.Determinant.Exchange.StandardDatumTerms
 
 /-!
-# Parabolic theta terms, equal ranks, and the exchange identity for the large triple
+# Equal ranks and the exchange identity for the large triple
 
-The theta kernel of the dual pair (U(X), U(V)) is unfolded along a splitting of X over W₁ with an
-isotropic frame. It becomes a sum of terms `New.Space.Splitting.thetaTerm` indexed by rational
-matrices. Take a standard datum v ⊗ Φ, with v real and Φ an explicit function at the finite places
-A. Its terms are computed at points n(c, z) m(q, g) of the parabolic subgroup. They are expressed
-through the theta functional `New.Exchange.thetaOnRealData` of the smaller pair (W₁, V). For
-V = V' ⊕ W₁ this functional factors as a product. Let `𝔠` be a tamely ramified character,
-`V = V' ⊕ W₁`, and `X` equal to `W₁` plus a hyperbolic space. Then the identity between the theta
-integrals `New.Exchange.thetaLarge` and `New.Exchange.thetaSmall` for standard data follows from an
-identity of periods over `[U W₁]`, under conditions on the rank of `W₁`, the signs and the data,
-when `W₁` splits off a hyperbolic plane.
+Let `𝔠` be a tamely ramified character, `V = V' ⊕ W₁`, and `X` equal to `W₁` plus a hyperbolic
+space. This module derives the identity between the theta integrals `New.Exchange.thetaLarge` and
+`New.Exchange.thetaSmall` for standard data from an identity of periods over `[U W₁]`, under
+conditions on the rank of `W₁`, the signs and the data, when `W₁` splits off a hyperbolic plane.
+
+The parabolic unfolding of a standard datum and the real-data product formula
+(`New.Exchange.thetaOnRealData`, `New.Exchange.thetaTerm_eq_and_centreCoeff_eq_zero` and its parts,
+and `New.Exchange.thetaOnRealData_boxProd_eq_mul`) live in
+`New.Determinant.Exchange.StandardDatumTerms` and are re-exported here.
 
 ## Main definitions and results
 
-* `New.Exchange.thetaTerm_eq_and_centreCoeff_eq_zero`: the terms are integrable
-  (`hasIntegrableTerms_localDatum_of_eq_stdDatum`), each is an explicit factor times a value of
-  `New.Exchange.thetaOnRealData` (`thetaTerm_localDatum_of_eq_stdDatum`), and the Fourier
-  coefficient of the theta integral at `j • T` (`j` the purely imaginary element of the Weil data)
-  vanishes if some signs represent the Gram matrices of all points with non-zero real slice but do
-  not represent the matrix T (`centreCoeff_thetaIntegral_localDatum_eq_zero`).
-* `New.Exchange.thetaOnRealData_boxProd_eq_mul`: on a product of real data, the functional of the
-  datum built from a vector for (W₁, V') and a vector for (W₁, W₁) is the one for (W₁, V') times the
-  theta kernel `New.pairTheta` of the pair (W₁, W₁).
 * `New.Exchange.thetaLarge_eq_apply_one_of_even_rank`: if `W₁` has even rank and splits off a
   hyperbolic plane, the theta integral of `(W₁, W₁)` on the datum `χ⁻¹ ∘ det` is constant.
 * `New.Exchange.RowColExchangeIdentity`: the two theta integrals are proportional on the standard

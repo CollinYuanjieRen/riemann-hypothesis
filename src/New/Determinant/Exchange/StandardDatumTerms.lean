@@ -11,10 +11,14 @@ import New.Determinant.Exchange.NegativeIndices
 Helper lemmas for `New.Determinant.Exchange.LargeTriple`:
 * `New.Exchange.thetaOnRealData`: the theta functional on real data of a pair `(W₁, V)`,
   translated by `pairWeil` and `Heisenberg.Rep.rho`.
-* `New.Exchange.thetaOnRealData_stdDatum_eq_sum`: expanding a standard datum at a point of the
-  parabolic subgroup into a sum over rational matrices and integral coordinates.
-* `New.Exchange.thetaOnRealData_boxProd`: the product formula for `thetaOnRealData` on a box
-  product of data for `(W₁, V')` and `(W₁, W₁)`.
+* `New.Exchange.thetaTerm_eq_and_centreCoeff_eq_zero` (together with its parts
+  `New.Exchange.hasIntegrableTerms_localDatum_of_eq_stdDatum`,
+  `New.Exchange.thetaTerm_localDatum_of_eq_stdDatum`, and
+  `New.Exchange.centreCoeff_thetaIntegral_localDatum_eq_zero`): integrability, evaluation in terms
+  of `New.Exchange.thetaOnRealData`, and Fourier-coefficient vanishing for standard data at points
+  of the parabolic subgroup.
+* `New.Exchange.thetaOnRealData_boxProd_eq_mul`: the product formula for `thetaOnRealData` on a
+  box product of real data for `(W₁, V')` and `(W₁, W₁)`.
 -/
 
 @[expose] public section
