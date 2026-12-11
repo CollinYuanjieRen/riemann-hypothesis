@@ -279,27 +279,17 @@ private lemma valuation_mul_zetaMixElem_le_one {a t y : 𝓞 (P.E s)} {M : ℕ}
     (hdvd : (P.q₁ s : 𝓞 (P.E s)) ∣ y * t * (M * (a - 1))) (j k i : ℕ)
     (v : FinPlace (P.E s)) :
     v.valuation (P.E s) ((y : P.E s) * zetaMixElem a t M j k i) ≤ 1 := by
-  obtain ⟨g, hg⟩ : a - 1 ∣ a ^ i - a ^ k := by
+  have h_diff : a - 1 ∣ a ^ i - a ^ k := by
     simpa using dvd_sub (sub_one_dvd_pow_sub_one a i) (sub_one_dvd_pow_sub_one a k)
-  obtain ⟨q, hq⟩ := hdvd
-  have h_eq : (y : P.E s) * zetaMixElem a t M j k i =
-      ((P.zetaInt s ^ j * (y * (0 : 𝓞 (P.E s)) ^ k * a ^ i + q * g) : 𝓞 (P.E s)) :
-        P.E s) := by
-    simp only [zetaMixElem]
-    set N : ℕ := P.q₁ s
-    have hN_E : (N : P.E s) ≠ 0 := Nat.cast_ne_zero.2 (NeZero.ne N)
-    have hg_E : (a : P.E s) ^ i - (a : P.E s) ^ k =
-        ((a : P.E s) - 1) * (g : P.E s) := by
-      exact_mod_cast hg
-    have hq_E : (y : P.E s) * (t : P.E s) * ((M : P.E s) * ((a : P.E s) - 1)) =
-        (N : P.E s) * (q : P.E s) := by
-      exact_mod_cast hq
-    rw [hg_E]
-    field_simp [hN_E]
-    push_cast
-    linear_combination (P.zetaInt s : P.E s) ^ j * (g : P.E s) * hq_E
-  rw [h_eq]
-  exact v.valuation_le_one _
+  obtain ⟨q, hq⟩ := hdvd.trans (mul_dvd_mul_left _ (mul_dvd_mul_left _ h_diff))
+  have h_cast : (y : P.E s) * t * (M * ((a : P.E s) ^ i - (a : P.E s) ^ k)) =
+      (P.q₁ s : P.E s) * q := by exact_mod_cast hq
+  have h_term : (y : P.E s) * (t * (M : P.E s) / P.q₁ s *
+      ((a : P.E s) ^ i - (a : P.E s) ^ k)) = q := by
+    rw [div_mul_eq_mul_div, ← mul_div_assoc, div_eq_iff (Nat.cast_ne_zero.2 (NeZero.ne _))]
+    simpa only [mul_assoc, mul_comm (q : P.E s)] using h_cast
+  rw [zetaMixElem, mul_left_comm, mul_add, h_term]
+  exact v.valuation_le_one (K := P.E s) (P.zetaInt s ^ j * (y * (0 ^ k * a ^ i) + q))
 
 /-- Let `a, t, V ∈ 𝓞 E` and `M ∈ ℕ` satisfy `P'(ζ) (a - 1) M = q₁ V`, where
 `P'(ζ) = relDifferentGen`, and let `q₁` divide `β ^ q₁ t`, where `β = betaKInE`. Then the vector
