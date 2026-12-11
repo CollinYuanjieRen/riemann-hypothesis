@@ -632,6 +632,8 @@ deriving instance PolishSpace for LocField
 lemma isCompact_Ô : IsCompact (Ô E : Set (𝔸f E)) :=
   FiniteAdeleRing.isCompact_integralAdeles (R := 𝓞 E) (K := E)
 
+instance compactSpace_Ô : CompactSpace (Ô E) := isCompact_iff_compactSpace.mp isCompact_Ô
+
 lemma isOpen_Ô : IsOpen (Ô E : Set (𝔸f E)) := FiniteAdeleRing.isOpen_integralAdeles (𝓞 E) E
 
 @[fun_prop]
@@ -665,7 +667,6 @@ lemma exists_natCast_smul_mem_of_isCompact {M : Type*} [AddCommMonoid M] [Module
     (hU : U ∈ nhds 0) : ∃ N : ℕ, N ≠ 0 ∧ ∀ x ∈ K, (N : 𝔸f E) • x ∈ U := by
   -- Small elements `a` of `Ô E` satisfy `a • K ⊆ U`, and in the compact group `Ô E` the multiples
   -- `N • 1` come close to `0` for arbitrarily large `N`.
-  have : CompactSpace (Ô E) := isCompact_iff_compactSpace.1 isCompact_Ô
   have h_cont : Continuous fun p : Ô E × M ↦ (p.1 : 𝔸f E) • p.2 := by fun_prop
   have h_small : ∀ᶠ a : Ô E in nhds 0, ∀ x ∈ K, a.val • x ∈ U :=
     hK.eventually_forall_of_forall_eventually fun x _ ↦ h_cont.tendsto' (0, x) 0 (by simp) hU
