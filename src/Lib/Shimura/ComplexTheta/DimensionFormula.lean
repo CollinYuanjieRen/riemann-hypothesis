@@ -7,7 +7,7 @@ import TauCeti.Analysis.Analytic.Uniqueness
 import Mathlib.Algebra.Azumaya.Basic
 import Mathlib.Algebra.Central.End
 import Mathlib.Algebra.Module.StablyFree.Basic
-import Mathlib.Algebra.Module.ZLattice.Summable
+import TauCeti.Algebra.Module.ZLattice.Summable
 import Mathlib.Algebra.Order.Star.Real
 import Mathlib.AlgebraicTopology.FundamentalGroupoid.SimplyConnected
 import Mathlib.Analysis.Convex.Contractible
@@ -94,8 +94,8 @@ lemma IsAppellHumbert.summable_and_analyticAt_tsum {P : Type*} {b : P} [FinCompl
     let term (q : P × StrongDual ℂ V × V × V) (l : L) : ℂ := (exponent q l).exp / χ l
     Summable (term (b, p)) ∧ AnalyticAt ℂ (fun q : P × StrongDual ℂ V × V × V ↦ tsum (term q))
       (b, p) := by
-  -- Near `(b, p)` the terms are bounded by a constant times `exp (-‖l‖)`, which is summable
-  -- over the lattice; then differentiate under the sum.
+  -- Near `(b, p)` the terms are bounded by a constant times a summable Gaussian
+  -- on the lattice. Then differentiate under the sum.
   intro exponent term
   have T_cont : ContinuousAt T b :=
     continuousAt_clm_apply.2 fun x ↦ (hT.self_of_nhds x).continuousAt
@@ -104,7 +104,7 @@ lemma IsAppellHumbert.summable_and_analyticAt_tsum {P : Type*} {b : P} [FinCompl
   -- says `-Re (B x (T b x)) / 2 < s ^ 2`, true as `(s, x) ≠ 0`; it persists nearby.
   have on_sphere :
       ∀ᶠ r : ℝ × P × StrongDual ℂ V × V × V in nhds (0, b, p), ∀ y ∈ Metric.sphere (0 : ℝ × V) 1,
-        (exponent (r.2.1, (y.1 * r.1) • r.2.2) y.2).re + y.1 * r.1 * ‖y.2‖ < y.1 ^ 2 := by
+        (exponent (r.2.1, (y.1 * r.1) • r.2.2) y.2).re + r.1 * ‖y.2‖ ^ 2 < y.1 ^ 2 := by
     refine (isCompact_sphere 0 1).eventually_forall_of_forall_eventually fun (s, x) hx ↦
       ContinuousAt.eventually_lt (by fun_prop) (by fun_prop) ?_
     -- At `r = (0, b, p)` the left side is `-Re (B x (T b x)) / 2`: negative if `x ≠ 0`, and zero
@@ -118,33 +118,27 @@ lemma IsAppellHumbert.summable_and_analyticAt_tsum {P : Type*} {b : P} [FinCompl
   obtain ⟨scale, h_scale_pos, near⟩ :
       ∃ scale > (0 : ℝ), ∀ᶠ q : P × StrongDual ℂ V × V × V in nhds (b, p),
       ∀ y ∈ Metric.sphere (0 : ℝ × V) 1,
-        (exponent (q.1, (y.1 * scale) • q.2) y.2).re + y.1 * scale * ‖y.2‖ < y.1 ^ 2 :=
+        (exponent (q.1, (y.1 * scale) • q.2) y.2).re + scale * ‖y.2‖ ^ 2 < y.1 ^ 2 :=
     on_sphere.curry_nhds.exists_gt
-  -- `exp (-‖l‖)` decays faster than the power `‖l‖ ^ (-rank L - 1)`, which is summable over `L`.
-  have norm_tendsto : Filter.Tendsto (fun l : L ↦ ‖(l : V)‖) Filter.cofinite Filter.atTop :=
-    tendsto_norm_cocompact_atTop.comp
-      (L.toAddSubgroup.tendsto_coe_cofinite_of_isDiscrete
-        ⟨inferInstanceAs (DiscreteTopology L)⟩)
-  have h_isBigO : (fun l : L ↦ Real.exp (-1 * ‖(l : V)‖)) =O[Filter.cofinite]
-      fun l : L ↦ ‖(l : V)‖ ^ (-(Module.finrank ℤ L : ℝ) - 1) :=
-    (isLittleO_exp_neg_mul_rpow_atTop one_pos _).isBigO.comp_tendsto norm_tendsto
-  let g (l : L) : ℝ := Real.exp (scale⁻¹ ^ 2) * Real.exp (-1 * ‖(l : V)‖)
-  have g_summable : Summable g :=
-    (summable_of_isBigO (ZLattice.summable_norm_rpow L _ (sub_one_lt _)) h_isBigO).mul_left _
+  let g (l : L) : ℝ := Real.exp (scale⁻¹ ^ 2) * Real.exp (-scale * ‖(l : V)‖ ^ 2)
+  have g_summable : Summable g := by
+    simpa only [g, zero_add] using
+      (ZLattice.summable_exp_neg_mul_norm_add_sq L h_scale_pos 0).mul_left (Real.exp (scale⁻¹ ^ 2))
   -- At the point of the sphere in the direction `(scale⁻¹, l)` all terms are homogeneous of degree
-  -- two, and the bound reads `Re (exponent q l) + ‖l‖ < scale⁻¹ ^ 2`.
+  -- two, and the bound reads `Re (exponent q l) + scale * ‖l‖ ^ 2 < scale⁻¹ ^ 2`.
   have bound : ∀ᶠ q in nhds (b, p), ∀ l, ‖term q l‖ ≤ g l := by
     filter_upwards [near] with q hq l
     have h_unit : NormedSpace.normalize (scale⁻¹, (l : V)) ∈ Metric.sphere (0 : ℝ × V) 1 := by
       simp [h_scale_pos.ne']
     -- Multiply the bound at this unit vector by the square of the norm of `(scale⁻¹, l)`.
-    have h_re : (exponent q l).re + ‖(l : V)‖ ≤ scale⁻¹ ^ 2 := by
+    have h_re : (exponent q l).re + scale * ‖(l : V)‖ ^ 2 ≤ scale⁻¹ ^ 2 := by
       simpa [exponent, -Prod.norm_mk, h_scale_pos.ne', NormedSpace.normalize, norm_smul, fieldLe]
         using (hq _ h_unit).le
     calc ‖term q l‖
       _ = Real.exp (exponent q l).re := by simp [term, norm_exp, hB.norm_eq_one _ l.prop]
-      _ ≤ Real.exp (scale⁻¹ ^ 2 - ‖(l : V)‖) := Real.exp_le_exp.mpr (by linarith)
-      _ = g l := by simp [g, sub_eq_add_neg, Real.exp_add]
+      _ ≤ Real.exp (scale⁻¹ ^ 2 - scale * ‖(l : V)‖ ^ 2) :=
+        Real.exp_le_exp.mpr (le_sub_iff_add_le.mpr h_re)
+      _ = g l := by simp [g, sub_eq_add_neg, Real.exp_add, neg_mul]
   refine ⟨g_summable.of_norm_bounded bound.self_of_nhds, ?_⟩
   -- The sum is an integral against counting measure.
   borelize V
