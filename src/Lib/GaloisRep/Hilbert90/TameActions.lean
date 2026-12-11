@@ -148,6 +148,9 @@ lemma IsTameAtLevel.of_sq_eq_one_of_isUnit_sub (hσ : σ ^ 2 = 1) (hx : IsUnit (
     have h_mem : x - σ x ∈ P := sub_mem_comm_iff.mp (by simpa using h_triv x)
     exact P.mem_of_dvd hx.dvd h_mem
 
+/-- If `σ ^ p = 1`, the norm `∏ i ∈ range p, (σ ^ i) x` is fixed by `σ`, used in
+`charpoly_diagonal_dvd_twistedNorm_sub_X`, `IsTameAtLevel.exists_fixed_separating`, and
+`IsTameAtLevel.exists_norm_of_finite`. -/
 lemma isFixedPt_prod_range_pow_apply (hσ : σ ^ p = 1) : IsFixedPt σ (∏ i ∈ range p, (σ ^ i) x) :=
   map_prod_range_eq_self_of_periodic (σ : R →* R) (fun i ↦ (σ ^ i) x) (by rw [hσ, pow_zero])
     fun i ↦ by simp [iterate_succ_apply', -iterate_succ]
