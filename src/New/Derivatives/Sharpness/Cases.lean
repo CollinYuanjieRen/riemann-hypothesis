@@ -469,17 +469,17 @@ lemma powerDegree_add_partnerDegree_le_of_k_lt (D : Data P) {p : ℕ}
     (hj : ∀ τ : D.Φ, j τ = min ((l (τ, ()) - D.lossFactorCount) / p)
       (l (P.partner D.towerExp p 1 τ, ()))) :
     powerDegree p univ 1 j + partnerDegree (P.partner D.towerExp p) univ 1 j ≤ l := by
-  -- At `t = -p τ` the two degrees add up to `p j_t + j_τ ≤ (l_t - n♯)₊ + min n♯ l_t = l_t`.
+  -- At `σ τ` the outgoing degree is `p * j (σ τ)` and the incoming degree is `j τ`.
+  let σ := Equiv.ofBijective _ (D.partner_bijective p 1)
   rintro ⟨t, ⟨⟩⟩
-  obtain ⟨τ, rfl⟩ := (D.partner_bijective p 1).surjective t
-  have h_power : p * j (P.partner D.towerExp p 1 τ) ≤
-      l (P.partner D.towerExp p 1 τ, ()) - D.lossFactorCount := by grw [hj, min_le_left, mul_div_le]
-  have h_partner : j τ ≤ min D.lossFactorCount (l (P.partner D.towerExp p 1 τ, ())) := by
-    grw [hj, D.div_le_lossFactorCount hl hk (τ, ())]
-  have h_end : partnerDegree (P.partner D.towerExp p) univ 1 j (P.partner D.towerExp p 1 τ, ()) =
-      j τ := partnerDegree_apply_of_injOn (D.partner_bijective p 1).injective.injOn (mem_univ τ)
-  rw [Finsupp.add_apply, powerDegree_apply_of_mem (mem_univ _), h_end, Pi.one_apply, pow_one]
-  lia
+  obtain ⟨τ, rfl⟩ := σ.surjective t
+  have h_end : partnerDegree (P.partner D.towerExp p) univ 1 j (σ τ, ()) = j τ :=
+    partnerDegree_apply_of_injOn σ.injective.injOn (mem_univ τ)
+  rw [Finsupp.add_apply, powerDegree_apply_of_mem (mem_univ _), h_end,
+    Pi.one_apply, pow_one, hj, hj]
+  simpa only [σ.symm_apply_apply] using!
+    TauCeti.OneSidedBound.mul_min_div_add_min_div_le_of_perm (σ := σ) (fun v ↦ l (v, ()))
+      (fun v ↦ D.div_le_lossFactorCount hl hk (v, ())) (σ τ)
 
 /-- Let `D` be admissible data for the parameters `P`, `p` a prime that splits in `ℚ(√-d)`
 (`d = P.d`), `w` vectors of `D.E` with multiplicities `c`, and suppose that the linear form of
