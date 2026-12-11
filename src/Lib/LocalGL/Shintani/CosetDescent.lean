@@ -494,12 +494,9 @@ lemma exists_norm_char_semidirect {S : Type*} [Monoid S] (α : Gal(k'/k) →* Mu
   -- The first component of `s ^ i` is the product of the `α (σ ^ l) s.left`, `l < i`, in order.
   have h_pow (i : ℕ) : ∏ l ∈ range i, ν ((α σ ^ l) s.left) = ν (s ^ i).left := by
     subst hs
-    induction i with
-    | zero => simp
-    | succ i ih =>
-      -- the Galois part of `s ^ i` is the `i`-th power of that of `s`
-      have h_right : (s ^ i).right = s.right ^ i := map_pow rightHom s i
-      simp_all [pow_succ, prod_range_succ, ← map_pow]
+    refine prod_range_induction _ (fun j ↦ ν (s ^ j).left) (by simp) i fun j _ ↦ ?_
+    have h_right : (s ^ j).right = s.right ^ j := map_pow rightHom s j
+    simp [pow_succ, h_right]
   -- As `σ` generates the Galois group, `l ↦ σ ^ l` maps `range (orderOf σ)` bijectively onto it.
   calc ϑ s = ∏ τ : Gal(k'/k), ν (α τ s.left) := rfl
     _ = ∏ l ∈ range (orderOf σ), ν ((α σ ^ l) s.left) := by
