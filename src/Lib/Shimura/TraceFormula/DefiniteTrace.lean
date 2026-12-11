@@ -323,7 +323,6 @@ private lemma New.Variety.exists_isCompact_gram_mkAdelicGL_mem (E n : Type) [Fie
   -- At infinity the Gram matrices are unitary; at finite places they are integral unit scalars.
   have : CompactSpace (unitary (Matrix n n ℂ)) :=
     isCompact_iff_compactSpace.mp (TauCeti.Matrix.isCompact_unitaryGroup (n := n) (𝕜 := ℂ))
-  have : CompactSpace (Ô ℚ) := isCompact_iff_compactSpace.mp isCompact_Ô
   refine ⟨Set.range (unitaryScalarGL E n), isCompact_range (continuous_unitaryScalarGL E n),
     fun J x h_frame ↦ ?_⟩
   have h_unitary (w : NumberField.InfinitePlace E) :

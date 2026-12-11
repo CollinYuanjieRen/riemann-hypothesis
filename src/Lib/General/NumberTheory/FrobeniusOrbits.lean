@@ -79,12 +79,9 @@ lemma New.exists_sq_eq_q_of_star_eq {i : 𝓞 E} (hi_sq : i * i = -1) (hi_star :
     (h_two : 2 ∉ w.asIdeal) (hw : star w = w) :
     ∃ r : ℕ, r ^ 2 = w.q ∧ r % 4 = 3 := by
   have := w.isMaximal
-  have h_star (x : 𝓞 E) : IsCMField.ringOfIntegersComplexConj E x ∈ w.asIdeal ↔ x ∈ w.asIdeal := by
-    change star x ∈ w.asIdeal ↔ x ∈ w.asIdeal
-    rw [← mem_star_place, hw]
   have hw_map : w.asIdeal.map (IsCMField.ringOfIntegersComplexConj E) = w.asIdeal :=
-    le_antisymm (Ideal.map_le_iff_le_comap.2 fun x hx ↦ (h_star x).2 hx) fun x hx ↦
-      star_star x ▸ Ideal.mem_map_of_mem (IsCMField.ringOfIntegersComplexConj E) ((h_star x).2 hx)
+    (Ideal.map_comap_of_equiv (I := w.asIdeal) (starRingAut : 𝓞 E ≃+* 𝓞 E)).trans
+      (congrArg (fun v : FinPlace E ↦ v.asIdeal) hw)
   have hi2 : i ^ 2 = -1 := by rwa [sq]
   -- Conjugation moves `i` modulo `w`: `conj i - i = -(2 * i)`, where `2 ∉ w` and `i` is a unit.
   have hi_unit : IsUnit i := .of_mul_eq_one (-i) (by simp [hi_sq])
