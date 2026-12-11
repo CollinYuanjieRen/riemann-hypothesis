@@ -299,7 +299,7 @@ lemma exists_algHom :
   refine ⟨(MulSemiringAction.toAlgHom O _ Q).comp (Algebra.ofId O (PadicAlgCl ℓ)).mapMatrix,
     (MulAction.injective Q).comp (map_injective Subtype.coe_injective),
     fun g ↦ (eq_inv_smul_iff (g := Q)).1 (hQ g).symm, fun A ↦ ?_⟩
-  let q := ConjAct.ofConjAct Q
+  let q : GL n (PadicAlgCl ℓ) := ConjAct.ofConjAct Q
   exact ⟨(det_units_conj q _).trans (O.val.val.map_det A).symm,
     (trace_units_conj q _).trans (AddMonoidHom.map_trace O.val.val A).symm⟩
 
