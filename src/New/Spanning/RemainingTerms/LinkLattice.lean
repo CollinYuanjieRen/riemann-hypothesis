@@ -181,7 +181,8 @@ lemma IsOrthogonalLift.col_mem_colLattice_isotropicFramePair (hu : IsOrthogonalL
     (S.classCoord c * finAdeleMatrix u.toCols₁ * a.val).col x ∈
       colLattice (Ô E) (isotropicFramePair k) := by
   -- The column lies in `A`, so it is the combination of the `e_b` with its own integral entries.
-  set ι := S.classCoord c * finAdeleMatrix u.toCols₁ * a.val with hι
+  set ι : Matrix 𝔰.BesselIndex (IndexNotBelow j) (𝔸f E) :=
+    S.classCoord c * finAdeleMatrix u.toCols₁ * a.val with hι
   have h_rows (b : 𝔰.MiddleIndex ⊕ Fin 𝔰.ϱ) : ι (inr b) x = 0 := by
     simp [hι, hu.classCoord_toCols₁, fromRows_mul]
   let y : Fin 𝔰.ϱ ⊕ Fin 𝔰.ϱ → 𝔸f E := Sum.elim (fun b ↦ ι (inl b) x) 0
