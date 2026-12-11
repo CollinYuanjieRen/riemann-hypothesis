@@ -107,7 +107,7 @@ lemma exists_factor_charpoly [IsDomain R] [IsIntegrallyClosed R]
   rw [h_monic.leadingCoeff, map_one, mul_one] at hp
   have hi := IsFractionRing.injective R F
   simp only [← hp, ← hi.monic_map_iff, natDegree_map_eq_of_injective hi] at h_monic h_lt h_dvd
-  obtain ⟨q, hq⟩ := (map_dvd_map (algebraMap R F) hi h_monic).mp h_dvd
+  obtain ⟨q, hq⟩ : p ∣ y.charpoly := (map_dvd_map (algebraMap R F) hi h_monic).mp h_dvd
   -- The image of `p(y)` over `F` is `p(z)`, a value of the minimal polynomial of `z`.
   have hz_root : (ofId R F).mapMatrix (p.aeval y) = 0 := by
     rw [← aeval_algHom_apply, ← Polynomial.aeval_map_algebraMap F, hp, minpoly.aeval]
