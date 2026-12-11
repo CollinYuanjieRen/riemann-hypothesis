@@ -1097,18 +1097,11 @@ private lemma apply_eq_zero_of_add_eq_smul_bmax {c : Γ → ℤ_[p]} {y : Bmax}
     exact ⟨b, z, eq_add_of_sub_eq (by simpa [eq_comm, Algebra.smul_def] using hz)⟩
   -- Thus `p ^ n * y - x` is fixed by `φ` and lies in `BdRPlus`: it is a `p`-adic number `r`.
   have h_phi : frobEnd (p ^ n * y - x : Bmax) = p ^ n * y - x := by
-    have hx' : algebraMap Ainf Bmax (frobEnd x) - algebraMap Ainf Bmax x =
-        p ^ n * frobEnd y - p ^ n * y := by
-      have h1 : (frobEnd x - x : Ainf) = w := by rwa [pow_zero, one_mul] at hx
-      calc algebraMap Ainf Bmax (frobEnd x) - algebraMap Ainf Bmax x
-          = algebraMap Ainf Bmax (frobEnd x - x) := (map_sub ..).symm
-        _ = algebraMap Ainf Bmax w := congrArg (algebraMap Ainf Bmax) h1
-        _ = p ^ n * (frobEnd y - y) := by rw [← mul_one (algebraMap Ainf Bmax w), ← hw]
-        _ = p ^ n * frobEnd y - p ^ n * y := mul_sub ..
-    have h_fx : frobEnd (x : Bmax) = algebraMap Ainf Bmax (frobEnd x) :=
-      frobEnd_algebraMap x
-    rw [map_sub, map_mul, map_pow, map_natCast, h_fx, sub_eq_sub_iff_sub_eq_sub]
-    exact hx'.symm
+    have h_witt : frobEnd x - x = (w : Ainf) := by simpa using hx
+    have h_diff : p ^ n * (frobEnd y - y) = algebraMap Ainf Bmax (frobEnd x - x) := by
+      simpa only [h_witt, mul_one] using hw
+    rw [map_sub, map_mul, map_pow, map_natCast, frobEnd_algebraMap, sub_eq_sub_iff_sub_eq_sub]
+    simpa only [mul_sub, map_sub] using h_diff
   obtain ⟨r, hr⟩ : ∃ r : ℚ_[p], (r : Bmax) = p ^ n * y - x :=
     exists_padic_eq_of_frobEnd_fixed h_phi (x := p ^ n * (z + b) - x) <| by
       change algebraMap Bmax BdR (p ^ n * y - algebraMap Ainf Bmax x) =
