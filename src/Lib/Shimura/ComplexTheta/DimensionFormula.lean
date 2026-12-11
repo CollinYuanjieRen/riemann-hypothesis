@@ -468,6 +468,18 @@ section CanonicalMultiplier
 variable (adj : ∀ u w : V, B.riemannForm (b u) w = B.riemannForm u w - B.riemannForm u (b w))
 include adj
 
+/-- The defect in the semicharacter law is the phase of `E(b x, y)`. -/
+private lemma canonicalMultiplier_add (x y : V) :
+    canonicalMultiplier B b (x + y) = canonicalMultiplier B b x * canonicalMultiplier B b y *
+      exp (Real.pi * I * B.riemannForm y x) * B.riemannPhase (b x) y := by
+  have cross : B.riemannForm (b y) x = B.riemannForm y x + B.riemannForm (b x) y := by
+    rw [adj, riemannForm_swap (B := B) (b x) y, sub_neg_eq_add]
+  simp only [canonicalMultiplier, RealComplexForm.riemannPhase, coe_fourierChar_eq_exp,
+    ← exp_add, map_add, LinearMap.add_apply, cross]
+  congr 1
+  push_cast
+  ring
+
 /-- Let E be the Riemann form of `B`. If b + b* = 1 for E, that is E(bu, w) + E(u, bw) = E(u, w)
 (hypothesis `adj`), the real part of `B` is symmetric and E(b L, L) is integral, then `B` and the
 canonical multiplier are Appell–Humbert data for L. -/
@@ -478,40 +490,22 @@ lemma ThetaTori.isAppellHumbert_canonicalMultiplier
   refine ⟨re_symm, fun l _ ↦ ?_, fun l hl m hm ↦ ?_⟩
   · -- The multiplier is the exponential of an imaginary number.
     simp [norm_exp, canonicalMultiplier]
-  -- By `adj`, `E(b l, m) + E(b m, l) = E(m, l) + 2 E(b l, m)`, and `E(b l, m)` is an integer.
-  obtain ⟨n, hn⟩ : ∃ n : ℤ, B.riemannForm (b l) m = n := h_int l hl m hm
-  have h_riemannForm_add :
-      B.riemannForm (b (l + m)) (l + m) =
-        B.riemannForm (b l) l + B.riemannForm (b m) m + B.riemannForm m l + 2 * n := by
-    simp only [map_add, LinearMap.add_apply]
-    linear_combination adj m l - riemannForm_swap (B := B) (b l) m + 2 * hn
-  simp only [canonicalMultiplier, ← exp_add, h_riemannForm_add]
-  refine exp_eq_exp_iff_exists_int.mpr ⟨n, ?_⟩
-  simp [fieldEq]
+  -- On lattice points the extra phase is trivial.
+  obtain ⟨n, hn⟩ := h_int l hl m hm
+  rw [canonicalMultiplier_add adj]
+  simp [hn, mul_comm _ (n : ℂ)]
 
 /-- Heisenberg law: if (L, B, χ) are Appell–Humbert data and E(bu, w) + E(u, bw) = E(u, w), the
 normalised translation by y followed by that by x is exp(2πi E(bx, y)) times that by x + y. -/
 lemma IsAppellHumbert.normalizedShift_normalizedShift {χ : V → ℂ} (h : IsAppellHumbert B χ) :
     normalizedShift B b x (normalizedShift B b y f) =
       B.riemannPhase (b x) y • normalizedShift B b (x + y) f := by
-  -- The translations compose with the factor `exp (π i E(x, y))` (`thetaShift_thetaShift`); the
-  -- multipliers at `x`, `y` and `x + y` contribute `exp (π i (E(b x, y) + E(b y, x)))`, and by
-  -- `adj` `E(b y, x) = E(b x, y) - E(x, y)`.
-  have h_exponent : B.riemannForm (b y) x = B.riemannForm (b x) y - B.riemannForm x y := by
-    linear_combination adj y x - riemannForm_swap (B := B) (b x) y + riemannForm_swap (B := B) x y
-  -- The scalar in front of `thetaShift B (x + y) f` on each side.
-  have h_mult :
-      (canonicalMultiplier B b y)⁻¹ *
-          ((canonicalMultiplier B b x)⁻¹ * exp (Real.pi * I * B.riemannForm x y)) =
-        B.riemannPhase (b x) y * (canonicalMultiplier B b (x + y))⁻¹ := by
-    simp only [canonicalMultiplier, RealComplexForm.riemannPhase, coe_fourierChar_eq_exp,
-      ← exp_neg, ← exp_add, map_add, LinearMap.add_apply]
-    congr 1
-    simp only [h_exponent]
-    push_cast
-    ring
+  -- The shifts compose with exp (π i E(x, y)); the multiplier addition law supplies
+  -- this factor and the phase of E(b x, y).
   simp only [normalizedShift, LinearMap.smul_apply, map_smul, h.thetaShift_thetaShift x y,
-    smul_smul, h_mult]
+    smul_smul, canonicalMultiplier_add adj, riemannForm_swap (B := B) x y]
+  congr 1
+  simp [canonicalMultiplier, RealComplexForm.riemannPhase, coe_fourierChar_eq_exp, exp_neg, fieldEq]
 
 end CanonicalMultiplier
 

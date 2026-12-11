@@ -6,6 +6,7 @@ import Mathlib.Algebra.Order.Star.Real
 import Mathlib.RingTheory.Coalgebra.CoassocSimps
 import Mathlib.RingTheory.PiTensorProduct
 import Mathlib.Topology.Algebra.ProperConstSMul
+import TauCeti.Analysis.Matrix.L2OpNorm
 import TauCeti.Analysis.Normed.Lp.PiLp.Basic
 import TauCeti.NumberTheory.GeometryOfNumbers.MinkowskiSecond
 import TauCeti.Algebra.Module.ZLattice.Covolume
@@ -467,17 +468,12 @@ lemma norm_archCoords_le_of_vecAtPoint_eq [DecidableEq m] {ξ : n → E}
   -- At each infinite place, `‖k v‖ ≤ ‖k‖ * ‖v‖` for the operator norm.
   have h_place (w : NumberField.InfinitePlace E) :
       ∑ i, ‖(V.vecAtPoint ξ i).1 w‖ ^ 2 ≤ N ^ 2 * c ^ 2 * ∑ j, ‖(W.vecAtPoint η j).1 w‖ ^ 2 := by
-    let A : Matrix n m ℂ := k.map fun a : 𝔸 E ↦ a.1 w
-    let v : EuclideanSpace ℂ m := .toLp 2 fun j ↦ (W.vecAtPoint η j).1 w
-    calc ∑ i, ‖(V.vecAtPoint ξ i).1 w‖ ^ 2
-      _ = N ^ 2 * ‖(WithLp.toLp 2 (A *ᵥ v.ofLp) : EuclideanSpace ℂ n)‖ ^ 2 := by
-        simp [A, v, h_crd, mulVec, norm_sq_eq, ← mul_sum, mul_pow, dotProduct, fst_sum]
-      _ ≤ N ^ 2 * (c * ‖v‖) ^ 2 := by
-        grw [← hk_norm w]
-        gcongr
-        exact l2_opNorm_mulVec A v
-      _ = N ^ 2 * c ^ 2 * ∑ j, ‖(W.vecAtPoint η j).1 w‖ ^ 2 := by
-        rw [mul_pow, norm_sq_eq, mul_assoc]
+    have h : ∑ i, ‖((k.map fun a : 𝔸 E ↦ a.1 w) *ᵥ fun j ↦ (W.vecAtPoint η j).1 w) i‖ ^ 2 ≤
+        c ^ 2 * ∑ j, ‖(W.vecAtPoint η j).1 w‖ ^ 2 := by
+      grw [← hk_norm w]
+      exact Matrix.sum_norm_sq_mulVec_le _ _
+    simpa [h_crd, mulVec, ← mul_sum, mul_pow, dotProduct, fst_sum, mul_assoc] using
+      mul_le_mul_of_nonneg_left h (sq_nonneg (N : ℝ))
   -- Square both sides and sum over the places.
   refine le_of_sq_le_sq ?_ (by positivity)
   simpa [mul_pow, norm_sq_eq, Fintype.sum_prod_type, ← mul_sum, archCoords] using
