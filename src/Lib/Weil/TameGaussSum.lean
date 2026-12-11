@@ -176,8 +176,10 @@ lemma exists_local_gauss_sum {χ : MulChar F ℂ} (hχ : TameLocalChar χ) {ψ :
       ∀ t : F,
         ∫ x : F in (O : Subring F), invOnUnits χ x * ψ (t * x) =
           if IsIntegralUnit ((ϖ : Fˣ) * t) then γ * χ ((ϖ : Fˣ) * t) else 0 := by
+  have hker : RingHom.ker hχ.reduction = Ideal.span {⟨((ϖ : Fˣ) : F), ϖ_mem⟩} :=
+    TameLocalChar.ker_reduction hχ
   obtain ⟨γ, hγ, h_int⟩ := TauCeti.exists_setIntegral_mul_addChar_eq (μ := volume) isOpen_O volume_O
-    ϖ_mem hχ.reduction_surjective_and_eq_zero_iff.1 (TameLocalChar.ker_reduction hχ)
+    ϖ_mem hχ.reduction_surjective_and_eq_zero_iff.1 hker
     hχ.isPrimitive_resChar_and_invOnUnits_eq.1.exists_unit hψ.2
   refine ⟨γ, by rwa [Nat.card_eq_fintype_card], fun t ↦ ?_⟩
   rw [h_int (invOnUnits χ) hχ.isPrimitive_resChar_and_invOnUnits_eq.2 t]
