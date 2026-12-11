@@ -540,7 +540,10 @@ lemma sigma_add_mul_sigma_sub_mem_thetaSpace (v : ℂ) :
   ring
 
 /-- The addition formula of the sigma function: for `u` and `v` off the lattice,
-`σ (u + v) σ (u - v) = (℘ v - ℘ u) σ(u)² σ(v)²`. -/
+`σ (u + v) σ (u - v) = (℘ v - ℘ u) σ(u)² σ(v)²`.
+
+Reference: [Olver et al., *NIST Digital Library of Mathematical Functions*
+(Equation 23.10.3)][dlmf]. -/
 lemma sigma_add_mul_sigma_sub {u v : ℂ} (hu : u ∉ L.lattice) (hv : v ∉ L.lattice) :
     L.σ (u + v) * L.σ (u - v) = (℘[L] v - ℘[L] u) * (L.σ u ^ 2 * L.σ v ^ 2) := by
   -- As a function of `z`, the product `σ (z + v) σ (z - v)` has degree `2`, so it is a combination
@@ -600,7 +603,10 @@ lemma New.analyticAt_derivWeierstrassP (L : PeriodPair) {z : ℂ} (hz : z ∉ L.
   L.analyticOnNhd_derivWeierstrassP z hz
 
 /-- Duplication formula for the sigma function σ of L: for z outside the lattice,
-σ(2z) = −℘′(z)·σ(z)⁴. -/
+σ(2z) = −℘′(z)·σ(z)⁴.
+
+Reference: [Olver et al., *NIST Digital Library of Mathematical Functions*
+(Equation 23.10.10)][dlmf]. -/
 lemma New.sigma_two_mul (L : PeriodPair) {z : ℂ} (hz : z ∉ L.lattice) :
     L.σ (2 * z) = -℘'[L] z * L.σ z ^ 4 := by
   -- Differentiate `σ (z + v) σ (z - v) = (℘ v - ℘ z) (σ z)² (σ v)²` in `v`, at `v = z`. As
@@ -760,7 +766,9 @@ lemma exists_lattice_eq_mul_tau (L : PeriodPair) :
     _ = L.ω₂ * (p.1 * ratio + p.2) := by simp [ratio, field]
 
 /-- If the lattice of L is a(ℤτ + ℤ), enumerated by e, then g₂³ − 27 g₃² = (2π/a)¹² Δ(τ), where Δ
-is the modular discriminant. -/
+is the modular discriminant.
+
+Reference: [Siegel, *On Advanced Analytic Number Theory* (Chapter I, §2, p. 14)][siegel1961]. -/
 lemma g₂_pow_three_sub_g₃_sq_eq_discriminant {L : PeriodPair} {a : ℂ} {τ : ℍ}
     {e : ℤ × ℤ ≃ L.lattice} (h_enum : ∀ p : ℤ × ℤ, (e p : ℂ) = a * (p.1 * τ + p.2)) :
     L.g₂ ^ 3 - 27 * L.g₃ ^ 2 = (2 * π / a) ^ 12 * discriminant τ := by

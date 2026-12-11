@@ -67,7 +67,10 @@ private lemma New.re_sub_div_mul_one_sub_nonneg {a b m : ℕ} {β x : ℝ} (hβ 
 
 /-- For one prime with the one-sided remainder bound, suppose that on the real interval
 `(β, 1)` the total order of the twisted zeros is at most the untwisted total. Then the
-two totals agree at every complex point to the right of `β`, with multiplicities. -/
+two totals agree at every complex point to the right of `β`, with multiplicities.
+
+The proof uses [Suzuki, *On variants of Chebyshev's conjecture*
+(§2.4, Proposition 1, p. 11)][suzuki2024]. -/
 theorem New.sum_entireL_orders_eq_twisted_of_primeRemainder_le
     {q d : ℕ} [NeZero q] [Fact d.Prime] (hd : d % 8 = 7) (hcop : q.Coprime d)
     {A β : ℝ} (hβ : 0 < β)

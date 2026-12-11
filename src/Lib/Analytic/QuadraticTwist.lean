@@ -552,7 +552,10 @@ an estimate of Elliott.
 
 It replaces Heath-Brown's quadratic large sieve: here the coefficients are bounded by `1`, the
 weight is fixed, and the effective length `1 / u` of the sums is at most `T`, the square root of the
-range of `v`. -/
+range of `v`.
+
+The proof follows [Heath-Brown, *A mean value estimate for real character sums*
+(§1, Elliott's estimate and its proof, p. 236)][heath-brown1995]. -/
 theorem sum_sq_gaussianThetaSeries_jacobiSym_le (j : Fin 2) {δ : ℝ} (hδ : 0 < δ) :
     ∃ C : ℝ, ∀ T > (0 : ℝ), ∀ u ≥ T⁻¹, ∀ α : ℕ → ℂ, (∀ n : ℕ, ‖α n‖ ≤ 1) →
       ∑ v ∈ Ioc 0 ⌊T ^ 2⌋₊,

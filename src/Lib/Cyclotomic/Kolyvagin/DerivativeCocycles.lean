@@ -172,7 +172,9 @@ variable (ψ e L S d) in
 /-- Kolyvagin's derivative followed by the character sum, with values in `O/lⁿ`
 (`QuotSpan (l ^ n : O)`). For each `q ∈ S`, a function on `ℚ/ℤ` is translated by `u/q` with weight
 `L q u - d q` and summed over the units `u` mod `q`; the values of the result at `a / N lⁿ` are
-then summed against `aᵉ ψ(a)` over the units `a` mod `N lⁿ`. -/
+then summed against `aᵉ ψ(a)` over the units `a` mod `N lⁿ`.
+
+Reference: [Rubin, *Euler Systems* (Chapter IV, §4, Definition 4.1, p. 62)][rubin1999]. -/
 noncomputable def derivativeSum : (QZ → ZMod (l ^ n)) →ₗ[ZMod (l ^ n)] QuotSpan (l ^ n : O) :=
   (∑ a : (ZMod (N * l ^ n))ˣ,
       LinearMap.smulRight

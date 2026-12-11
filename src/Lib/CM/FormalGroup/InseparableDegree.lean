@@ -179,7 +179,10 @@ lemma reducedOrder_rescale {f : ℂ_[p]⟦X⟧} (hf : f ∈ C.integralSeriesRing
     C.reducedOrder_subst (C.rescale_translatedY_mem_of_mem_quadInt hα)
       ((constantCoeff_rescale ..).trans hy₀)]
 
-/-- The inseparable degree is multiplicative on the ring of integers `quadInt d`. -/
+/-- The inseparable degree is multiplicative on the ring of integers `quadInt d`.
+
+This is a special case of [Bluher, *Formal groups, elliptic curves, and some theorems of
+Couveignes* (Proposition 3.3 (a), p. 7)][bluher1998]. -/
 lemma insepDegree_mul {β : ℂ} (hβ : β ∈ quadInt d) :
     C.insepDegree (α * β) = C.insepDegree α * C.insepDegree β := by
   rw [insepDegree, map_mul, ← rescale_rescale,
@@ -367,7 +370,10 @@ lemma insepDegree_le {α : ℂ} (hα : α ∈ quadInt d) (hα₀ : α ≠ 0) {ν
 in `y` of `y(π_p z)` modulo the maximal ideal) is at most `q_p`. Here `π_p = piPrime d p` is `√-d`
 for `p = d` and `p` otherwise, and `q_p = primeNorm d p` is the norm of a prime of `ℚ(√-d)` above
 `p`. A case of Deuring's criterion: the formal group of the reduction has height at most one at
-split primes and at most two at the others. -/
+split primes and at most two at the others.
+
+This is a special case of [Blake, *A Deuring criterion for abelian varieties*
+(Theorem 1.1 (Deuring), p. 1)][blake2014]. -/
 lemma insepDegree_piPrime_le : C.insepDegree (p := p) (piPrime d p) ≤ primeNorm d p := by
   obtain hp | hp := ne_or_eq (chiK d p) 1
   · exact C.insepDegree_le (piPrime_mem_quadInt d) (piPrime_ne_zero d) (piPrime_mul_conj d hp)

@@ -146,7 +146,10 @@ lemma two_mul_gaussianTheta (t : ℝ) {Φ : ZMod q → ℂ} {S : ℂ}
 variable [NeZero q]
 
 /-- Poisson summation for `w(z) = z ^ j e^(-π z²)`: for `t > 0` and real `a`,
-`∑_{n ∈ ℤ} e^(2πi a n) w(n / t) = i ^ j t ∑_{n ∈ ℤ} w((n + a) t)`, both series being convergent. -/
+`∑_{n ∈ ℤ} e^(2πi a n) w(n / t) = i ^ j t ∑_{n ∈ ℤ} w((n + a) t)`, both series being convergent.
+
+This is a special case of [Strömbergsson, *Analytic Number Theory -- Lecture Notes Based on
+Davenport's Book* (§9.1, Theorem 9.2, p. 153)][strombergsson2023]. -/
 lemma poisson_summation_gaussianMonomial (a : ℝ) (ht : 0 < t) : ∃ S : ℝ,
     HasSum (fun n : ℤ ↦ gaussianMonomial j ((n + a) * t)) S ∧
     HasSum (fun n : ℤ ↦ cexp (2 * π * I * a * n) * gaussianMonomial j (n * t⁻¹))
@@ -281,7 +284,12 @@ lemma gaussianTheta_poisson_summation (hχ_ne : χ ≠ 1) (hχ_parity : χ (-1) 
 /-- **Symmetry.** For primitive `χ ≠ 1` of conductor `q` with `χ(-1) = (-1) ^ j` and `t > 0` we have
 `|θ_χ(t)| = |θ_χ(1 / (q t))|`, where `θ_χ(u) = u ^ (1/2) ∑_{n ≥ 1} χ(n) (n u) ^ j e^(-π n² u²)` is
 `gaussianThetaSeries`. This is the functional equation of the theta series of a primitive
-character, in absolute value. -/
+character, in absolute value.
+
+This is a special case of [Strömbergsson, *Analytic Number Theory -- Lecture Notes Based on
+Davenport's Book* (§9.3, proof of Theorem 9.6, (354), p. 158)][strombergsson2023];
+[Strömbergsson, *Analytic Number Theory -- Lecture Notes Based on Davenport's Book*
+(§9.3, proof of Theorem 9.6, after (360), p. 159)][strombergsson2023]. -/
 theorem norm_gaussianThetaSeries_inv (hχ_ne : χ ≠ 1) (hχ_parity : χ (-1) = (-1) ^ j.val)
     (hχ : χ.IsPrimitive) (ht : 0 < t) :
     ‖gaussianThetaSeries j (fun n : ℕ ↦ χ n) (q * t)⁻¹‖ =
@@ -341,7 +349,10 @@ lemma mellin_gaussianTheta_char (hχ_ne : χ ≠ 1) (hχ_parity : χ (-1) = (-1)
 /-- **Riemann's formula.** For `χ ≠ 1` with `χ(-1) = (-1) ^ j` and `re s > 0` the
 identity `∫_0^∞ θ_χ(u) u ^ (s - 1/2) du / u = Γ_j(s) L(s, χ)` holds with absolute convergence
 (`HasMellin`), where `θ_χ` is `gaussianThetaSeries` and `Γ_j` the Mellin transform of
-`z ^ j e^(-π z²)`. -/
+`z ^ j e^(-π z²)`.
+
+This generalizes [Strömbergsson, *Analytic Number Theory -- Lecture Notes Based on Davenport's
+Book* (§9.3, proof of Theorem 9.6, (352), p. 157)][strombergsson2023]. -/
 theorem hasMellin_gaussianThetaSeries_char (hχ_ne : χ ≠ 1) (hχ_parity : χ (-1) = (-1) ^ j.val)
     (hs : 0 < s.re) :
     HasMellin (gaussianThetaSeries j fun n : ℕ ↦ χ n) (s - 2⁻¹)

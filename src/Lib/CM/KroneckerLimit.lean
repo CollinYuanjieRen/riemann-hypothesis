@@ -44,7 +44,9 @@ include hL ha h_area
 
 /-- If the lattice of `L` is `a (ℤ τ + ℤ)`, enumerated by `e`, then the logarithmic period of `τ` is
 `log A - log π + log |g₂³ - 27 g₃²| / 6`, `A` being the area of `L`. This uses
-`g₂³ - 27 g₃² = (2 π / a)^12 * q * ∏ (1 - q^(j+1))^24` and `|q| = exp (-2 π Im τ)`. -/
+`g₂³ - 27 g₃² = (2 π / a)^12 * q * ∏ (1 - q^(j+1))^24` and `|q| = exp (-2 π Im τ)`.
+
+The proof uses [Siegel, *On Advanced Analytic Number Theory* (Chapter I, §2, p. 14)][siegel1961]. -/
 lemma logPeriod_eq_of_eq_mul_tau :
     UpperHalfPlane.logPeriod τ =
       Real.log L.area - Real.log π + Real.log ‖L.g₂ ^ 3 - 27 * L.g₃ ^ 2‖ / 6 := by

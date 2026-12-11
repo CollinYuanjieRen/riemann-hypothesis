@@ -501,7 +501,10 @@ nonzero. Write `ῑ = ι.bar`. Suppose that
 * the families `|γ_ι| ^ (-2)` and `Z(1) / Z(ξ_ι)` have height at most `b_denom` and `b_volume`
   respectively.
 
-Then `c + 2 δ + n' (b_short + b_denom) + b_volume ≥ 0`. -/
+Then `c + 2 δ + n' (b_short + b_denom) + b_volume ≥ 0`.
+
+The proof uses [Bombieri and Gubler, *Heights in Diophantine Geometry*
+(Proposition 1.4.4, p. 10 (normalization in 1.4.3))][bombieri-gubler2006]. -/
 theorem covolume_add_index_nonneg {n n' : ℕ} {y : Fin n → V} {z : Fin n' → V}
     (h_inj : Function.Injective (L.lift 1))
     (h_indep : LinearIndependent ℂ (Sum.elim y z)) (h_card : finrank ℂ V = n + n')
