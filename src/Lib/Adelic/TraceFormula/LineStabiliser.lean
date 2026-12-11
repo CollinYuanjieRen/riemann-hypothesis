@@ -475,8 +475,10 @@ reduction modulo `w` takes `e_i` to a multiple of `z`. -/
 lemma lineTranslate_eq_apply_of_col_eq_smul (hy : y ∈ levelSpace ρ (lineStabilizer w i))
     (hz : z ≠ 0) {c : ResField w} (hk : (reduceGL k).val.col i = c • z) :
     lineTranslate i ρ y z = ρ k.val y := by
-  have h_col := Function.invFun_eq (f := fun k : localIntGL n w ↦ (reduceGL k).val.col i)
-    (exists_col_reduceGL_eq i hz)
+  set k₀ : localIntGL n w := Function.invFun (fun k : localIntGL n w ↦ (reduceGL k).1.col i) z
+  have h_col : (reduceGL k₀).val.col i = z :=
+    Function.invFun_eq (f := fun k : localIntGL n w ↦ (reduceGL k).val.col i)
+      (exists_col_reduceGL_eq i hz)
   refine (apply_eq_of_inv_mul_mem hy (inv_mul_mem_lineStabilizer.2 ⟨c, ?_⟩)).symm
   rw [hk, h_col]
 
