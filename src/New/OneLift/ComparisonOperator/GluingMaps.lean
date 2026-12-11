@@ -831,12 +831,8 @@ lemma hyperplaneSum_apply_eq_zero {Ξ : (D.descentPair ϑ j).FormV}
         hyperplaneSum ((D.descentPair ϑ j).tamePart ((D.descentPair ϑ j).chosenPlace k)) (v k)) Ξ =
           0 := by
   obtain ⟨x, rfl⟩ := hΞ
-  have h_mem : D.piM ∈ (D.chosenPlace i).asIdeal := by
-    obtain ⟨k, w, h_mem, -⟩ := i
-    exact h_mem
-  have h_tame : ϑ.tamePart (D.chosenPlace i) = 1 := ϑ.tamePart_eq_one _ fun h_mem_Q ↦ by
-    obtain ⟨-, h_notMem, -⟩ := D.normQ_mem_and_notMem_of_mem_Q ϑ (.inl h_mem_Q)
-    exact h_notMem h_mem
+  have h_tame : ϑ.tamePart (D.chosenPlace i) = 1 :=
+    ϑ.toTameChar.tamePart_eq_one_of_isChosen (D.range_chosenPlace.le ⟨i, rfl⟩)
   set T : MonoidAlgebra ℂ ((D.descentPair ϑ j).ChosenGL D.RowIndex) := piTensorElem fun k ↦
     hyperplaneSum ((D.descentPair ϑ j).tamePart ((D.descentPair ϑ j).chosenPlace k)) (v k)
   let e₀ : MonoidAlgebra ℂ ((D.descentPair ϑ j).ChosenGL D.RowIndex) := D.e₀
