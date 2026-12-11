@@ -187,18 +187,9 @@ lemma integral_transposedChain_mul_weightedChain (z : Bool) (ϑ : D.MFoldTwist) 
       (i := ϑ) (S := D.gridSpace 0 z 0 i) (T := D.gridSpace 0 z 0 (i + 1))
       (Ψ := Exchange.pointDatum (triangleModulus z ϑ).ResidueRing)
   -- The lift and the transposed lift along the edge carry the same weight.
-  have h_transpose (x : D.GridForm z 0 (i + 1)) (w : D.TriangleForm z 0 i) :
-      ∫ g, x g * ((triangleGLCard z ϑ i : ℂ) • D.triangleLift z ϑ 0 i w) g
-          ∂(D.gridSpace 0 z 0 (i + 1)).quotMeasure =
-        ∫ g, pointTransposedLift ϑ z i x g * w g ∂(D.gridSpace 0 z 0 i).quotMeasure := by
-    -- Move the weight inside the lift, transpose, and regroup it with the transposed lift.
-    rw [← map_smul]
-    refine (h_lift.integral_mul_formLift_swap h_transposed
-      ((triangleGLCard z ϑ i : ℂ) • w) x).trans ?_
-    congr 1 with g
-    exact mul_right_comm (triangleGLCard z ϑ i : ℂ) (w g) _
-  rw [weightedChain_succ_apply, RCLike.ofReal_natCast, h_transpose, ← ih (Nat.le_of_succ_le hi_le),
+  rw [weightedChain_succ_apply, RCLike.ofReal_natCast, ← ih (Nat.le_of_succ_le hi_le),
     transposedChain_of_lt ϑ hi_le, LinearMap.comp_apply]
+  exact h_lift.integral_mul_smul_formLift_swap h_transposed (triangleGLCard z ϑ i) _ _
 
 /-- The grid of the `Ỹ` (the Boolean `true`) has the weight of the `Y` with the opposite sign, so
 its `TriangleForm`s are conjugate forms; `D.triangleBase true` consists of those on `Ỹ^0_0` of level
