@@ -184,13 +184,14 @@ lemma exists_smooth_exponent_coherent {A : EuclideanSpace ℂ p → (ι → ℂ)
     have hr_ne : (r : ℂ) ≠ 0 := mod_cast hr.ne'
     simp [mulVec_smul, star_trivial, field]
 
-/-- Pointwise Gaussian decay for a coherent state centred at `A y` when `‖A‖ ≤ B` (`0 ≤ B`): for
+/-- Pointwise Gaussian decay for a coherent state centred at `A y` when `‖A‖ ≤ B`: for
 every `m : ℕ`, `y`, and `w`, the value of `realHeisenbergOp (A y) vacVector` at `w` has norm at
 most `rexp (m ^ 2) * (1 + B) ^ m * (1 + ‖y‖) ^ m / (1 + ‖y‖ + ‖w‖) ^ m`. -/
 private lemma norm_realHeisenbergOp_vacVector_le {A : (ι → ℂ) →L[ℝ] ι' → ℂ} {B : ℝ}
-    (hB_nonneg : 0 ≤ B) (hA : ‖A‖ ≤ B) (m : ℕ) (y : ι → ℂ) (w : ι' → ℂ) :
+    (hA : ‖A‖ ≤ B) (m : ℕ) (y : ι → ℂ) (w : ι' → ℂ) :
     ‖(realHeisenbergOp (A y) vacVector : fockSpace ε') w‖ ≤
       rexp (m ^ 2) * (1 + B) ^ m * (1 + ‖y‖) ^ m / (1 + ‖y‖ + ‖w‖) ^ m := by
+  have hB_nonneg : 0 ≤ B := (norm_nonneg A).trans hA
   set ρ : ℝ := 1 + ‖y‖ + ‖w‖
   have ρ_pos : 0 < ρ := by positivity
   have h_rho_le : ρ ≤ (‖w - A y‖ + 1) * ((1 + B) * (1 + ‖y‖)) := by
@@ -269,7 +270,7 @@ lemma exists_norm_fourier_coherent_le {d : EuclideanSpace ℂ p → ℂ} (d_smoo
   have h_gauss (x : EuclideanSpace ℂ p) (hx : x ∈ tsupport d) :
       ‖cexp (q ((y, w), x))‖ ≤ D / ρ ^ m := by
     rw [exp_q]
-    exact norm_realHeisenbergOp_vacVector_le B_pos.le (hB _ ⟨x, hx, rfl⟩) m y w
+    exact norm_realHeisenbergOp_vacVector_le (hB _ ⟨x, hx, rfl⟩) m y w
   -- Non-stationary phase at the rescaled point `ρ⁻¹ • (y, w)`, with parameter `a = ρ⁻¹ ^ 2`.
   have h_decay : (ρ⁻¹ ^ 2 * (1 + ‖b‖)) ^ M * ‖f‖ ≤ C * (D / ρ ^ m) :=
     rescaled_fourier_decay_of_homog q_homog hC b y w h_gauss
