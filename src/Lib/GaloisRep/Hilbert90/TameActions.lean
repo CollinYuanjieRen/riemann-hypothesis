@@ -5,6 +5,7 @@ import Mathlib.RingTheory.Coalgebra.IsFrobenius
 import Mathlib.RingTheory.HopfAlgebra.Basic
 import Mathlib.RingTheory.PiTensorProduct
 import TauCeti.Algebra.BigOperators.Finset.Periodic
+import TauCeti.Algebra.Group.Hom.TwistedNorm
 import TauCeti.LinearAlgebra.Matrix.Determinant.IdealDivisibility
 public import Lib.GaloisRep.BaseChange.Defs
 import Lib.Adelic.Adeles.AdditiveCharacter
@@ -88,15 +89,9 @@ lemma IsTameAtLevel.mem_of_forall_sub_mem (h_tame : IsTameAtLevel σ p m) {i : �
 `y ↦ m * σ y` sends `x` to the norm `∏ i < p, (σ ^ i) m` times `(σ ^ p) x`. -/
 lemma iterate_mul_apply :
     ∀ x : R, (fun y : R ↦ m * σ y)^[p] x = (∏ i ∈ range p, (σ ^ i) m) * (σ ^ p) x := by
-  -- one more step multiplies by `m` and shifts every factor of the norm by `σ`
-  induction p with
-  | zero => simp
-  | succ p ih =>
-    intro x
-    rw [iterate_succ_apply', ih, map_mul, map_prod, prod_range_succ', pow_zero, RingHom.coe_one,
-      id_eq]
-    simp only [RingHom.coe_pow, iterate_succ_apply']
-    ring
+  intro x
+  simpa only [MonoidHom.twistedNorm_ringHom_eq_prod_pow, RingHom.coe_pow] using!
+    MonoidHom.iterate_mul_map_eq_twistedNorm_mul (σ : R →* R) m p x
 
 /-- If Gal(L/K) is finite, every K-automorphism σ of the field L is tame (`New.IsTameAtLevel`) at
 level 1, with exponent the order of σ. -/
