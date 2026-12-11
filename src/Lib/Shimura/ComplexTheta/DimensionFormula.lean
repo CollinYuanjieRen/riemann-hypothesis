@@ -506,6 +506,8 @@ normalised translation by y followed by that by x is exp(2πi E(bx, y)) times th
 lemma IsAppellHumbert.normalizedShift_normalizedShift {χ : V → ℂ} (h : IsAppellHumbert B χ) :
     normalizedShift B b x (normalizedShift B b y f) =
       B.riemannPhase (b x) y • normalizedShift B b (x + y) f := by
+  -- The shifts compose with exp (π i E(x, y)); the multiplier addition law supplies
+  -- this factor and the phase of E(b x, y).
   simp only [normalizedShift, LinearMap.smul_apply, map_smul, h.thetaShift_thetaShift x y,
     smul_smul, canonicalMultiplier_add adj, riemannForm_swap (B := B) x y]
   congr 1
