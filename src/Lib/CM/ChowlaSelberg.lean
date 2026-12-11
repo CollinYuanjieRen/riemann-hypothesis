@@ -135,7 +135,8 @@ lemma classGroup_sq_bijective :
 /-- The Dedekind zeta function of `ℚ(√−d)` factors as `ζ(s) L(s, χ)` for `Re(s) > 1`, where `χ`
 is the twist of the trivial character modulo one by the Legendre symbol modulo `d`.
 
-This is a special case of [Gross, *On the periods of abelian varieties* (§3, p. 5)][gross2020]. -/
+This is a special case of [Gross, *On the periods of abelian varieties*
+(§3, The Chowla-Selberg formula, p. 5)][gross2020]. -/
 lemma dedekindZeta_eq_zeta_mul_legendreTwist {s : ℂ} (hs : 1 < s.re) :
     dedekindZeta (QuadField d) s = riemannZeta s * (legendreTwist (N := 1) 1 d).LFunction s := by
   rw [TauCeti.NumberField.dedekindZeta_eq_riemannZeta_mul_LFunction (finrank_eq_two d) hs,

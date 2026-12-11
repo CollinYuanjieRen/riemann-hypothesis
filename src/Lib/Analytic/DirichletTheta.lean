@@ -148,8 +148,9 @@ variable [NeZero q]
 /-- Poisson summation for `w(z) = z ^ j e^(-π z²)`: for `t > 0` and real `a`,
 `∑_{n ∈ ℤ} e^(2πi a n) w(n / t) = i ^ j t ∑_{n ∈ ℤ} w((n + a) t)`, both series being convergent.
 
-This is a special case of [Strömbergsson, *Analytic Number Theory -- Lecture Notes Based on
-Davenport's Book* (§9.1, Theorem 9.2, p. 153)][strombergsson2023]. -/
+The case `j = 0` is a special case of [Strömbergsson, *Analytic Number Theory -- Lecture Notes
+Based on Davenport's Book* (§9.1, Theorem 9.2, p. 153)][strombergsson2023]; the case `j = 1` is
+its differentiated form (359) there. -/
 lemma poisson_summation_gaussianMonomial (a : ℝ) (ht : 0 < t) : ∃ S : ℝ,
     HasSum (fun n : ℤ ↦ gaussianMonomial j ((n + a) * t)) S ∧
     HasSum (fun n : ℤ ↦ cexp (2 * π * I * a * n) * gaussianMonomial j (n * t⁻¹))

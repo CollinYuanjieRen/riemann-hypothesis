@@ -404,9 +404,7 @@ to `#M`. Let `X'`, `W'` be groups of cocycles of `U` in `Hom(M, Ωˣ)` and `M` t
 under the cup product, with `#X' · #W'` largest among such pairs, and let `X`, `W` contain the
 coboundaries and corestrictions of `X'`, `W'` (`New.DiscreteModule.HoldsCorestrictions`). Then
 `#L^⊥ · #L` divides `#W · #X` for every group `L` of cocycles of `Γ` in `Hom(M, Ωˣ)`, where `L^⊥`
-is the annihilator of `L` among the cocycles in `M`.
-
-Reference: {cite "milne2006"}[Milne, _Arithmetic Duality Theorems_ (Chapter I, Corollary 2.3)]. -/
+is the annihilator of `L` among the cocycles in `M`. -/
 lemma DiscreteModule.local_duality_card_dvd [Finite M] {U : OpenSubgroup Γ}
     {X : AddSubgroup ↥(Z1 M.cartierDual.ρ)} {W : AddSubgroup ↥(Z1 M.ρ)}
     {X' : AddSubgroup ↥(Z1 (M.cartierDual.restrictTo U).ρ)}
