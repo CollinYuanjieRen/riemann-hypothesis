@@ -365,18 +365,22 @@ lemma vecAtPoint_move (g : G E s) (ξ : n → E) :
     (toAdele ∘ ξ)
   rw [mulVec_mulVec]
 
+/-- A rational isometry `γ` takes coordinates at `x'` to coordinates at `x` by the adelic
+matrix of `x⁻¹ γ x'`, with `γ` embedded by `ratEmbed`. -/
+lemma vecAtPoint_move_mulVec (V : Space E n s) (x' x : G E s) (γ : U V.J) (b : n → E) :
+    (V.move x).vecAtPoint ((γ : Matrix n n E) *ᵥ b) =
+      (x⁻¹ * V.ratEmbed γ * x').adeleMatrix *ᵥ (V.move x').vecAtPoint b := by
+  rw [vecAtPoint_move, vecAtPoint_move, ← ratEmbed_mulVec_vecAtPoint, mulVec_mulVec, mulVec_mulVec,
+    ← G.adeleMatrix_mul, ← G.adeleMatrix_mul, mul_inv_cancel_right]
+
 /-- For a rational isometry `γ` of `V` and `g` in `G`, the coordinates of `γ y` at `γ g` are the
 coordinates of `y` at `g`. Here `γ` enters `G` as x⁻¹γx, with x the point of `V`
 (`New.Space.ratEmbed`), and the coordinates at `g` are those in the moved space `V.move g`. -/
 lemma move_ratEmbed_mul_vecAtPoint_mulVec (γ : U V.J) (g : G E s) (y : n → E) :
     (V.move (V.ratEmbed γ * g)).vecAtPoint ((γ : Matrix n n E) *ᵥ y) =
-      (V.move g).vecAtPoint y :=
-  calc (V.move (V.ratEmbed γ * g)).vecAtPoint ((γ : Matrix n n E) *ᵥ y)
-    _ = (V.ratEmbed γ * g)⁻¹.adeleMatrix *ᵥ (V.ratEmbed γ).adeleMatrix *ᵥ V.vecAtPoint y := by
-      rw [vecAtPoint_move, ratEmbed_mulVec_vecAtPoint]
-    _ = g⁻¹.adeleMatrix *ᵥ V.vecAtPoint y := by
-      rw [mulVec_mulVec, ← G.adeleMatrix_mul, _root_.mul_inv_rev, inv_mul_cancel_right]
-    _ = (V.move g).vecAtPoint y := (vecAtPoint_move g y).symm
+      (V.move g).vecAtPoint y := by
+  rw [V.vecAtPoint_move_mulVec g, mul_assoc, inv_mul_cancel]
+  simp
 
 /-- For a space `V` = (J, x), a rational isometry `γ` of J (an element of `U V.J`), and `g` in the
 adelic unitary group `G E s` of the standard form (diag(s) at the infinite places, 1 at the finite
@@ -512,7 +516,7 @@ lemma exists_smul_mulVec_mem_latticeBall {Ω : Set (Gf E n)} (hΩ : IsCompact Ω
   let k := (g⁻¹ * V.ratEmbed γ * g').adeleMatrix
   have h_crd : (V.move g).vecAtPoint ((c : E) • γ *ᵥ y) =
       c • k *ᵥ (V.move g').vecAtPoint y := by
-    simp [k, vecAtPoint_move, ← ratEmbed_mulVec_vecAtPoint, ← G.adeleMatrix_mul, funext_iff]
+    simp [k, V.vecAtPoint_move_mulVec g', funext_iff]
   have h_entries : ∀ i j : n, (c : 𝔸f E) * (k i j).2 ∈ Ô E :=
     h_integral _ ⟨_, h_mem, rfl⟩
   obtain ⟨h_lattice, h_length⟩ := mem_and_norm_le_of_vecAtPoint _ _ _ k c h_norm h_crd
