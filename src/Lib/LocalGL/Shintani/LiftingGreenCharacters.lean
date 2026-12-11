@@ -195,7 +195,7 @@ private noncomputable abbrev labelCharFinMean (x : K) [Finite k'⟮x⟯] {b : �
     (∏ j : Fin b, conj (thetaChar T (Nat.card k'⟮x⟯) (x ^ Nat.card k ^ a j) (u j))) *
       B (simClassOf (LinearMap.mulLeft k' fun j : Fin b ↦ (u j).val))
 
-omit [Field k] [Algebra k k'] [Algebra k K] [IsScalarTower k k' K] in
+omit [Finite k] [Field k] [Algebra k k'] [Algebra k K] [IsScalarTower k k' K] in
 /-- Inductive step of `exists_rankInner_labelChar_eq_finMean`: peeling off a monic irreducible
 factor `S` of degree `[k'(x) : k']` with nonzero constant term and root `x ^ |k| ^ e` from
 `labelChar T (S * c)` extends the mean over `Fin b → k'⟮x⟯ˣ` to `Fin (b + 1) → k'⟮x⟯ˣ`. -/
@@ -241,6 +241,7 @@ private lemma rankInner_labelChar_mul_eq_finMean [Finite k'⟮x⟯] [IsFaithfulM
   -- The sign in `B'` cancels the one split off by `pow_add`.
   simp [θ, field, ← pow_mul]
 
+omit [Finite k] in
 /-- Let `P` be irreducible over `k` with root `x`, and let the label `c` (monic, squarefree, nonzero
 constant term) of degree `n` over `k'` divide `P`. For some `a j` (`j < b`): (a) each root of `c` is
 `k'`-conjugate to some `x ^ |k| ^ a j` with `a j < deg P`; (b) `b * [k'(x) : k'] = n`; (c) for each
@@ -264,6 +265,7 @@ lemma exists_rankInner_labelChar_eq_finMean (hP : Irreducible P) (hx : Polynomia
           finMean fun u : Fin b → k'⟮x⟯ˣ ↦
             (∏ j : Fin b, conj (thetaChar T (Nat.card k'⟮x⟯) (x ^ Nat.card k ^ a j) (u j))) *
               B (simClassOf (LinearMap.mulLeft k' fun j : Fin b ↦ (u j).val)) := by
+  let : Finite k := Finite.of_injective (algebraMap k k') (algebraMap k k').injective
   -- Induction on the number of irreducible factors of `c`.
   revert h_dvd
   refine hc.induction_irreducible_mul K (fun _ ↦ ?_)
