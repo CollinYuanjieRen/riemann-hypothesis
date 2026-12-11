@@ -1,6 +1,6 @@
 module
 
-import Lib.General.LinearAlgebra.BlockEmbeddings
+public import Lib.General.LinearAlgebra.BlockEmbeddings
 public import Lib.LocalGL.Green.TauFunctions
 public import Lib.Weil.MixedModel.SchwartzBruhat
 
@@ -8,7 +8,7 @@ public import Lib.Weil.MixedModel.SchwartzBruhat
 # Block matrices, hyperplane sums, block ratios and small cosets
 
 Helper lemmas for `New.OneLift.FalseLifts.BottomOfTower`:
-* Block-matrix completions `completeColumns` and shears `rowShear` along an embedding `ι : r ↪ n`.
+* Block-matrix shears `rowShear` along an embedding `ι : r ↪ n`.
 * Hyperplane groups `hyperplaneGroup` and sums `hyperplaneSum` over finite fields.
 * Local integral block ratios (`HasIntegralBlockRatio`) and annihilating rows
   (`IsAnnihilatingRow`), showing that any matrix without an integral block ratio admits an
@@ -58,39 +58,6 @@ equals `μ` times the rows `ι` of `x`, that is, `μ ᵥ* x.submatrix ι id`. -/
 lemma inclMatrix_mulVec_vecMul [Fintype n] (μ : r → R) (x : Matrix n r R) :
     (inclMatrix R ι *ᵥ μ) ᵥ* x = μ ᵥ* x.submatrix ι id := by
   rw [← vecMul_transpose, vecMul_vecMul, inclMatrix_transpose_mul]
-
-/-- The square matrix `(u' 0; u'' 1)`: its columns `ι` are the columns of `u`, and its other columns
-are those of the identity matrix. -/
-def completeColumns (u : Matrix n r R) : Matrix n n R :=
-  1 + (u - inclMatrix R ι) * (inclMatrix R ι)ᵀ
-
-/-- The columns `ι` of `(u' 0; u'' 1)` are the columns of `u`. -/
-lemma completeColumns_mul_inclMatrix [Fintype n] (u : Matrix n r R) :
-    completeColumns ι u * inclMatrix R ι = u := by
-  let : DecidableEq r := Classical.decEq r
-  simp [completeColumns, Matrix.add_mul, Matrix.mul_assoc]
-
-/-- The determinant of `completeColumns ι u = (u' 0; u'' 1)` is that of `u' = u.submatrix ι id`, the
-block of the rows `ι` of `u`. -/
-lemma det_completeColumns [DecidableEq r] [Fintype n] (u : Matrix n r R) :
-    (completeColumns ι u).det = (u.submatrix ι id).det := by
-  rw [completeColumns, det_one_add_mul_comm, Matrix.mul_sub, inclMatrix_transpose_mul_self,
-    add_sub_cancel, inclMatrix_transpose_mul]
-
-/-- The upper right block of `completeColumns ι u = (u' 0; u'' 1)` is zero: its entry at row `ι a`
-and column `b` outside the range of `ι` is `0`. -/
-lemma completeColumns_apply_of_notMem
-    (u : Matrix n r R) (a : r) {b : n} (hb : b ∉ Set.range ι) :
-    completeColumns ι u (ι a) b = 0 := by
-  let : DecidableEq r := Classical.decEq r
-  have h_ne (c : r) : ι c ≠ b := fun h ↦ hb ⟨c, h⟩
-  simp [completeColumns, inclMatrix, Matrix.mul_apply, Matrix.one_apply, h_ne]
-
-/-- Completing matrix columns commutes with scalar ring homomorphisms `f`. -/
-lemma map_completeColumns (f : R →+* R') (u : Matrix n r R) :
-    (completeColumns ι u).map f = completeColumns ι (u.map f) := by
-  ext a b
-  simp [completeColumns, inclMatrix, Matrix.mul_apply, Matrix.one_apply, apply_ite f]
 
 variable [Fintype n]
 
