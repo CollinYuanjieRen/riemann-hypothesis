@@ -103,17 +103,15 @@ lemma exists_factor_charpoly [IsDomain R] [IsIntegrallyClosed R]
   have h_monic : (minpoly F z).Monic := minpoly.monic z.isIntegral
   have h_dvd : minpoly F z ∣ y.charpoly.map (algebraMap R F) :=
     z.minpoly_dvd_charpoly.trans (charpoly_map y (algebraMap R F)).dvd
-  have h_lifts : minpoly F z ∈ lifts (algebraMap R F) := by
-    obtain ⟨g, hg⟩ := IsIntegrallyClosed.eq_map_mul_C_of_dvd F y.charpoly_monic h_dvd
-    exact (mem_lifts _).mpr ⟨g, by simpa [h_monic.leadingCoeff] using hg⟩
-  obtain ⟨p, hp, hp_deg, hp_monic⟩ := lifts_and_natDegree_eq_and_monic h_lifts h_monic
-  obtain ⟨q, hq⟩ : p ∣ y.charpoly :=
-    (map_dvd_map (algebraMap R F) (IsFractionRing.injective R F) hp_monic).mp (by rwa [hp])
+  obtain ⟨p, hp⟩ := IsIntegrallyClosed.eq_map_mul_C_of_dvd F y.charpoly_monic h_dvd
+  rw [h_monic.leadingCoeff, map_one, mul_one] at hp
+  have hi := IsFractionRing.injective R F
+  simp only [← hp, ← hi.monic_map_iff, natDegree_map_eq_of_injective hi] at h_monic h_lt h_dvd
+  obtain ⟨q, hq⟩ := (map_dvd_map (algebraMap R F) hi h_monic).mp h_dvd
   -- The image of `p(y)` over `F` is `p(z)`, a value of the minimal polynomial of `z`.
   have hz_root : (ofId R F).mapMatrix (p.aeval y) = 0 := by
     rw [← aeval_algHom_apply, ← Polynomial.aeval_map_algebraMap F, hp, minpoly.aeval]
-  exact ⟨p, q, hq, by lia, Matrix.map_injective (IsFractionRing.injective R F)
-    (by simpa [ofId] using hz_root)⟩
+  exact ⟨p, q, hq, h_lt, Matrix.map_injective hi (by simpa [ofId] using hz_root)⟩
 
 /-- Let `c : N → Fin n` and let `x` be a matrix over `k`. Each minor `powMinor` of order `m` of
 the product of the diagonal matrix with entries `X (c a)` and `x`, over the polynomials in the
