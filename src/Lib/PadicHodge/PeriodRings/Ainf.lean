@@ -1001,6 +1001,9 @@ lemma Ainf.isAdicComplete_span_pair (ha : ¬IsUnit a) (hc : ¬IsUnit c) :
   have h_theta : theta (↑p ^ n) = 0 := theta_eq_zero_iff_xi_dvd.mpr h_xi
   exact pow_ne_zero n (NeZero.ne (p : OC)) (by simpa using h_theta)
 
+/-- `Ainf` is complete for the `a`-adic topology when `a` is not a unit, used in
+`exists_chart_of_pow_mul_eq_neg`, `frobEnd_seriesMap`, `isUnit_geom_sum`, and
+`lifting_the_exponent`. -/
 lemma Ainf.isAdicComplete_span_singleton (h : ¬IsUnit a) : IsAdicComplete (span {a}) Ainf := by
   simpa using isAdicComplete_span_pair h h
 
