@@ -8,32 +8,24 @@ import Lib.SiegelWeil.Reproduction
 import New.OneLift.ComparisonOperator.FirstFactors
 
 /-!
-# Three exchanges: the carrier, the third exchange and its left side as a theta series
+# The third exchange and its left side as a theta series
 
-The exchange identity (`New.Rows.exists_mul_stdClassSum_eq_integral_modKernel`) is applied three
-times, until only a number is left of the twist. The first two exchanges evaluate a class sum of
-twisted square kernels on the space S of signature (2m, m) as a multiple of the carrier φ° =
-`New.Rows.carrierForm`, the theta lift of the constant function 1 from the definite group U(0, m) to
-U(S). The third exchange equates a multiple of a double class sum of kernels with 𝖥_i =
-`New.Data.choiceFn j i`, the function on U(W_j) given by the integral of the carrier against a theta
-kernel. The modulus of the product of the three constants is given by the product Γ_j of Hecke
-values at three pairs (ν, z) of a character and an integer.
+The third exchange equates a multiple of a double class sum of kernels with `𝖥_i =
+New.Data.choiceFn j i`, the function on `U(W_j)` given by the integral of the carrier form
+`φ° = New.Rows.carrierForm` (defined in `New.OneLift.ComparisonOperator.ExchangeData`) against a
+theta kernel, and expresses that double class sum as a theta series on `U(W_j)`.
+
+The three exchange pairs (`New.Data.exchangePair`), their Hecke-value product `Γ_j`
+(`New.Data.heckeValueProd`), the first two exchanges
+(`New.Rows.exists_mul_stdClassSum_eq_carrierForm`), and the rapid decay, level, holomorphy, and
+nonvanishing of `New.Rows.carrierForm` (`New.Rows.carrierForm_mem_rapidOfLevel_and_isAdelicHol`)
+live in `New.OneLift.ComparisonOperator.CarrierForm` and are re-exported here.
 
 Letters: the twist is ϑ, υ = `upsilonU1` is the splitting character on U(1), and I_m = E^m is the
 standard definite space of rank m.
 
 ## Main definitions and results
 
-* `New.Data.exchangePair`: three pairs for each `1 ≤ j ≤ m`, indexed by `none` and the two signs.
-* `New.Data.heckeValueProd`: the product `Γ_j` of the values `Exchange.lValueProd` at the inverses
-  of the characters of these pairs, twisted by a tame character or its inverse. It is not divided by
-  its value at the trivial twist.
-* `New.Rows.exists_mul_stdClassSum_eq_carrierForm`, from the first two exchanges: for even `m` and a
-  character c of weight 0 that is tame for (𝔪, χ), the carrier is a constant γ of known size times a
-  class sum of `New.Rows.carrierCoeff` times a theta kernel twisted by χ∘det.
-* `New.Rows.carrierForm_mem_rapidOfLevel_and_isAdelicHol`: for even `m`, if there is a tame
-  character of weight 0, the carrier lies in `New.Rows.rapidOfLevel` for every level. So it has full
-  level and is rapidly decreasing. It is also holomorphic.
 * `New.Data.exists_mul_thirdExchangeLeftSide_eq_choiceFn`,
   `New.Data.thirdExchangeLeftSide_eq_kernelClassSum`: a number times a double class sum of kernels
   is 𝖥_i, and this double sum is a theta series on U(W_j).

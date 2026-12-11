@@ -12,9 +12,10 @@ import Lib.SiegelWeil.Reproduction
 Helper lemmas for `New.OneLift.ComparisonOperator.ThreeExchanges`:
 * The three exchange pairs `New.Data.exchangePair` and their Hecke-value product
   `New.Data.heckeValueProd`.
-* Equal-rank theta class sums and the first two exchanges (`New.Rows.carrierForm`,
-  `New.Rows.exists_mul_stdClassSum_eq_carrierForm`).
-* Rapid decay, level, adelic holomorphy, and nonvanishing of the carrier form
+* Equal-rank theta class sums and the first two exchanges
+  (`New.Rows.exists_mul_stdClassSum_eq_carrierForm`) for the carrier form `New.Rows.carrierForm`
+  (defined in `New.OneLift.ComparisonOperator.ExchangeData`).
+* Rapid decay, level, adelic holomorphy, and nonvanishing of `New.Rows.carrierForm`
   (`New.Rows.carrierForm_mem_rapidOfLevel_and_isAdelicHol`, `New.Rows.carrierForm_ne_zero`).
 -/
 
