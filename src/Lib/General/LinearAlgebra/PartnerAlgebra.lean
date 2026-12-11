@@ -142,6 +142,7 @@ lemma mul_iff [DecidableEq a] :
     IsPrimitiveMatrix O (y * x) ↔ IsPrimitiveMatrix O x := by
   refine ⟨fun h ↦ h.of_mul hy.1 (hy.isIntMatrix_mul_iff.mp h.1), fun ⟨hx, M, hM_int, hM⟩ ↦ ?_⟩
   obtain ⟨hy_int, L, hL_int, hL⟩ := hy
+  -- M * L is a left inverse of y * x.
   exact ⟨hy_int.mul hx, M * L, hM_int.mul hL_int, by simp [← L.mul_assoc, hL, hM, Matrix.mul_assoc]⟩
 
 end IsPrimitiveMatrix
