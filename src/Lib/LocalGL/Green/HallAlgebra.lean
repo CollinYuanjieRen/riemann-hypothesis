@@ -378,14 +378,8 @@ lemma hallEquiv_mul : hallEquiv (f * h) = hallEquiv f * hallEquiv h := by
     rw [← simClassEquiv_simClassOf, simClassOf_out]
   rw [hallEquiv_apply, Equiv.symm_apply_apply, Hall.mul_apply, h_class,
     TauCeti.HallAlgebra.mul_ofEnd]
-  let e : StableSubspace c.out.2 ≃ c.out.2.invtSubmodule :=
-    { toFun W := ⟨W.1, (Module.End.mem_invtSubmodule_iff_forall_mem_of_mem c.out.2).2 W.2⟩
-      invFun W := ⟨W.1, (Module.End.mem_invtSubmodule_iff_forall_mem_of_mem c.out.2).1 W.2⟩
-      left_inv _ := rfl
-      right_inv _ := rfl }
-  rw [← finsum_comp_equiv e.symm]
   refine finsum_congr fun W ↦ ?_
-  simp [e, StableSubspace.endOnSub, StableSubspace.endOnQuot, Module.End.invtRestrict_def,
+  simp [StableSubspace.endOnSub, StableSubspace.endOnQuot, Module.End.invtRestrict_def,
     Module.End.invtQuot_def]
 
 /-- If `f` vanishes in dimensions below `m` and `h` in dimensions below `n`, then the induction
@@ -578,14 +572,13 @@ lemma blockAverage_mul :
           (simClassOf b) := by
   classical
   let _ := Fintype.ofFinite k
-  let e : StableSubspace a ≃ a.invtSubmodule :=
-    Equiv.subtypeEquivRight fun _ ↦ (Module.End.mem_invtSubmodule_iff_forall_mem_of_mem a).symm
+  let _ : Fintype a.invtSubmodule := inferInstanceAs (Fintype (StableSubspace a))
   have mackey := TauCeti.HallAlgebra.blockAverage_mul a b (hallEquiv F) (hallEquiv H)
   rw [← hallEquiv_mul, ← simClassEquiv_simClassOf, ← hallEquiv_blockAverage, hallEquiv_apply,
-    simClassEquiv_symm_ofEnd, ← finsum_comp_equiv e, finsum_eq_sum_of_fintype] at mackey
+    simClassEquiv_symm_ofEnd, finsum_eq_sum_of_fintype] at mackey
   refine mackey.trans (Finset.sum_congr rfl fun A _ ↦ ?_)
-  rw [← simClassEquiv_simClassOf (g := a.invtRestrict (e A).prop),
-    ← simClassEquiv_simClassOf (g := a.invtQuot (e A).prop),
+  rw [← simClassEquiv_simClassOf (g := a.invtRestrict A.prop),
+    ← simClassEquiv_simClassOf (g := a.invtQuot A.prop),
     ← hallEquiv_blockAverage, ← hallEquiv_blockAverage, ← hallEquiv_mul,
     hallEquiv_apply, simClassEquiv_symm_ofEnd]
   rw [Module.End.invtRestrict_def, Module.End.invtQuot_def]
