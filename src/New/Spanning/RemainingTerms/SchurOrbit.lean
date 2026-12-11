@@ -310,23 +310,6 @@ lemma frameX₀Part_eichlerShift_inv_mul {p p₀ : S.G E} (hp : S.frameProducts 
     conjTranspose_add, Matrix.add_mul]
   abel
 
-/-- Two terms with the same matrix of products differ, in the middle part of the frame, by vectors
-of `X₀`: in the basis of the lattice of `c`, the difference is `S.classCoordX₀ c` times the
-difference of the rational coordinates in `X₀`, taken as finite adeles. -/
-lemma frameMiddle_translateByClassReps_sub {p p' : S.G E}
-    (hZ : S.frameProducts p' = S.frameProducts p) :
-    frameMiddle (S.translateByClassReps c c' p') - frameMiddle (S.translateByClassReps c c' p) =
-      S.classCoordX₀ c * finAdeleMatrix
-        (frameMiddle (p' : Matrix 𝔰.BesselIndex 𝔰.BesselIndex E) -
-          frameMiddle (p : Matrix 𝔰.BesselIndex 𝔰.BesselIndex E)).toRows₁ := by
-  have hz_eq (b : Fin (𝔰.ϱ + 1)) :
-      (p' : Matrix 𝔰.BesselIndex 𝔰.BesselIndex E) 𝔰.z (𝔰.besselFrame b) =
-        (p : Matrix 𝔰.BesselIndex 𝔰.BesselIndex E) 𝔰.z (𝔰.besselFrame b) := by
-    simpa [frameGram, splitGram, middleGram, Matrix.mul_apply, Nat.Prime.ne_zero] using
-      congrFun₂ hZ 𝔰.top b
-  ext r b
-  simp [frameMiddle_translateByClassReps, hz_eq, Matrix.mul_apply, mul_sub]
-
 /-- If `γ` has cell rank `j`, the products of `e₁, …, e_i, z` (`i = min ϱ j`) with their images
 form an invertible matrix at every infinite place. -/
 lemma HasCellRank.det_subframeBlock_ne_zero [S.IsAdmissible] (h_rank : S.HasCellRank j γ)
