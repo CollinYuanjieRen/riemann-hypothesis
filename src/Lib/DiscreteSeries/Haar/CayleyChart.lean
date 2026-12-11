@@ -225,21 +225,6 @@ theorem abs_det_skew_congruence (e : Matrix n n ℝ ≃ₗ[ℝ] V) (C : Matrix n
   rw [h_factor, map_mul, abs_mul, LinearMap.det_conj T e, det_skew_congruence]
   simp
 
-/-- The determinant of a block lower triangular map `T` of `V × W` is the product of the
-determinants of its diagonal blocks: `A` gives the first component of `T (v, w)` from `v` alone,
-and `B` gives the second component of `T (0, w)`. -/
-theorem Haar.det_eq_mul_of_fst_eq_of_snd_eq [FiniteDimensional ℝ V]
-    {T : End ℝ (V × W)} (A : End ℝ V) (B : End ℝ W)
-    (hA : ∀ v : V × W, (T v).1 = A v.1) (hB : ∀ w : W, (T (0, w)).2 = B w) :
-    T.det = A.det * B.det := by
-  -- In a product basis the matrix of `T` is block lower triangular with diagonal blocks `A`, `B`.
-  let bV := finBasis ℝ V
-  let bW := finBasis ℝ W
-  have h_blocks : toMatrix (bV.prod bW) (bV.prod bW) T = fromBlocks (toMatrix bV bV A) 0
-      (toMatrix bV bW (snd ℝ V W ∘ₗ T ∘ₗ inl ℝ V W)) (toMatrix bW bW B) := by
-    simp [← ext_iff, toMatrix_apply, hA, hB]
-  simp [← det_toMatrix (bV.prod bW), h_blocks]
-
 variable [FiniteDimensional ℝ V]
 
 variable [MeasureSpace V] [BorelSpace V] [(volume (α := V)).IsAddHaarMeasure] [MeasureSpace W]
@@ -324,7 +309,6 @@ almost all points of any parametrisation into the Cayley chart.
 section CompactDualMeasure
 
 open Matrix MeasureTheory Measure Set IsHermitianInvolution Norms.L2Operator ComplexOrder Fintype
-  Haar
 
 section
 
@@ -780,6 +764,7 @@ theorem Haar.lintegral_chart_rotate_le [FiniteDimensional ℝ V] [MeasureSpace V
 
 /-! ### Invariance -/
 
+open Haar in
 /-- One half of `New.measurePreserving_haarU`. Let J, J' be hermitian involutions, a, b invertible
 matrices and ε a nonzero real number with bᴴ (ε J) b = J', and φ : U(J) → U(J') a bijection of the
 form g ↦ a g b. Then ∫ f ∘ φ over U(J) is at most ∫ f over U(J') for `volume` = `New.haarU`, for
