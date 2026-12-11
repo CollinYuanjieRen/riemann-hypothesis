@@ -378,15 +378,18 @@ private lemma exists_frobEnd_pow_approx_step {l : ℕ} {ev : c.S⟦X⟧ →ₐ[c
 
 /-- Let `c` be a chart with z = `c.z`, S = `c.S` and S_B = `c.bicommutant`, and let t ∈ G_p fix Λ
 and θ(z) (`c.FixesThetaZ t`) with t•z = [ε]z. Let `ev` : S⟦X⟧ → B⁺ be an S-algebra map with
-z^{p^l} = p²·ev(X) and z ∣ ev(X). Let Y, W be matrices over B⁺ and G a matrix over A_inf with
+z^{p^l} = p²·ev(X). Let Y, W be matrices over B⁺ and G a matrix over A_inf with
 t•Y = YG, with τ·z dividing every entry of G − 1 (τ = [ε^{1/p}] − 1), W over S_B and Y = 1 + z·W.
 Then every entry p²·φ^l(W_ij), with φ = `frobEnd`, equals ev(f) for some f ∈ S⟦X⟧. -/
 lemma exists_ev_eq_frobEnd_pow {l : ℕ}
     {ev : c.S⟦X⟧ →ₐ[c.S] BPlus} (hX : ainfToBPlus c.z ^ p ^ l = p ^ 2 * ev X)
-    (hz : ainfToBPlus c.z ∣ ev X) {G : Matrix d d Ainf} {Y W : Matrix d d BPlus}
+    {G : Matrix d d Ainf} {Y W : Matrix d d BPlus}
     (hY : t • Y = Y * G.map ainfToBPlus) (hG : ∀ i j : d, tau * c.z ∣ (G - 1) i j)
     (hW : ∀ i j : d, W i j ∈ c.bicommutant) (hYW : Y = 1 + ainfToBPlus c.z • W) (i j : d) :
     ∃ f : c.S⟦X⟧, ev f = p ^ 2 * (frobEnd ^ l) (W i j) := by
+  have hz : ainfToBPlus c.z ∣ ev X := by
+    simpa [hX, (isUnit_p.pow 2).dvd_mul_left, -isUnit_map_iff] using
+      dvd_pow_self (ainfToBPlus c.z) (NeZero.ne (p ^ l))
   -- Successive approximation in powers of `ev X`, for which `BPlus` is separated as `z ∣ ev X`.
   have h_hausdorff : IsHausdorff (span {ev X}) BPlus := by
     refine ⟨fun x hx ↦ c.eq_zero_of_z_pow_dvd fun n ↦ ?_⟩
@@ -547,15 +550,12 @@ lemma radius_lemma (ht_fixes : c.FixesThetaZ t)
   obtain ⟨ev₀, h₀⟩ := exists_algHom_z_pow_eq_p_pow_two_mul hl
   let ev : c.S⟦X⟧ →ₐ[c.S] BPlus := (IsScalarTower.toAlgHom _ _ BPlus).comp ev₀
   have hX : ainfToBPlus c.z ^ p ^ l = p ^ 2 * ev X := by simpa [ev] using h₀
-  have hz : ainfToBPlus c.z ∣ ev X := by
-    simpa [hX, (isUnit_p.pow 2).dvd_mul_left, -isUnit_map_iff] using
-      dvd_pow_self (ainfToBPlus c.z) (NeZero.ne (p ^ l))
   obtain ⟨B, W, hB_fix, hW_mem, hW⟩ := exists_mul_eq_one_add_z_smul hZ hZ'
   have hBZ : t • (B * Z) = B * Z * G.map ainfToBPlus := by
     rw [Matrix.mul_assoc, ← hG]
     ext i j
     simp [Matrix.mul_apply, smul_sum, smul_mul', hB_fix t ht_fixes.left]
-  choose F hF using fun i j ↦ exists_ev_eq_frobEnd_pow ht_fixes ht_z hX hz hBZ
+  choose F hF using fun i j ↦ exists_ev_eq_frobEnd_pow ht_fixes ht_z hX hBZ
     (tau_mul_z_dvd_sub_one_apply ht_fixes hZ hZ' hG) hW_mem hW i j
   obtain ⟨V', hV'⟩ : IsUnit (1 + (X : c.S⟦X⟧) • of F) := by
     simp [isUnit_iff_isUnit_det, det_one_add_smul X, isUnit_iff_constantCoeff, -smul_of]
