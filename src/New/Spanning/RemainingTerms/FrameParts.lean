@@ -438,15 +438,13 @@ lemma exists_conjTranspose_mul_eq_of_row_mem {c : S.Classes} {r : ℕ} {y : Matr
     rw [← transpose_transpose (finAdeleMatrix w * a.val), ← hT, transpose_mul, transpose_transpose,
       conjTranspose_mul m, conjTranspose_conjTranspose, Matrix.mul_assoc, Matrix.mul_assoc]
   let η : Matrix 𝔰.κ (Fin 𝔰.ϱ) E := y * (yᴴ * y)⁻¹ * wᴴ
-  have h_adelic : finAdeleMatrix η = m * t :=
-    calc finAdeleMatrix η
-        = finAdeleMatrix (y * (yᴴ * y)⁻¹) * ((finAdeleMatrix y)ᴴ * (m * t)) := by
-          rw [finAdeleMatrix_mul, finAdeleMatrix_conjTranspose w, h_products, conjTranspose_mul,
-            conjTranspose_conjTranspose]
-      _ = finAdeleMatrix (y * ((yᴴ * y)⁻¹ * (yᴴ * y))) * a.val * t := by
-        -- regroup, as `m = y a`
-        simp only [m, Matrix.map_mul, finAdeleMatrix_conjTranspose, Matrix.mul_assoc]
-      _ = m * t := by rw [nonsing_inv_mul _ h_unit, Matrix.mul_one]
+  have h_adelic : finAdeleMatrix η = m * t := by
+    -- The Gram projection fixes y, hence also every column of m t = y a t.
+    have h_proj := congrArg (fun z ↦ finAdeleMatrix z * a.val * t)
+      (Matrix.nonsing_inv_mul_cancel_right (yᴴ * y) y h_unit)
+    rw [finAdeleMatrix_mul, finAdeleMatrix_conjTranspose w, h_products, conjTranspose_mul,
+      conjTranspose_conjTranspose]
+    simpa only [m, Matrix.map_mul, finAdeleMatrix_conjTranspose, Matrix.mul_assoc] using h_proj
   refine ⟨η, ?_, ?_⟩
   · rw [h_adelic, ← Matrix.mul_assoc]
     exact (colLattice_le_preimageLattice_iff.1 h_le).mul hT_int.transpose.conjTranspose
