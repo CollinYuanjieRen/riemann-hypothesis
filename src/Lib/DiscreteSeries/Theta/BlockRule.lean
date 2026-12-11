@@ -140,11 +140,13 @@ lemma isMatch_std_iff :
       fun r ↦ by simpa only [isMatchedPair_std_iff, hrow] using hrows r,
       fun c ↦ by simpa only [isMatchedPair_std_iff, centeredParam_swap_std, abs_neg] using hcols c⟩
 
-private lemma hasGap_iff_tauCeti {ι : Type} [Fintype ι] {ε : ι → ℤˣ} {f : HCParam ε} {g : ℕ} :
+/-- The parameter gap is the gap of its signed integer entries. -/
+lemma hasGap_iff_tauCeti {ι : Type} [Fintype ι] {ε : ι → ℤˣ} {f : HCParam ε} {g : ℕ} :
     f.HasGap g ↔ TauCeti.DiscreteSeries.HasGap g ε f :=
   ⟨fun h ↦ ⟨h.injective, h.parity, h.gap⟩, fun h ↦ ⟨h.injective, h.parity, h.gap_le⟩⟩
 
-private lemma isBlockRule_iff_tauCeti :
+/-- The block rule is the signed-entry block rule with gap 500(n + n′)³. -/
+lemma isBlockRule_iff_tauCeti :
     IsBlockRule γ γ' l l' ↔
       TauCeti.DiscreteSeries.IsBlockRule (500 * (card n + card n') ^ 3) s t γ γ' l l' :=
   ⟨fun h ↦ ⟨⟨hasGap_iff_tauCeti.1 h.hasGap_left, hasGap_iff_tauCeti.1 h.hasGap_right⟩,
