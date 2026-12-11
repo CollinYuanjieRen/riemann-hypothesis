@@ -110,11 +110,13 @@ lemma det_twoPowDiagConj (hu : uᴴ = u.val⁻¹) :
 lemma inv_twoPowDiagConj (hu : uᴴ = u.val⁻¹) :
     (twoPowDiagConj u f)⁻¹ = twoPowDiagConj u (-f) := by
   have h_diag : (diagonal fun k : n ↦ (2 : ℂ) ^ f k)⁻¹ =
-      diagonal (fun k : n ↦ (2 : ℂ) ^ (-f k)) := by
+      diagonal (fun k : n ↦ (2 : ℂ) ^ (-f) k) := by
     apply inv_eq_left_inv
-    simp only [diagonal_mul_diagonal, _root_.zpow_neg, zpow_ne_zero _ two_ne_zero,
-      inv_mul_cancel₀, diagonal_one]
-  letI := u.invertible
+    have h_entry (k : n) : (2 : ℂ) ^ (-f) k * 2 ^ f k = 1 := by
+      rw [Pi.neg_apply, _root_.zpow_neg,
+        inv_mul_cancel₀ (zpow_ne_zero _ (two_ne_zero : (2 : ℂ) ≠ 0))]
+    simp only [diagonal_mul_diagonal, h_entry, diagonal_one]
+  let := u.invertible
   rw [twoPowDiagConj, twoPowDiagConj, hu, Matrix.mul_inv_rev, Matrix.mul_inv_rev,
     h_diag, Matrix.inv_inv_of_invertible, mul_assoc]
 
