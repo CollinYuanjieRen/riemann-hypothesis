@@ -811,12 +811,12 @@ lemma le_finrank_ramifiedSourceForms :
   exact (le_inv_mul_iff₀ (sub_pos.2 (Nat.one_lt_cast.2 D.N_prime.one_lt))).1
     (D.finrank_ker_one_sub_scalingGenerator_le w)
 
-/-- The proportion `f / (N - 1)` is at most `b⁻⁸`, because `f ≤ b` and `b⁹ + 1 ≤ N`. -/
+/-- Since `f ≤ b`, a denominator of at least `b⁹` keeps the loss `f / (N - 1)` at most `b⁻⁸`.
+The level bound `b¹⁰¹ ≤ N` supplies Tau Ceti's hypothesis `b¹⁰ ≤ N`. -/
 lemma f_div_N_sub_one_le : D.f / (D.N - 1 : ℝ) ≤ (D.b ^ 8)⁻¹ := by
-  have hf : D.f ≤ D.b := D.le_of_hasLogBound
-  have hN : D.b ^ 9 ≤ D.N - 1 := le_sub_iff_add_le.2 D.le_of_hasLogBound
-  calc D.f / (D.N - 1 : ℝ) ≤ D.b / D.b ^ 9 := by gcongr
-    _ = (D.b ^ 8)⁻¹ := by field
+  have hf : D.f ≤ D.natB := D.nat_le_of_hasLogBound
+  have hN : D.natB ^ 10 ≤ D.N := D.nat_le_of_hasLogBound
+  simpa only [D.cast_natB, one_div] using TauCeti.OneSidedBound.f_div_N_sub_one_le hf hN
 
 /-- If the source form `φ` is `B`-short, then `D.ramifyingOp s φ`, its image under the product of
 the operators `1 - z_w` over `w ∈ s`, with `z_w = D.scalingGenerator w` acting by its scalar matrix,
