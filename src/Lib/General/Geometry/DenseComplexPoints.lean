@@ -154,7 +154,7 @@ lemma pointFn_ext {Z : Type} {X : Scheme} {ξ : Z → (Spec (CommRingCat.of ℂ)
   -- By density some `ξ z` lies in it: there `s - s'` is a unit, but `f` and `g` agree.
   obtain ⟨z, hz⟩ := h_dense.exists_mem_open (X.basicOpen (s - s')).isOpen h_nonempty
   have hz_U : LandsIn (ξ z) U := (landsIn_iff_mem.2 hz).mono (X.basicOpen_le _)
-  exact ((landsIn_basicOpen hz_U _).1 (landsIn_iff_mem.2 hz)).ne_zero
+  exact ((landsIn_basicOpen _).1 (landsIn_iff_mem.2 hz)).ne_zero
     (by simp [hs _ _ hz_U, hs' _ _ hz_U, h_agree z hz_U])
 
 /-- Let `e z` be complex points of the `S`-scheme `X` over the points `η z` of `S`, with `X` reduced
