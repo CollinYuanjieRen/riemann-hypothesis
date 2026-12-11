@@ -423,19 +423,19 @@ lemma norm_coeff_exponentSeries_sub_le {n : ℕ}
 end
 
 omit C in
-/-- For a prime `d ≡ 7 mod 8`, the ramified prime `p = d` with `primeNorm d p = p`, and elements
+/-- For a prime `d ≡ 7 mod 8`, the ramified prime `p = d`, and elements
 `x : ℂ_[p]` and `l, c, half` in `valRingCp p` with `2 * half = 1`, `piPrimeInt d ∣ 1 - c`, and
 `(1 - π_p ^ 2 / q_p) x ≡ l c` modulo `π_p = piPrime d p` (read in `ℂ_[p]` through the embedding
 `ιₚ : ℂ →+* ℂ_[p]` fixed by `PadicPlace p`, where `q_p = primeNorm d p`), we have
 `x ≡ l (c - half)` modulo `π_p`, that is, `‖x - (l * (c - half)).val‖ ≤ ‖ιₚ (piPrime d p)‖`. -/
 private lemma norm_sub_mul_sub_le_of_ramified {x : ℂ_[p]} {l c half : valRingCp p}
-    (hd : p = d) (hq : primeNorm d p = p) (hc : piPrimeInt d ∣ 1 - c) (h_half : 2 * half = 1)
+    (hd : p = d) (hc : piPrimeInt d ∣ 1 - c) (h_half : 2 * half = 1)
     (hl : ‖(1 - ιₚ (piPrime d p) ^ 2 / primeNorm d p) * x - (l * c).val‖ ≤ ‖ιₚ (piPrime d p)‖) :
     ‖x - (l * (c - half)).val‖ ≤ ‖ιₚ (piPrime d p)‖ := by
   -- In degree `2` the factor is `2`: from `2 x ≡ λ c` and `c ≡ 1` follows `x ≡ λ (c - 1 / 2)`.
   have h_factor : 1 - ιₚ (piPrime d p) ^ 2 / primeNorm d p = 2 := by
-    rw [hq, piPrime_sq_of_ramified hd, neg_div, div_self (NeZero.ne _), sub_neg_eq_add,
-      one_add_one_eq_two]
+    rw [(not_split_and_primeNorm_of_ramified hd).2, piPrime_sq_of_ramified hd, neg_div,
+      div_self (NeZero.ne _), sub_neg_eq_add, one_add_one_eq_two]
   have h_double : ‖2 * x - (l * c).val‖ ≤ ‖ιₚ (piPrime d p)‖ := by
     simpa only [h_factor] using hl
   have h_one : ‖(l * (1 - c)).val‖ ≤ ‖ιₚ (piPrime d p)‖ :=
@@ -461,7 +461,7 @@ lemma exists_seriesToCp_eq_exponentSeries_of_ramified {ϖ : ℂ_[p]} {Y : (valRi
     ∃ (Ξ : (valRingCp p)⟦X⟧) (l : valRingCp p),
       seriesToCp Ξ = C.exponentSeries ϖ ∧
       PowerSeries.C (piPrimeInt d) ∣ Ξ - l • (Y ^ 2 - half • X ^ 2) := by
-  obtain ⟨hp, hq⟩ := not_split_and_primeNorm_of_ramified hd
+  have hp := (not_split_and_primeNorm_of_ramified hd).1
   have h_degree : leastFlatDegree d p = 2 := ite_eq_left hd
   obtain ⟨l, hl⟩ : ∃ l : valRingCp p, ∀ n : ℕ,
       ‖(1 - ιₚ (piPrime d p) ^ n / primeNorm d p) * coeff n (C.exponentSeries ϖ) -
@@ -475,7 +475,7 @@ lemma exists_seriesToCp_eq_exponentSeries_of_ramified {ϖ : ℂ_[p]} {Y : (valRi
   rw [coeff_smul, map_sub, coeff_smul, coeff_X_pow, smul_eq_mul, smul_eq_mul]
   obtain rfl | hn := eq_or_ne n 2
   · rw [ite_eq_left rfl, mul_one]
-    exact norm_sub_mul_sub_le_of_ramified hd hq hY_two h_half (hl 2)
+    exact norm_sub_mul_sub_le_of_ramified hd hY_two h_half (hl 2)
   · rw [ite_eq_right hn, mul_zero, sub_zero]
     exact C.norm_coeff_exponentSeries_sub_le hp (by omega) (hl n)
 
