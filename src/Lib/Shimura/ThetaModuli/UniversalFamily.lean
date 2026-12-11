@@ -139,8 +139,12 @@ private lemma valuation_thetaCoord_torsionLift_le (l i k : D.dualTorsion)
     v (x.thetaCoord i (x.torsionLift ω)) ≤ v (x.thetaCoord k (x.torsionLift ω)) := by
   intro ω
   -- At zero the translation law scales both theta constants by the same valuation.
-  have h_shift (j : D.dualTorsion) := congrArg v (x.thetaCoord_add_torsionLift l j 0)
-  simp only [zero_add, map_mul, x.valuation_multiplier_mul_bicharacter_eq_one, one_mul] at h_shift
+  have h_shift (j : D.dualTorsion) : v (x.thetaCoord j (x.torsionLift ω)) =
+      v (Complex.exp (x.automorphyForm (x.torsionLift ω) 0 +
+        x.automorphyForm (x.torsionLift ω) (x.torsionLift ω) / 2)) *
+        v (x.thetaCoord (l + j) 0) := by
+    simpa only [zero_add, map_mul, x.valuation_multiplier_mul_bicharacter_eq_one, one_mul] using
+      congrArg v (x.thetaCoord_add_torsionLift l j 0)
   rw [h_shift i, h_shift k]
   exact mul_le_mul_of_nonneg_left h_const zero_le
 
