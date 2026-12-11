@@ -178,12 +178,9 @@ lemma frameImage_inr_eq_of_frameProducts_eq {g : S.G E} {a : Fin (𝔰.ϱ + 1)}
   -- vanishes too.
   let w : 𝔰.MiddleIndex ⊕ Fin 𝔰.ϱ → E := frameShift g a
   have h_dual (i : Fin 𝔰.ϱ) : w (Sum.inr i) = 0 := by
-    cases a using lastCases <;>
-      simpa [w, frameShift, frameGram, Matrix.mul_apply, Matrix.one_apply] using h i.castSucc
+    simpa [w, frameShift, sub_eq_zero, frameProducts_castSucc_apply] using h i.castSucc
   have h_z : w (Sum.inl (Sum.inr ())) = 0 := by
-    cases a using lastCases <;>
-      simpa [w, frameShift, frameGram, splitGram, middleGram, Matrix.mul_apply, Matrix.one_apply,
-        sub_eq_zero, S.N_prime.ne_zero] using h (last 𝔰.ϱ)
+    simpa [w, frameShift, sub_eq_zero, frameProducts_top_apply, S.N_prime.ne_zero] using h 𝔰.top
   have h_isotropic : star (w ∘ Sum.inl) ⬝ᵥ S.ratMiddle E *ᵥ (w ∘ Sum.inl) = 0 :=
     ratMiddle_form_frameShift_eq_zero h_dual h_z
   have h_middle : w ∘ Sum.inl = 0 := S.eq_zero_of_ratMiddle_form_eq_zero _ h_z h_isotropic
