@@ -483,7 +483,7 @@ lemma exists_isQuadraticStep (E : Type) [Field E] [EmbeddedNumberField E] [IsCMF
   obtain ⟨σ, hσ_inertia, hσ⟩ := h_local.exists_inertia_smul_eq_of_pow_eq
     (h_unif (π := .mk0 ((-D : 𝓞 E) : E) (by simp [NeZero.ne]))
       (P.isPlaceOver_placeOver.isUniformizer_iff.mpr hP))
-    two_pos hy (neg_sq y)
+    hy (neg_sq y)
   have hσ_sym : (symmetrize χ).val σ ≠ 0 :=
     mt (h_sym σ).mp (hσ.trans_ne (by simpa [neg_eq_self] using hy_ne))
   have h_sym_ne : symmetrize χ ≠ 0 := fun h_zero ↦ hσ_sym (by simp [h_zero])
