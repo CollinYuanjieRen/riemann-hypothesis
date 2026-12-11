@@ -309,6 +309,7 @@ private noncomputable abbrev nsmulPullSections :
     y.lineBundle.H0 O →ₗ[O] (y.lineBundle.pull (c • 𝟙 y.groupScheme).left).H0 O :=
   pullSections (RingHom.id O) (by simp) rfl
 
+omit hv_eq in
 /-- If the pull-back of a section `w` along multiplication `[c]` equals `β • ω` with `β` a
 non-unit of `O`, then `w` vanishes modulo the maximal ideal on every translate of `expMap 0` by
 `expMap b`. -/
@@ -318,15 +319,16 @@ private lemma New.ThetaObject.TorusModel.val_residue_translation_eq_zero_of_pull
     w.val i (CommRingCat.of (ResidueField O))
       ((specMap (residue O) ≫ (a.uniformisation.expMap 0).left) ≫
         (translation (a.uniformisation.expMap b)).left) = 0 := by
-  have hv (z : W) : c • v z = a.uniformisation.expMap z := by
-    simp [hv_eq, ← cast_smul_eq_nsmul ℂ, hc0, ← map_nsmul]
-  -- the translate of `expMap 0 = 0` by `expMap b` is `[c]` of `v b`
+  let z := a.uniformisation.expMap ((c : ℂ)⁻¹ • b)
+  have hz : c • z = a.uniformisation.expMap b := by
+    simp [z, ← cast_smul_eq_nsmul ℂ, hc0, ← map_nsmul]
+  -- the translate of `expMap 0 = 0` by `expMap b` is `[c]` of `z`
   have h_point : (a.uniformisation.expMap 0).left ≫ (translation (a.uniformisation.expMap b)).left =
-      (v b).left ≫ (c • 𝟙 y.groupScheme).left := by
-    simp [hv, ← Over.comp_left, comp_add, comp_nsmul]
+      z.left ≫ (c • 𝟙 y.groupScheme).left := by
+    simp [hz, ← Over.comp_left, comp_add, comp_nsmul]
   -- `β` reduces to `0` in the residue field
   have h_smul_zero :
-      (β • ω).val i (CommRingCat.of (ResidueField O)) (specMap (residue O) ≫ (v b).left) = 0 := by
+      (β • ω).val i (CommRingCat.of (ResidueField O)) (specMap (residue O) ≫ z.left) = 0 := by
     simp [H0_smul, (residue_eq_zero_iff β).mpr hβ]
   rw [Category.assoc, h_point, ← Category.assoc, ← h_smul_zero, ← h_eq]
   simp [nsmulPullSections]
@@ -402,7 +404,7 @@ lemma New.ThetaObject.TorusModel.mem_map_span_of_periodic
     have h_eq : Λ (w ()) = β • ω :=
       a.pullSections_eq_smul_of_theta hc0 v hv_eq ω hωf (w ()) β hw_β
     obtain ⟨b, -, _j, i, h_ne⟩ := h_orbit _ (specMap (residue O) ≫ (a.uniformisation.expMap 0).left)
-    exact h_ne (a.val_residue_translation_eq_zero_of_pullSections_eq_smul hc0 v hv_eq ω (w ())
+    exact h_ne (a.val_residue_translation_eq_zero_of_pullSections_eq_smul hc0 ω (w ())
       (h_nonunit (w ()) β h_eq) h_eq b i)
   · -- `γ⁻¹ = β`: then `β • w` has theta function `1 • f`, so `1` would be no unit.
     exact h_nonunit (β • w ()) 1
