@@ -8,7 +8,7 @@ public import Lib.Weil.MixedModel.SchwartzBruhat
 # Block matrices, hyperplane sums, block ratios and small cosets
 
 Helper lemmas for `New.OneLift.FalseLifts.BottomOfTower`:
-* Block-matrix completions `completeColumns` and shears `rowShear` along an embedding `ι : r ↪ n`.
+* Block-matrix shears `rowShear` along an embedding `ι : r ↪ n`.
 * Hyperplane groups `hyperplaneGroup` and sums `hyperplaneSum` over finite fields.
 * Local integral block ratios (`HasIntegralBlockRatio`) and annihilating rows
   (`IsAnnihilatingRow`), showing that any matrix without an integral block ratio admits an

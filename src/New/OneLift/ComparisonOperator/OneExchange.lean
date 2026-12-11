@@ -113,12 +113,13 @@ lemma columnDatum_submatrix_of_fixesColsOff {e : r ↪ N} {z : Matrix N N R} (hz
   obtain ⟨σ, rfl⟩ : ∃ σ, z = completeColumns e σ := ⟨z.submatrix id e, by
     rw [completeColumns, ← mul_inclMatrix, Matrix.sub_mul, Matrix.mul_assoc]
     linear_combination (norm := noncomm_ring [Matrix.mul_assoc]) hz⟩
-  rw [← mul_inclMatrix, completeColumns_mul_inclMatrix, columnDatum, det_completeColumns,
-    map_completeColumns]
   -- The rows are fixed exactly when they agree on the selected columns.
-  simp [completeColumns, Matrix.mul_add, ← w.mul_assoc, Matrix.mul_sub,
-    (mul_left_injective_of_inv _ _ (inclMatrix_transpose_mul_self e)).eq_iff'
-      (Matrix.zero_mul _), sub_eq_zero]
+  have h_w : w * completeColumns e (σ.map φ) = w ↔ w * σ.map φ = w * inclMatrix S e := by
+    simp [completeColumns, Matrix.mul_add, ← w.mul_assoc, Matrix.mul_sub,
+      (mul_left_injective_of_inv _ _ (inclMatrix_transpose_mul_self e)).eq_iff'
+        (Matrix.zero_mul _), sub_eq_zero]
+  rw [← mul_inclMatrix, completeColumns_mul_inclMatrix, columnDatum, det_completeColumns,
+    map_completeColumns, h_w]
 
 open scoped Classical in
 /-- Let H = `rowStabilizer φ w e` be the group of the invertible A that have the columns of 1 off
