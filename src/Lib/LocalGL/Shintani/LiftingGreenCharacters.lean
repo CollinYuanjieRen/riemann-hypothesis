@@ -562,6 +562,7 @@ private lemma evalGL_map_eq_of_lift [Algebra k' k'] {F F' : Hall k'} (h_lift : L
     _ = Φ (inl (g.map (algebraMap k' k'))) := by rw [← DescendsTo.iff_comp_inl_eq_evalGL.mp hΦ]
     _ = F.evalGL g := hΦ_twist 1 h_fixed (inl (g.map (algebraMap k' k'))) g rfl (by simp)
 
+omit [Finite k] in
 /-- Galois equivariance of Green's functions. Let `T` be a faithful character (`K` algebraically
 closed, `T : K → ℂ` injective), and let `Ξ_c = labelChar T c`, the parabolic-induction product of
 the `τ_P` over the irreducible factors `P` of `c`. Then for `σ ∈ Gal(k'/k)`, every label `c` of
@@ -569,6 +570,7 @@ degree `r` over `k'` (monic, squarefree, of degree `r`, with nonzero constant te
 `g ∈ GL_n(k')`, we have Ξ_c(σ(g)) = Ξ_{σ(c)}(g). -/
 lemma evalGL_labelChar_map (σ : Gal(k'/k)) {c : k'[X]} (hc : IsLabel r c) (g : GL n k') :
     (labelChar T c).evalGL (g.map σ) = (labelChar T (c.map σ)).evalGL g := by
+  let : Finite k := Finite.of_injective (algebraMap k k') (algebraMap k k').injective
   -- View `k'` as an extension of itself via `σ`; its Galois group is trivial, so
   -- `labelChar T (c.map σ)` lifts to `labelChar T c`, and evaluating at `g.map σ` gives the claim.
   let twist : Algebra k' k' := σ.toRingEquiv.toRingHom.toAlgebra
@@ -643,6 +645,7 @@ private lemma rankInner_greenCuspidal_mulMoebius_brauerLift {P : k[X]} {m : ℕ}
   simpa [h_labelChar_eq, rankInner, rankPart, mulMoebius, ← mul_assoc, ← mul_pow] using
     h_transfer.trans h_norm
 
+omit [Finite k] in
 /-- For a label `P` over `k`, the function `Ξ` of `P` formed over `k'` is Galois stable: its value
 at `σ(g)` is its value at `g`, as `σ` fixes the coefficients of `P`. -/
 private lemma labelChar_map_evalGL_galActionGL {P : k[X]} {m : ℕ}
