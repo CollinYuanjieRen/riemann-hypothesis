@@ -226,16 +226,20 @@ private lemma totalDegree_charpoly_diagonalXMul_le (c : N → Fin n) (x : Matrix
     totalDegree_finsetProd, totalDegree_sub, totalDegree_mul]
   simp [ite_apply, apply_ite]
 
-/-- If `p` and `q` are nonzero polynomials over `MvPolynomial (Fin n) k` whose product has total
+/-- If the product of `p` and a nonzero polynomial `q` over `MvPolynomial (Fin n) k` has total
 degree in all variables (polynomial variable plus `X i`) at most its degree in the polynomial
 variable, then every monomial `α` appearing in `p.coeff 0` has degree `∑ i, α i ≤ p.natDegree`. -/
 private lemma sum_le_natDegree_of_totalDegree_mul_le {p q : (MvPolynomial (Fin n) k)[X]}
-    (hp : p ≠ 0) (hq : q ≠ 0)
+    (hq : q ≠ 0)
     (h_total : ((optionEquivLeft k (Fin n)).symm (p * q)).totalDegree ≤ (p * q).natDegree)
     {α : Fin n →₀ ℕ} (hα : (p.coeff 0).coeff α ≠ 0) :
     ∑ i, α i ≤ p.natDegree := by
   set Φ : (MvPolynomial (Fin n) k)[X] ≃ₐ[k] MvPolynomial (Option (Fin n)) k :=
     (optionEquivLeft k (Fin n)).symm with hΦ
+  -- The nonzero coefficient of `p.coeff 0` forces `p` to be nonzero.
+  have hp : p ≠ 0 := by
+    rintro rfl
+    exact hα (by simp)
   have hp_ne : Φ p ≠ 0 := by aesop
   have hq_ne : Φ q ≠ 0 := by aesop
   -- Total degrees add, that of `α` is at most that of `p`, and that of `q` is at least
@@ -288,8 +292,7 @@ lemma inv_scalar_on_blocks (hm_le : m ≤ n + 1)
     rw [← hq, y.charpoly_natDegree_eq_dim]
     exact totalDegree_charpoly_diagonalXMul_le c x.val
   have hα_le : ∑ i, α i ≤ p.natDegree :=
-    sum_le_natDegree_of_totalDegree_mul_le (by rintro rfl; simp at hp_const)
-      (by rintro rfl; simp at hq_const) h_total hα
+    sum_le_natDegree_of_totalDegree_mul_le (by rintro rfl; simp at hq_const) h_total hα
   -- Write `0 = p(y) = y * (r(y) * y + p₁) + p₀` with `r = p.divX.divX`. Row `a` of `y` is
   -- divisible by `X (c a)`, so `p₀` is, and every variable occurs in `α`.
   have hp_split : p = Polynomial.X * (p.divX.divX * Polynomial.X + Polynomial.C (p.divX.coeff 0)) +
