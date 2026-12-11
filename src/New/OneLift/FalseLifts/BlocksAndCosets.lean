@@ -124,16 +124,14 @@ lower triangular with first block `1 + v λ`, where `λ = l ∘ ι` and `inclMat
 lemma transpose_rowShear_mul_inclMatrix [DecidableEq r] (v : r → R) {l : n → R}
     (hl : ∀ a : n, a ∉ Set.range ι → l a = 0) :
     (rowShear ι v l)ᵀ * inclMatrix R ι = inclMatrix R ι * (1 + vecMulVec v (l ∘ ι))ᵀ := by
-  have h_col : (inclMatrix R ι *ᵥ v) ᵥ* inclMatrix R ι = v := by
-    rw [inclMatrix_mulVec_vecMul, submatrix_inclMatrix, vecMul_one]
   have h_row : inclMatrix R ι *ᵥ (l ∘ ι) = l := by
     ext a
     obtain ⟨b, rfl⟩ | ha : a ∈ Set.range ι ∨ a ∉ Set.range ι := Classical.em _
     · simp [inclMatrix_mulVec_apply_embedding]
     · rw [inclMatrix_mulVec_apply_of_notMem_range ι _ ha, hl a ha]
-  calc
-    _ = inclMatrix R ι + vecMulVec l v := by simp [rowShear, Matrix.add_mul, vecMulVec_mul, h_col]
-    _ = _ := by simp [Matrix.mul_add, mul_vecMulVec, h_row]
+  have h_col : (inclMatrix R ι *ᵥ v) ∘ ι = v := funext (inclMatrix_mulVec_apply_embedding ι v)
+  simpa [rowShear, h_row, h_col] using
+    rowShear_mul_inclMatrix ι (l ∘ ι) (inclMatrix R ι *ᵥ v)
 
 /-- The determinant of `rowShear ι v l` is that of its first block `1 + v λ`, where `λ = l ∘ ι`. -/
 lemma det_rowShear [DecidableEq r] (v : r → R) (l : n → R) :

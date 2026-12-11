@@ -95,16 +95,14 @@ variable {χ : MulChar F ℂ} {s : Matrix b n F} {Ψ : Matrix n b F → ℂ}
 a unit of `O` if and only if `x * t` is one. -/
 lemma invOnUnits_eq_mul_of_unit {t x : F} (h : IsIntegralUnit t) :
     invOnUnits χ x = χ t * invOnUnits χ (x * t) := by
-  obtain ⟨ht, c, hc, hct⟩ := h
-  have h_iff : IsIntegralUnit (x * t) ↔ IsIntegralUnit x := by
-    -- If `w` inverts `x * t`, then `w * t` inverts `x`; if `w` inverts `x`, then `w * c` inverts
-    -- `x * t`.
-    refine ⟨fun ⟨hxt, w, hw, hwx⟩ ↦ ⟨?_, w * t, mul_mem hw ht, by grind⟩,
-      fun ⟨hx, w, hw, hwx⟩ ↦ ⟨mul_mem hx ht, w * c, mul_mem hw hc, by grind⟩⟩
-    have hx_eq : x * t * c = x := by grind
-    simpa [hx_eq] using mul_mem hxt hc
-  have hχt : χ t ≠ 0 := ((IsUnit.of_mul_eq_one_right c hct).map χ).ne_zero
-  by_cases hx : IsIntegralUnit x <;> simp [invOnUnits, h_iff, hx, hχt]
+  obtain ⟨c, hc, hct⟩ := h.2
+  by_cases hx : x ∈ O
+  · have hχt : χ t ≠ 0 := ((IsUnit.of_mul_eq_one_right c hct).map χ).ne_zero
+    rw [invOnUnits_mul hx h.1, mul_left_comm]
+    simp only [invOnUnits, ite_eq_left h, mul_inv_cancel₀ hχt, mul_one]
+  · have hxt : x * t ∉ O := fun hxt ↦
+      hx (by simpa [mul_assoc, mul_comm t c, hct] using mul_mem hxt hc)
+    simp [invOnUnits, hx, hxt]
 
 omit [DecidableEq n] in
 /-- If the standard datum of an integral `s` does not vanish at `y`, then `y` is integral and
@@ -348,9 +346,7 @@ lemma stdColDatum_one_mul_mul {m : Type} [Fintype m] [DecidableEq m] {G P : Matr
   have h_det : (G * T * R).det = (R * G).det * T.det := by
     rw [← det_comm' hRP hPR, ← Matrix.mul_assoc, det_mul]
   have h_int : IsIntMatrix O (G * T * R) ↔ IsIntMatrix O T := by
-    rw [Matrix.mul_assoc, hG.isIntMatrix_mul_iff]
-    refine ⟨fun hT ↦ ?_, fun hT ↦ hT.mul hR⟩
-    simpa [Matrix.mul_assoc, hRP] using hT.mul hP
+    rw [Matrix.mul_assoc, hG.isIntMatrix_mul_iff, hR.mul_right_iff hP hRP]
   -- `invOnUnits χ` is multiplicative on `O`.
   simp only [stdColDatum, h_int, Matrix.one_mul, h_det]
   grind [invOnUnits_mul, IsIntMatrix.det_mem, IsIntMatrix.mul]

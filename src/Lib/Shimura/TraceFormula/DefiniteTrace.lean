@@ -629,10 +629,8 @@ lemma finite_support_countTerm_definite (a : heckeAlgebra n ℂ 𝔑)
   have h_fibre (j : DefiniteClass n 𝔑) :
       {y : GL n E | heckeCosetFn a (j.frame⁻¹ * toFinGL y * j.frame) ≠ 0}.Finite := by
     refine (heckeCosetFn a).hasFiniteSupport.preimage fun y _ z _ hyz ↦ ?_
-    have h_coset : j.coset y = j.coset z := QuotientGroup.eq.mpr <| by
-      have h_mem := QuotientGroup.eq.mp hyz
-      rwa [mul_inv_rev, mul_inv_rev, inv_inv, mul_assoc, mul_assoc (toFinGL y)⁻¹,
-        mul_assoc j.frame⁻¹, mul_inv_cancel_left, ← mul_assoc, ← mul_inv_rev] at h_mem
+    rw [mul_assoc, mul_assoc] at hyz
+    have h_coset : j.coset y = j.coset z := MulAction.injective j.frame⁻¹ hyz
     exact (eq_and_eq_of_coset_eq hN h_coset).right
   have h_triples : (orbit ⁻¹' (countTerm False a w).support).Finite := by
     refine (finite_iUnion fun j ↦ ((h_fibre j).prod finite_univ).image (Prod.mk j)).subset ?_

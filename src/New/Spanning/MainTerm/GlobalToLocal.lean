@@ -151,7 +151,7 @@ lemma mul_star_dotProduct_eq_last_frameProducts {σ : S.G E} (hσ : σ ∈ floor
   -- Then `t = -N a` and `-N = h(σ z, σ z) = ω̄ · ω - N a ā`.
   let a : E := σ.val.val 𝔰.z 𝔰.z
   have h_last : S.frameProducts σ 𝔰.top 𝔰.top = -(S.N * a) := by
-    simp [a, frameGram, middleGram, splitGram, Matrix.mul_apply]
+    simpa [a] using frameProducts_top_apply σ 𝔰.top
   have h_norm := lastColumn_norm_of_mem_floorGroup (N := (S.N : E)) hσ
   rw [h_last, star_neg, star_mul', star_natCast]
   linear_combination S.N * h_norm

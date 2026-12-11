@@ -156,14 +156,16 @@ lemma _root_.New.IsAppellHumbert.sizeAt_thetaShift (hB : IsAppellHumbert B χ)
     B.sizeAt v (B.thetaShift w f) x = B.sizeAt v f (x + w) := by
   simp [sizeAt, hB.thetaShift_thetaShift, hB.valuation_exp_riemannForm]
 
+/-- The local and bundled sizes use the same exponential factor at a torsion point. -/
+private lemma sizeAt_eq_thetaSize (g : V → ℂ) :
+    B.sizeAt v g = TauCeti.AppellHumbertData.thetaSize L v B g := by
+  ext x
+  simp [sizeAt, thetaShift_apply, TauCeti.AppellHumbertData.thetaSize_apply]
+
 /-- The two size predicates measure the same theta functions on the torsion points of `V/L`.
 The local multiplier is a function on `V`, while the bundled semicharacter is defined on `L`. -/
 private lemma mem_sizes_iff_mem_thetaSizes :
     φ ∈ B.sizes v ↔ φ ∈ TauCeti.AppellHumbertData.thetaSizes L v B := by
-  have size_eq (g : V → ℂ) :
-      B.sizeAt v g = TauCeti.AppellHumbertData.thetaSize L v B g := by
-    ext x
-    simp [sizeAt, thetaShift_apply, TauCeti.AppellHumbertData.thetaSize_apply]
   rw [TauCeti.AppellHumbertData.mem_thetaSizes_iff]
   constructor
   · intro h
@@ -178,7 +180,7 @@ private lemma mem_sizes_iff_mem_thetaSizes :
             rw [Pi.pow_apply, Pi.one_apply]
             exact Subtype.ext (by rw [Circle.coe_pow, Circle.coe_one]; exact hχ l l.property)⟩ }
     exact ⟨D, rfl, hD, g, h_ample.isAppellHumbert.mem_thetaSpace_toAppellHumbertData.mpr hg,
-      size_eq g⟩
+      sizeAt_eq_thetaSize g⟩
   · rintro ⟨D, rfl, hD, g, hg, rfl⟩
     -- The translation law only evaluates the multiplier at lattice points.
     let χ : V → ℂ := Function.extend (Subtype.val : L → V) (fun l ↦ ↑(D.semichar l)) 1
@@ -204,7 +206,7 @@ private lemma mem_sizes_iff_mem_thetaSizes :
           obtain ⟨n, hn, hn_pow⟩ := hD.exists_semichar_pow_eq_one
           exact ⟨n, hn, fun l hl ↦ by
             rw [hχ ⟨l, hl⟩, ← Circle.coe_pow, hn_pow, Circle.coe_one]⟩ }
-    rw [← size_eq]
+    rw [← sizeAt_eq_thetaSize]
     obtain ⟨hg_diff, hg_translate⟩ := D.mem_thetaSpace_iff.mp hg
     refine .of_mem_thetaSpace h_ample ⟨hg_diff, fun l hl z ↦ ?_⟩
     simpa [TauCeti.AppellHumbertData.factor_def, hχ ⟨l, hl⟩] using hg_translate ⟨l, hl⟩ z
@@ -367,11 +369,15 @@ lemma IsAmpleType.nsmul (h_ample : IsAmpleType B χ) (hn : n ≠ 0) : IsAmpleTyp
 /-- The sup norm `B.thetaNorm v f` of a nonzero theta function `f` of type `(B, χ)` is positive. -/
 lemma IsAmpleType.thetaNorm_pos (h_ample : IsAmpleType B χ) (hf : f ∈ B.thetaSpace χ)
     (h_ne : f ≠ 0) : 0 < B.thetaNorm v f := by
-  -- `f` is nonzero at some torsion point, and there its size is positive.
-  have h_not_zero : ¬∀ x : torsionPoints L, f x = 0 :=
-    mt (eq_zero_of_torsionPoints hf.1.continuous) h_ne
-  simpa [sizeAt, thetaShift, lt_ciSup_iff (bddAbove_of_mem_sizes ⟨h_ample, hf⟩), v.pos_iff]
-    using h_not_zero
+  -- Ample theta functions have bounded sizes, so the finite supremum agrees with Tau Ceti's
+  -- extended supremum after coercion.
+  have h_bdd : BddAbove (range (B.sizeAt v f)) := bddAbove_of_mem_sizes ⟨h_ample, hf⟩
+  have h_norm : (B.thetaNorm v f : ENNReal) = TauCeti.AppellHumbertData.thetaNorm L v B f := by
+    rw [LatticeForm.thetaNorm, ENNReal.coe_iSup h_bdd, sizeAt_eq_thetaSize,
+      ← TauCeti.AppellHumbertData.thetaNorm_def]
+  apply ENNReal.coe_pos.mp
+  rw [h_norm]
+  exact TauCeti.AppellHumbertData.thetaNorm_pos hf.1.continuous h_ne
 
 /-- Given an Appell–Humbert datum `(B, χ)` with positive Riemann form on a full-rank lattice `L`,
 theta functions `f` of Appell–Humbert type `(B', ζ)` and `g` of type `(B + -B', χ * ζ⁻¹)`, and a

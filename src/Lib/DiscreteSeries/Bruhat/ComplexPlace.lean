@@ -178,10 +178,11 @@ lemma lintegral_sphereDensity_affine {k : ℕ} (hk : 1 < k) (a : ℝ) (F : ℝ �
   let G (r : ℝ) := ENNReal.ofReal (sphereDensity k r⁺) * F r
   have scale : ENNReal.ofReal |((2 : ℝ) ^ Module.finrank ℝ ℝ)⁻¹| = 2⁻¹ := by
     simp [ENNReal.ofReal_inv_of_pos two_pos]
-  change _ = ∫⁻ t : ℝ, (fun s : ℝ ↦ G (s + a)) ((2 : ℝ) • t)
-  rw [Measure.lintegral_comp_smul volume (fun s : ℝ ↦ G (s + a)) two_ne_zero,
-    lintegral_add_right_eq_self, scale,
-    ← lintegral_const_mul' _ _ (by simp), ← lintegral_indicator measurableSet_Ioi]
+  have h_affine : (∫⁻ t : ℝ, G (2 * t + a)) = 2⁻¹ * ∫⁻ r : ℝ, G r := by
+    simpa only [preimage_univ, Measure.restrict_univ, scale, smul_eq_mul, add_comm a] using
+      Measure.setLIntegral_comp_add_smul volume G a (r := 2) two_ne_zero (univ : Set ℝ)
+  change _ = ∫⁻ t : ℝ, G (2 * t + a)
+  rw [h_affine, ← lintegral_const_mul' _ _ (by simp), ← lintegral_indicator measurableSet_Ioi]
   refine lintegral_congr fun r ↦ ?_
   by_cases hr : 0 < r
   · rw [indicator_of_mem (mem_Ioi.2 hr)]

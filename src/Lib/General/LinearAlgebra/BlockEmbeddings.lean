@@ -1,5 +1,6 @@
 module
 
+import Mathlib.Algebra.BigOperators.Intervals
 import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Card
 import Mathlib.RingTheory.PicardGroup
 public import TauCeti.LinearAlgebra.Matrix.GeneralLinearGroup.Elementary
@@ -341,8 +342,15 @@ lemma cast_index_stabilizer_inclMatrix (u : r ↪ n) :
       ((q ^ N - q ^ i : ℕ) : ℂ) = q ^ N * (1 - (q : ℂ)⁻¹ ^ (N - i)) :=
     cast_pow_sub_pow_eq hq_pos ((Finset.mem_range.1 hi).le.trans h_le)
   have h_reindex : ∏ i ∈ Finset.range M, (1 - (q : ℂ)⁻¹ ^ (N - i)) =
-      ∏ i ∈ Finset.Icc (N - M + 1) N, (1 - (q : ℂ)⁻¹ ^ i) :=
-    Finset.prod_nbij' (N - ·) (N - ·) (by grind) (by grind) (by grind) (by grind) fun _ _ ↦ rfl
+      ∏ i ∈ Finset.Icc (N - M + 1) N, (1 - (q : ℂ)⁻¹ ^ i) := by
+    -- Reflect the range of column indices about `N`.
+    have h_lower : N + 1 - M = N - M + 1 := by omega
+    have h_interval : Finset.Ico (N - M + 1) (N + 1) = Finset.Icc (N - M + 1) N := by
+      ext i
+      simp only [Finset.mem_Ico, Finset.mem_Icc, Nat.lt_succ_iff]
+    simpa only [Nat.Ico_zero_eq_range, Nat.sub_zero, h_lower, h_interval] using
+      Finset.prod_Ico_reflect (fun i : ℕ ↦ 1 - (q : ℂ)⁻¹ ^ i) 0 (m := M) (n := N)
+        (Nat.le_succ_of_le h_le)
   rw [Nat.cast_prod, Finset.prod_congr rfl h_factor, Finset.prod_mul_distrib, Finset.prod_const,
     Finset.card_range, pow_mul, h_reindex]
 
