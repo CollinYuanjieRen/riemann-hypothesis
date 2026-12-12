@@ -449,43 +449,52 @@ complex matrix 2J(1−2(g+1)⁻¹). -/
 def cayleyChartInv (g : U J) : Matrix n n ℝ :=
   skewCoords ((2 : ℂ) • (J * (1 - (2 : ℂ) • ((g : Matrix n n ℂ) + 1)⁻¹)))
 
-/-- The Cayley chart is injective on its domain, the real matrices y with
-det (`New.cayleyDenom` J y) ≠ 0. -/
-theorem cayleyChart_injOn :
-    {y : Matrix n n ℝ | (cayleyDenom J y).det ≠ 0}.InjOn (cayleyChart J) := by
-  -- `cayleyChartInv` is a left inverse: for `g = 2 D⁻¹ - 1` one has `2 (g + 1)⁻¹ = D`.
-  refine LeftInvOn.injOn (f₁' := cayleyChartInv) fun y (hy : (cayleyDenom J y).det ≠ 0) ↦ ?_
+omit [IsHermitianInvolution J] in
+private theorem skewCoordEquiv_symm_mem_cayleyChartSource :
+    skewCoordEquiv.symm y ∈ unitaryGroupOf.cayleyChartSource J ↔ (cayleyDenom J y).det ≠ 0 :=
+  unitaryGroupOf.mem_cayleyChartSource_iff_det_ne_zero
+
+/-- In regular real coordinates the two unitary-valued charts give the same group element. -/
+private theorem cayleyChartUnitary_eq_cayleyChart (hy : (cayleyDenom J y).det ≠ 0) :
+    unitaryGroupOf.cayleyChartUnitary J (skewCoordEquiv.symm y) = cayleyChart J y := by
+  apply unitaryGroupOf.ext
+  rw [unitaryGroupOf.coe_cayleyChartUnitary isHermitian
+    (skewCoordEquiv_symm_mem_cayleyChartSource.mpr hy)]
+  exact matrixChart_eq J y (by simpa [isUnit_iff_isUnit_det] using hy)
+
+/-- For g = 2D⁻¹ − 1 in the regular chart, the identity 2(g + 1)⁻¹ = D recovers the coordinates. -/
+private theorem cayleyChartInv_cayleyChart (hy : (cayleyDenom J y).det ≠ 0) :
+    cayleyChartInv (cayleyChart J y) = y := by
   have h_inv : (2 : ℂ) • ((cayleyChart J y : Matrix n n ℂ) + 1)⁻¹ = cayleyDenom J y := by
     rw [val_cayleyChart_coe, ← cayleyDenom]
     simp [inv_smul, hy]
   simp [cayleyChartInv, h_inv, cayleyDenom, smul_smul, det_ne_zero]
 
+/-- The Cayley chart is injective on its domain, the real matrices y with
+det (`New.cayleyDenom` J y) ≠ 0. -/
+theorem cayleyChart_injOn :
+    {y : Matrix n n ℝ | (cayleyDenom J y).det ≠ 0}.InjOn (cayleyChart J) :=
+  LeftInvOn.injOn fun _ hy ↦ cayleyChartInv_cayleyChart hy
+
 /-- If g ∈ U(J) and g + 1 is invertible, then `New.cayleyChartInv` g lies in the domain of the
 Cayley chart and the chart sends it to g. -/
 theorem cayleyChart_cayleyChartInv (g : U J) (h_unit : IsUnit ((g : Matrix n n ℂ) + 1)) :
     (cayleyDenom J (cayleyChartInv g)).det ≠ 0 ∧ cayleyChart J (cayleyChartInv g) = g := by
-  -- With `N = (g + 1)⁻¹`, the Cayley coordinate identifies `J (1 - 2 N)` as skew-Hermitian.
-  -- The denominator is therefore `2 N`, whose inverse is `(g + 1) / 2`.
-  set N : Matrix n n ℂ := ((g : Matrix n n ℂ) + 1)⁻¹
-  have h_det := ((isUnit_iff_isUnit_det _).1 h_unit).ne_zero
-  let X := TauCeti.cayleyCoord 1 (g : Matrix n n ℂ)
-  have hX : X = (2 : ℂ) • N - 1 := by
-    simpa only [X, N, add_comm (1 : Matrix n n ℂ), mul_one,
-      ← Matrix.nonsing_inv_eq_ringInverse, two_smul, two_mul] using
-      eq_sub_of_add_eq' (TauCeti.one_add_cayleyCoord (j := 1)
-        (J := (g : Matrix n n ℂ)) (by rwa [add_comm]))
-  have h_adj : (J * X)ᴴ = -(J * X) := by
-    simpa [X, Matrix.star_eq_conjTranspose, conjTranspose_mul, isHermitian.eq] using
-      eq_neg_of_add_eq_zero_left (Matrix.star_cayleyCoord_one_mul_add_mul_cayleyCoord_one
-        (mem_unitaryGroupOf_iff.1 g.property))
-  have h_skew : ((2 : ℂ) • (J * (1 - (2 : ℂ) • N)))ᴴ = -((2 : ℂ) • (J * (1 - (2 : ℂ) • N))) := by
-    rw [show 1 - (2 : ℂ) • N = -X by rw [hX, neg_sub]]
-    simp [h_adj]
-  have h_denom : cayleyDenom J (cayleyChartInv g) = (2 : ℂ) • N := by
-    simp [cayleyDenom, cayleyChartInv, skewOfReal_skewCoords h_skew, smul_smul, det_ne_zero, N]
-  refine ⟨by simp [h_denom, N, h_det], Subtype.ext <| Units.ext ?_⟩
-  rw [val_cayleyChart_coe, ← cayleyDenom, h_denom]
-  simp [N, inv_smul, h_det]
+  have hg : IsUnit (1 + (g : Matrix n n ℂ)) := by rwa [add_comm]
+  -- Surjectivity gives regular coordinates for g. The left inverse then identifies them.
+  let E := unitaryGroupOf.cayleyChartEquiv (A := J) isHermitian IsHermitianInvolution.isUnit
+  obtain ⟨S, hEg⟩ := E.surjective ⟨g, hg⟩
+  let y := skewCoordEquiv S.val
+  have hy : (cayleyDenom J y).det ≠ 0 :=
+    skewCoordEquiv_symm_mem_cayleyChartSource.mp (by simp [y])
+  have hchart : cayleyChart J y = g := calc
+    _ = unitaryGroupOf.cayleyChartUnitary J S.val := by
+      simpa only [y, LinearEquiv.symm_apply_apply] using (cayleyChartUnitary_eq_cayleyChart hy).symm
+    _ = (E S).val := unitaryGroupOf.cayleyChartUnitary_eq_cayleyChartEquiv
+      isHermitian IsHermitianInvolution.isUnit S.property
+    _ = g := congrArg Subtype.val hEg
+  rw [← hchart, cayleyChartInv_cayleyChart hy]
+  exact ⟨hy, rfl⟩
 
 /-- The Cayley chart, restricted to its domain det (`New.cayleyDenom` J y) ≠ 0, is a measurable
 embedding into U(J). -/
@@ -773,8 +782,6 @@ private theorem haarU_eq_smul_cayleyMeasure (J : Matrix n n ℂ) [IsHermitianInv
   have he : MeasurableEmbedding e := e.toContinuousLinearEquiv.toHomeomorph.measurableEmbedding
   have hnorm : ‖J.det‖ = 1 :=
     CStarRing.norm_of_mem_unitary (Matrix.det_of_mem_unitary IsHermitianInvolution.mem_unitary)
-  have hreg (y : Matrix n n ℝ) : e y ∈ unitaryGroupOf.cayleyChartSource J ↔
-      (cayleyDenom J y).det ≠ 0 := unitaryGroupOf.mem_cayleyChartSource_iff_det_ne_zero
   have hd (y : Matrix n n ℝ) : unitaryGroupOf.cayleyDensity J (e y) =
       ENNReal.ofReal (cayleyDensity J y) := by
     rw [unitaryGroupOf.cayleyDensity_def]
@@ -789,15 +796,11 @@ private theorem haarU_eq_smul_cayleyMeasure (J : Matrix n n ℂ) [IsHermitianInv
     ← lintegral_indicator measurableSet_det_cayleyDenom_ne_zero]
   refine lintegral_congr fun y ↦ ?_
   by_cases hy : (cayleyDenom J y).det ≠ 0
-  · have hS := (hreg y).2 hy
-    have hchart : unitaryGroupOf.cayleyChartUnitary J (e y) = cayleyChart J y := by
-      apply Subtype.ext
-      apply Units.ext
-      rw [unitaryGroupOf.coe_cayleyChartUnitary isHermitian hS]
-      exact matrixChart_eq J y (by simpa [isUnit_iff_isUnit_det] using hy)
-    rw [Set.indicator_of_mem hy, hchart, hd, ENNReal.ofReal_div_of_pos (volU_pos _)]
+  · rw [Set.indicator_of_mem hy, cayleyChartUnitary_eq_cayleyChart hy, hd,
+      ENNReal.ofReal_div_of_pos (volU_pos _)]
     simp [div_eq_mul_inv, mul_left_comm, mul_assoc]
-  · have hS := mt (hreg y).1 hy
+  · have hS : e y ∉ unitaryGroupOf.cayleyChartSource J :=
+      mt skewCoordEquiv_symm_mem_cayleyChartSource.mp hy
     rw [Set.indicator_of_notMem hy, unitaryGroupOf.cayleyDensity_of_notMem hS]
     simp
 
