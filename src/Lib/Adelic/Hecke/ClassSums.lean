@@ -211,7 +211,7 @@ lemma HasFiniteType.of_le [H : HasFiniteType Γ K] [IsTopologicalGroup G] (h_le 
     exact .of_injective _ (Subgroup.inclusion_injective h_aut)
 
 /-- If every stabiliser is trivial, each double coset has weight one in the class sum. -/
-private lemma classSum_eq_sum_of_free [HasFiniteType Γ K]
+lemma classSum_eq_sum_of_free [HasFiniteType Γ K]
     (h_free : ∀ g : G, classAut Γ K g = ⊥) :
     classSum Γ K f = ∑ q : DoubleCosets Γ K, f q.out := by
   simp [classSum, finsum_eq_sum_of_fintype, h_free]
