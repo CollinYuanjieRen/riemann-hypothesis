@@ -61,15 +61,16 @@ open Matrix Floors NumberField Set
 variable {E : Type} [Field E] [CMType E] {𝔰 : Shape} {S : Filling E 𝔰}
 
 /-- Eichler maps are isometries. Let `J` be hermitian, let the columns of `x` be isotropic and
-orthogonal to each other and to those of `u`, let `s` be skew-hermitian, and let `g = star g` and
+orthogonal to each other and to those of `u`, let `s` be skew-hermitian, and suppose
 `τ + star τ = g`. Then `1 + g (x uᴴ J - (u + x (τ uᴴ J u - s)) xᴴ J)` preserves `J`. -/
 lemma conjTranspose_eichler_mul_mul {n m : Type} [Fintype n] [DecidableEq n] [Fintype m]
     {J : Matrix n n E} (hJ : Jᴴ = J) {x u : Matrix n m E} {s : Matrix m m E} {g τ : E}
-    (hxu : xᴴ * J * u = 0) (hxx : xᴴ * J * x = 0) (h_skew : sᴴ = -s) (hg : star g = g)
+    (hxu : xᴴ * J * u = 0) (hxx : xᴴ * J * x = 0) (h_skew : sᴴ = -s)
     (hτ : τ + star τ = g) :
     (1 + g • (x * (uᴴ * J) - (u + x * (τ • (uᴴ * J * u) - s)) * (xᴴ * J)))ᴴ * J *
       (1 + g • (x * (uᴴ * J) - (u + x * (τ • (uᴴ * J * u) - s)) * (xᴴ * J))) = J := by
   -- Expand: the products through `xᴴ J u`, `xᴴ J x`, `uᴴ J x` vanish, and the rest cancels.
+  have hg : star g = g := by rw [← hτ, star_add, star_star, add_comm]
   have hux : uᴴ * J * x = 0 := orthogonal_symm hJ hxu
   have h_zero (v : Matrix m n E) : xᴴ * (J * (u * v)) = 0 ∧ xᴴ * (J * (x * v)) = 0 ∧
       uᴴ * (J * (x * v)) = 0 := by
@@ -175,12 +176,10 @@ lemma exists_mem_classUnipotent_eq_one_add_smul [HasEnoughRootsOfUnity E 5040] (
   let A : Matrix 𝔰.BesselIndex 𝔰.BesselIndex E :=
     x * (uᴴ * S.ratGram) - (u + x * ((S.M * τ₀ : E) • (uᴴ * S.ratGram * u) - s)) * (xᴴ * S.ratGram)
   have h_unitary : (1 + (S.M : E) • A)ᴴ * S.ratGram * (1 + (S.M : E) • A) = S.ratGram := by
-    have h_star : star (S.M : E) = S.M := star_natCast _
     have h_trace : (S.M * τ₀ : E) + star (S.M * τ₀ : E) = S.M := by
       simp [← coe_star_ringOfIntegers, eq_sub_of_add_eq' hτ₀]
       ring
-    exact conjTranspose_eichler_mul_mul IsHermitianUnit.conjTranspose_eq hxu hxx h_skew h_star
-      h_trace
+    exact conjTranspose_eichler_mul_mul IsHermitianUnit.conjTranspose_eq hxu hxx h_skew h_trace
   let γ : S.G E := U.of IsHermitianUnit.isUnit _ h_unitary
   have hγ : γ ∈ S.classUnipotent c := by
     -- `γ` is unitriangular, and it has level `S.M` since `(S.M)⁻¹ (γ - 1) = A` is integral in the
