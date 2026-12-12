@@ -367,8 +367,7 @@ lemma exists_frameMatrix_classUnipotent_eq_mul (c : S.Classes) (u : S.classUnipo
     (mem_unitaryLevel_def.1 (S.principalLevel_eq_unitaryLevel.le hu_level)).2
   have h_entry : (S.translateByClassReps c c u).val.val (.inl a) (𝔰.besselFrame b) =
       algebraMap E (𝔸f E) (frameMatrix u.val a.castSucc b) := by
-    simpa [classCoord_eq_fromBlocks, frameMatrix, Matrix.mul_apply, Matrix.one_apply] using
-      congrFun₂ (frameImage_translateByClassReps (c := c) (c' := c) (γ := u)) (.inl a) b
+    simpa [frameMatrix] using translateByClassReps_inl_besselFrame (c := c) (c' := c) (γ := u) a b
   have h_ne : (Sum.inl a : 𝔰.BesselIndex) ≠ 𝔰.besselFrame b := by
     rw [← besselFrame_castSucc]
     exact besselFrame_injective.ne hab.ne
