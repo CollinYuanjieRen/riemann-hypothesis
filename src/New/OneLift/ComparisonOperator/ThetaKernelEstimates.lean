@@ -559,7 +559,7 @@ with Fock vector `v` (`hv`), and let `γ γ' : InfinitePlace E → ℤ`, `u : GI
 `‖σ‖ ^ (dim + 2 * q) * (fockInner v v).re * (4 * (d + dim + q)) ^ q *`
 `∑' y : L, (len y)⁻¹ ^ (2 * q)`, where `dim = Fintype.card (InfinitePlace E × n' × n)` and
 `σ = pairHomInf (u, u')`. -/
-private lemma norm_mean_theta_sub_fockInner_le [Nonempty n] [Nonempty n'] {𝔪 : Modulus E}
+private lemma norm_mean_theta_sub_fockInner_le {𝔪 : Modulus E}
     (p : G E (homSigns s s')) {c : E}
     (hc : ∀ z : Ô E, 𝔪.reduction z = 0 → (c : 𝔸f E) * (α.val * z.val) ∈ Ô E) {m : ℝ}
     (hm_pos : 0 < m) {q : ℕ}
