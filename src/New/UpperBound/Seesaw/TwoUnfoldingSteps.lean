@@ -10,14 +10,21 @@ import Lib.General.Measure.IntegralOperators
 /-!
 # Two unfolding steps and the double lift of the finite evaluation
 
-Helper lemmas for `New.UpperBound.Seesaw.UnfoldingStages`:
+A double theta integral over two definite unitary groups is a coefficient of the composite of two
+lifts, and two unfolding steps give the double lift of the finite evaluation. Helper lemmas for
+`New.UpperBound.Seesaw.UnfoldingStages`:
+
 * `New.Seesaw.integral_theta_tripleWeil_eq_lift_comp`: expressing the triple-Weil theta integral as
   a composite lift.
 * `New.Seesaw.DoubleLiftData.constTerm_mul_constTerm_eq_inv_mul_zeroTerm` and
   `New.Seesaw.DoubleLiftData.zeroTerm_stackedStringMap_planes`: reducing two constant-term steps to
   zero terms along stacked string maps.
-* `New.Seesaw.DoubleLiftData.exists_integral_constTermAtStringMap_mul_eq`: the two-step unfolding
-  identity expressing the integral over `besselMeasure` and `quotMeasure`.
+* `New.Seesaw.DoubleLiftData.exists_integral_constTermAtStringMap_mul_eq`: take the product of two
+  constant terms. Integrate it over the Bessel subgroup `New.Grading.besselGroup` of `Y'`, and over
+  that of `Y` against an equivariant function `W`. The result is an integral over the unitary group
+  of `X`. Its integrand is `W` times a constant times a theta integral over the unitary group of
+  `X'`. The theta integral is of the datum translated by `New.Seesaw.stackedStringMap` and cut down
+  along `New.Seesaw.DoubleLiftData.splitting`.
 -/
 
 @[expose] public section
