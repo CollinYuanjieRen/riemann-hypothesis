@@ -78,18 +78,6 @@ lemma mem_centeredBlock {e y : ℤ} {d : ℕ} :
     Finset.mem_range, Function.comp_apply]
   exact exists_congr fun b ↦ and_congr_right fun _ ↦ by omega
 
-/-- An integer `y` is an entry of the doubled block `e + [d]` of length `d` and centre `e` if and
-only if its distance from `2 * e` is less than `d` and `y + d` is odd. -/
-lemma mem_centeredBlock_iff_abs_lt_and_odd {e y : ℤ} {d : ℕ} :
-    y ∈ centeredBlock e d ↔ |y - 2 * e| < d ∧ Odd (y + d) := by
-  simp only [centeredBlock_def, mem_image, mem_doubledBlock, Int.even_iff, Int.odd_iff]
-  constructor
-  · rintro ⟨x, ⟨hx, _⟩, rfl⟩
-    rw [add_sub_cancel_left]
-    exact ⟨hx, by omega⟩
-  · rintro ⟨hy, _⟩
-    exact ⟨y - 2 * e, ⟨hy, by omega⟩, by omega⟩
-
 section BlockRule
 variable {n n' : Type} [Fintype n'] {s : n → ℤˣ} {t : n' → ℤˣ}
   {γ γ' : ℤ} {l : HCParam s} {l' : HCParam t}
@@ -157,13 +145,9 @@ lemma isBlockRule_iff_tauCeti :
 /-- The block rule is symmetric: for spaces S, T of ranks n, n' with signs s, t, parameters l = 2λ,
 l' = 2λ', and γ = wt χ_S + n/2, γ' = wt χ_T + n'/2, if `IsBlockRule γ γ' l l'` holds then so does
 `IsBlockRule γ' γ l' l`, with the roles of the two spaces exchanged. -/
-theorem IsBlockRule.symm (h : IsBlockRule γ γ' l l') : IsBlockRule γ' γ l' l where
-  hasGap_left := by simpa [add_comm] using h.hasGap_right
-  hasGap_right := by simpa [add_comm] using h.hasGap_left
-  entries_of_le := h.entries_of_ge
-  entries_of_ge := h.entries_of_le
-  sign_of_pos r c heq hr := (h.sign_of_pos c r heq.symm (hr.trans_eq heq)).symm
-  sign_of_neg r c heq hr := by rw [h.sign_of_neg c r heq.symm (heq.symm.trans_lt hr), neg_neg]
+theorem IsBlockRule.symm (h : IsBlockRule γ γ' l l') : IsBlockRule γ' γ l' l := by
+  apply isBlockRule_iff_tauCeti.2
+  simpa only [Nat.add_comm (card n) (card n')] using (isBlockRule_iff_tauCeti.1 h).symm
 
 /-- If n ≤ n' and λ', −λ match for the oscillator pair, then each column c is matched with a row r:
 the doubled shifted entries agree, and t_r s_c times them exceeds n'−n. -/
