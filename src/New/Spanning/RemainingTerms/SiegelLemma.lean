@@ -213,12 +213,8 @@ lemma det_gram_ne_zero {x : Matrix κ (Fin r) E} (hx : HasLeftInv x) : (xᴴ * x
   exact NumberField.IsCMField.det_transpose_map_complexConj_mul_ne_zero
     (Matrix.mulVec_injective_iff.1 hx.injective_mulVec)
 
-section
-
-variable [HasEnoughRootsOfUnity E 5040]
-
-/-- Let `E` be a CM field with a primitive 5040th root of unity. The generalised index of the Gram
-determinant of the adelic basis `finAdeleMatrix x * a.val` is positive when the columns of `x` are
+/-- The generalised index of the Gram determinant of the adelic basis
+`finAdeleMatrix x * a.val` is positive when the columns of `x` are
 independent and `a` is invertible. -/
 lemma genIndex_det_gram_finAdeleMatrix_mul_pos {x : Matrix κ (Fin r) E} (hx : HasLeftInv x)
     (a : GL (Fin r) (𝔸f E)) :
@@ -226,8 +222,8 @@ lemma genIndex_det_gram_finAdeleMatrix_mul_pos {x : Matrix κ (Fin r) E} (hx : H
   have h_unit : IsUnit (finAdeleMatrix (xᴴ * x)).det := by
     simpa only [RingHom.map_det, RingHom.mapMatrix_apply] using
       (det_gram_ne_zero hx).isUnit.map (algebraMap E (𝔸f E))
-  rw [gram_finAdeleMatrix_mul_self, genIndex_det_conj]
-  exact mul_pos (genIndex_pos h_unit.unit) (pow_pos (genIndex_pos a.det) 2)
+  rw [gram_finAdeleMatrix_mul_self, det_mul, det_mul, det_conjTranspose]
+  exact genIndex_pos ((a.det.isUnit.star.mul h_unit).mul a.det.isUnit).unit
 
 /-- The discriminant of the lattice of integral adelic points of a subspace is positive. -/
 lemma sublatticeDiscriminant_pos (hLH : L * H = 1) (V : Submodule E (σ → E)) :
@@ -235,8 +231,6 @@ lemma sublatticeDiscriminant_pos (hLH : L * H = 1) (V : Submodule E (σ → E)) 
   obtain ⟨y, a, hy, -, hm⟩ := exists_sublatticeBasis_eq_finAdeleMatrix_mul hLH V
   rw [sublatticeDiscriminant, hm]
   exact Real.sqrt_pos.2 (genIndex_det_gram_finAdeleMatrix_mul_pos hy a)
-
-end
 
 omit [IsCMField E] in
 /-- The index of `K ∩ M` in `M` (`0` if infinite), where `M` is the `Ô`-span of the columns of
