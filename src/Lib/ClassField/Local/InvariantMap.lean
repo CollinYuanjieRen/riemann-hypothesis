@@ -319,9 +319,7 @@ lemma _root_.New.Cohomology.resH2_classOfInvariant {r : QZ} :
   exact pairMapH2_classOfInvariant_of_ordRat_eq (L' := (of_finite V).isLocalGalois) _ (.id Ω) rfl
     (fun _ _ ↦ rfl) hπ hπ_V h_ram.residueCard_eq r
 
-/-- Restriction of `classOfInvariant Γ k A r` to `V` vanishes when `V.index • r = 0`, used in
-`resH2_ker_cyclicClass_eq_zero`, `classOfInvariant_bijective`, and
-`Cohomology.char_eq_zero_of_cyclicClass_eq_zero`. -/
+/-- Restriction of `classOfInvariant Γ k A r` to `V` vanishes when `V.index • r = 0`. -/
 lemma resH2_classOfInvariant_eq_zero {r : QZ} (h_kill : V.index • r = 0) :
     (unitsModule Γ).resH2 V (classOfInvariant Γ k A r) = 0 := by
   rw [resH2_classOfInvariant V, h_kill]
