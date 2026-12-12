@@ -96,8 +96,7 @@ factor i and zero elsewhere; a, b default to 0. -/
 abbrev piMatrixUnit (i : Fin m) (a b : Fin (d i) := 0) : PiMatrix k d :=
   Pi.single i (Matrix.single a b 1)
 
-/-- The diagonal matrix units `piMatrixUnit i a a` sum to the identity of `PiMatrix k d`, used in
-`jump_eq_zero_of_jump_eq_zero_of_trace_eq_one` and `exists_piMatrix_retract`. -/
+/-- The diagonal matrix units `piMatrixUnit i a a` sum to the identity of `PiMatrix k d`. -/
 lemma sum_piMatrixUnit : ∑ i : Fin m, ∑ a : Fin (d i), (piMatrixUnit i a a : PiMatrix k d) = 1 := by
   -- in the block `i` only the terms of index `i` are left, and they add up to the identity matrix
   funext i
