@@ -4,7 +4,7 @@ import Mathlib.Algebra.Order.Star.Int
 import Mathlib.Algebra.Order.Star.Real
 import TauCeti.Analysis.Real.Sqrt
 public import New.Spanning.RemainingTerms.Size
-public import New.Spanning.Unfolding.Climbing
+public import New.Spanning.Unfolding.FrameCommonVectors
 import Lib.Adelic.Unitary.CongruenceLevels
 import New.Spanning.RemainingTerms.Sum
 
