@@ -221,6 +221,7 @@ Everyone with a merged pull request in this repository, by number of merged pull
 - [qobilidop](https://github.com/qobilidop): [1 merged](https://github.com/leanprover-community/riemann-hypothesis/pulls?q=is%3Apr+is%3Amerged+author%3Aqobilidop)
 - [R-Peleg](https://github.com/R-Peleg): [1 merged](https://github.com/leanprover-community/riemann-hypothesis/pulls?q=is%3Apr+is%3Amerged+author%3AR-Peleg)
 - [RafaRpso](https://github.com/RafaRpso): [1 merged](https://github.com/leanprover-community/riemann-hypothesis/pulls?q=is%3Apr+is%3Amerged+author%3ARafaRpso)
+- [robindecheshire](https://github.com/robindecheshire): [1 merged](https://github.com/leanprover-community/riemann-hypothesis/pulls?q=is%3Apr+is%3Amerged+author%3Arobindecheshire)
 - [robss2020](https://github.com/robss2020): [1 merged](https://github.com/leanprover-community/riemann-hypothesis/pulls?q=is%3Apr+is%3Amerged+author%3Arobss2020)
 - [RodriguezCF](https://github.com/RodriguezCF): [1 merged](https://github.com/leanprover-community/riemann-hypothesis/pulls?q=is%3Apr+is%3Amerged+author%3ARodriguezCF)
 - [rorcores](https://github.com/rorcores): [1 merged](https://github.com/leanprover-community/riemann-hypothesis/pulls?q=is%3Apr+is%3Amerged+author%3Arorcores)
