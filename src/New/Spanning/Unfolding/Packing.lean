@@ -95,9 +95,8 @@ lemma IsBoxPartitionOfUnity.mem_frameBox {c : S.Classes}
       y v ∈ frameBox (S.frameBoxRadius * R) := by
   intro a
   have hb : 1 ≤ S.b := S.one_le_b
-  have hb_pos : 0 < S.b := zero_lt_one.trans_le hb
   have hR : 0 ≤ R :=
-    nonneg_of_mul_nonneg_right ((besselLength_nonneg (y v)).trans h_size) (pow_pos hb_pos _)
+    nonneg_of_mul_nonneg_right ((besselLength_nonneg (y v)).trans h_size) (pow_pos b_pos _)
   grw [hω.mem_frameBox_besselLength y v hy a, h_size, frameBoxRadius, ← mul_assoc, ← pow_add]
   -- Exponents of `b`: `27 + 6 n + 2 ≤ 37 n`.
   gcongr
@@ -320,12 +319,9 @@ private lemma norm_Φ_inl_besselFrame_sub_le {g : S.G E}
         (1 : S.G E).val (Sum.inl a) (𝔰.besselFrame b))‖ ≤
       S.N * (S.frameBoxRadius * R) * frameVectorDist g z v b := by
   have hb_one : 1 ≤ S.b := S.one_le_b
-  have hb_pos : 0 < S.b := zero_lt_one.trans_le hb_one
   have hR : 0 ≤ R :=
-    nonneg_of_mul_nonneg_right ((besselLength_nonneg (z v)).trans h_size) (pow_pos hb_pos _)
-  have h_radius_nonneg : 0 ≤ S.frameBoxRadius * R := by
-    rw [frameBoxRadius]
-    positivity
+    nonneg_of_mul_nonneg_right ((besselLength_nonneg (z v)).trans h_size) (pow_pos b_pos _)
+  have h_radius_nonneg : 0 ≤ S.frameBoxRadius * R := mul_nonneg (pow_pos b_pos _).le hR
   obtain ⟨w, hw, hw_norm⟩ : ∃ w ∈ besselU,
       ‖((w * z v : 𝔰.G₁) : Matrix 𝔰.BesselIndex 𝔰.BesselIndex ℂ)‖ ≤ S.b ^ (6 * 𝔰.n + 2) * R :=
     RealPlace.exists_norm_le_of_besselLength_le h_size
@@ -442,11 +438,7 @@ theorem encard_image_frameImage_le {c : S.Classes} {y : NumberField.InfinitePlac
   · simp
   have h_ratio := one_add_packing_ratio_le (S := S) hR
   extract_lets ρ at h_ratio
-  have hρ : 0 < ρ := by
-    have : 1 ≤ S.b := S.one_le_b
-    dsimp only [ρ]
-    rw [frameBoxRadius]
-    positivity
+  have hρ : 0 < ρ := mul_pos (pow_pos b_pos _) (zero_lt_one.trans_le hR)
   have hNρ : 0 < S.N * ρ := mul_pos (mod_cast S.N_prime.pos) hρ
   let frame (p : A) : Matrix 𝔰.BesselIndex (Fin (𝔰.ϱ + 1)) E :=
     frameImage (p.val : Matrix 𝔰.BesselIndex 𝔰.BesselIndex E)
