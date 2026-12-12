@@ -103,7 +103,8 @@ The heads of these files give an overview of a theory: `Lib/ClassField/Global/Ar
 **The seesaw identity**
 
 - `New/UpperBound/Seesaw/IntegralAsCosetSum` (280): Integrals over a quotient as finite sums over cosets with controlled multiplicity
-- `New/UpperBound/Seesaw/AdmissibleCombinations` (529): Graded lattices, integrality away from q and admissible combinations of translates
+- `New/UpperBound/Seesaw/AdmissibleCombinations` (465): Graded lattices, unimodular bases and admissible coefficients
+- `New/UpperBound/Seesaw/AdmissibleCalculus` (359): Integrality away from q and admissible combinations of translates
 - `New/UpperBound/Seesaw/StandardLines` (370): The standard lattice of a graded space, line by line
 - `New/UpperBound/Seesaw/GluedLevel` (88): Congruence levels inside the stabilizer of a glued lattice
 - `New/UpperBound/Seesaw/Sandwich` (163): Bounds for the lattices of points on graded spaces
@@ -427,7 +428,8 @@ The heads of these files give an overview of a theory: `Lib/ClassField/Global/Ar
 
 - `New/Congruences/Lifting/ExponentLattices` (725): Lattices with prescribed orders, depth steps and the depth lemma
 - `New/Congruences/Lifting/HodgeExpansion` (496): Exponents of lattice elements in a Hodge basis and the length of one step on a line
-- `New/Congruences/Lifting/CupProductBound` (830): Sides of a pairing, cokernel killers and the pairing lemma for cup products
+- `New/Congruences/Lifting/CupProductBound` (330): Sides of a pairing and the pairing lemma for cup products
+- `New/Congruences/Lifting/KisinCokernelBound` (534): Elements p^κ E^s killing the cokernel on Kisin modules
 - `New/Congruences/Lifting/SidePoints` (504): Jump windows, the gap condition and points of the sides of a Kummer chart
 - `New/Congruences/Lifting/TameCharts` (427): Tame Kummer charts and the power of p that kills cokernels of Kisin modules
 - `New/Congruences/Lifting/LongGap` (307): The long gap lemma for a side of a Kummer chart, by expansion in powers of E

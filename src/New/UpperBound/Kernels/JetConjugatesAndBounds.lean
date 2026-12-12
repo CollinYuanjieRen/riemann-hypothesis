@@ -3,7 +3,7 @@ module
 import Mathlib.Algebra.Ring.IsFormallyReal
 public import Lib.Weil.CompactLift.ThetaKernelDefs
 public import Lib.Weil.DualPair.GaloisLaw
-public import New.UpperBound.Seesaw.AdmissibleCombinations
+public import New.UpperBound.Seesaw.AdmissibleCalculus
 public import Lib.GLn.SchurModule.GramMatrix
 public import New.Reduction.Data.AdmissibleData
 import Lib.Adelic.Unitary.RationalPoints
