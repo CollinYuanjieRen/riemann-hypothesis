@@ -234,9 +234,7 @@ lemma quadratic_relation [CompactSpace 𝒪[F]] [IsSmoothRep ρ.ρ]
       rw [TauCeti.transvectionUnit_eq_transvection]
       exact hx r.val r.prop)
     (fun u hu ↦ by
-      rw [show TauCeti.diagGL (Pi.mulSingle a (-u⁻¹) * Pi.mulSingle b u) =
-          diagGL (Pi.mulSingle a (-u⁻¹) * Pi.mulSingle b u) from
-        Units.ext (by rw [TauCeti.diagGL_coe, coe_diagGL])]
+      rw [← diagGL_eq_tauCeti]
       exact hc u hu)
 
 end New
@@ -304,8 +302,7 @@ lemma exists_iwahoriHeckeHom_injective [CompactSpace 𝒪[F]] (hϖ : v ϖ.val = 
   have hx' := (injective_iff_map_eq_zero _).mp h_inj
     ⟨x.val, fun g ↦ by simpa using x.prop ⟨g.1, hI₁.symm ▸ g.2⟩⟩ <| Subtype.ext <| by
       simp only [Representation.coe_iwahoriUOperatorHom_apply, Representation.uOperator_apply,
-        ZeroMemClass.coe_zero, show TauCeti.diagGL t = diagGL t from Units.ext (by
-          rw [TauCeti.diagGL_coe, coe_diagGL])]
+        ZeroMemClass.coe_zero, ← diagGL_eq_tauCeti]
       rw [← compactMean_proIwahori_eq (ρ := ρ) hI₁]; exact congrArg Subtype.val hx
   exact Subtype.ext (show x.val = 0 from congrArg Subtype.val hx')
 
