@@ -1,6 +1,7 @@
 module
 
 import Mathlib.Algebra.Order.Star.Int
+public import New.OneLift.ComparisonOperator.HolomorphicIsolation
 public import New.OneLift.ComparisonOperator.ThetaKernelEstimates
 import Lib.DiscreteSeries.Holomorphic.MaximalCompactMinors
 import Lib.DiscreteSeries.Holomorphic.ModelFunction
