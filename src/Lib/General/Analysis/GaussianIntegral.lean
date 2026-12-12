@@ -121,8 +121,7 @@ lemma _root_.New.lintegral_eq_norm_det_sq_mul_lintegral_mulVec [DecidableEq ι]
 lemma star_dotProduct_self_eq_sum : star x ⬝ᵥ x = (∑ i : ι, ‖x i‖ ^ 2 : ℝ) := by
   simp [dotProduct, conj_mul']
 
-/-- Expresses `star x ⬝ᵥ x` as `(‖toLp 2 x‖ : ℂ) ^ 2`, used in `volume_map_normSq_Iio`,
-`MixedModel.exists_fockMoment_slice_le`, and `exists_orthonormal_ker_lintegral_le`. -/
+/-- The dot product of `star x` with `x` is the square of the Euclidean norm of `x`. -/
 lemma star_dotProduct_self_eq_norm_sq : star x ⬝ᵥ x = (‖toLp 2 x‖ : ℂ) ^ 2 := by
   rw [star_dotProduct_self_eq_sum, ← ofReal_pow, norm_sq_eq_of_L2]
 
