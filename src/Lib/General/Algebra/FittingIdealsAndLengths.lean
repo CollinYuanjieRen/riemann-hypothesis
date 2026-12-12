@@ -173,6 +173,7 @@ lemma relLength_bot : relLength S ⊥ = length A S := by rw [← ker_id, relLeng
 
 variable {R B S T Z}
 
+/-- Any multiple `p` of `a` annihilates `QuotSpan a` (`p • b = 0`). -/
 lemma smul_quot_eq_zero_of_dvd (h_dvd : a ∣ p) (b : QuotSpan a) : p • b = 0 := by
   simp [Algebra.smul_def, (Ideal.Quotient.eq_zero_iff_dvd a p).2 h_dvd]
 
