@@ -605,12 +605,14 @@ end New
 /-- Let `S` be complete for the maximal ideal `I = (p, z)`, and let `M` be an `I`-adically separated
 `S`-module of finite rank. Suppose that `p` is zero or acts injectively on `M` (`hp`), and that `z`
 acts injectively on `M / p M` (`hz`). Then `M` is free and finitely generated. -/
-lemma New.free_finite_of_rank_le {S M : Type} [CommRing S] [Nontrivial S] [AddCommGroup M]
+lemma New.free_finite_of_rank_le {S M : Type} [CommRing S] [AddCommGroup M]
     [Module S M] {I : Ideal S} {p z : S} (hI : I = Ideal.span {p, z}) [I.IsMaximal]
     [IsAdicComplete I S] (h_sep : IsHausdorff I M)
     (hz : ∀ x y : M, z • x = p • y → ∃ w : M, x = p • w) (d : ℕ) (h_rank : Module.rank S M ≤ d)
     (hp : ∀ x : M, p • x = 0 → p = 0 ∨ x = 0) :
     Module.Free S M ∧ Module.Finite S M := by
+  let : Nontrivial S := nontrivial_of_ne 1 0 fun h ↦
+    (inferInstance : I.IsMaximal).ne_top ((Ideal.eq_top_iff_one I).2 (h.symm ▸ I.zero_mem))
   -- `M` has a topological basis `c.b` with coordinate forms dual to it (`c.dual`). It is linearly
   -- independent, so finite by the bound on the rank; it spans `M` modulo `I` (`c.dense`), so it
   -- spans `M` (`S` is complete and `M` is separated).

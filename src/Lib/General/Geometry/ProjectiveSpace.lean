@@ -398,13 +398,11 @@ lemma _root_.New.ProjSpace.surjective_eval₂Hom_coordFraction (i : ι) :
       (castRingHom (HomogeneousLocalization.Away (homogeneousSubmodule ι ℤ) (MvPolynomial.X i)))
       fun j : ι ↦ coordFraction i j) := by
   have h := TauCeti.MvPolynomial.adjoin_range_awayXRatio (R := ℤ) i
-  rw [Algebra.adjoin_range_eq_range_aeval] at h
-  intro x
-  obtain ⟨p, rfl⟩ := (SetLike.ext_iff.1 h x).2 trivial
-  refine ⟨p, ?_⟩
-  simp only [AlgHom.toRingHom_eq_coe, RingHom.coe_coe, aeval_eq_eval₂Hom, coordFraction,
-    TauCeti.MvPolynomial.isLocalizationElem_X]
-  exact congrArg (eval₂Hom · _ p) (Subsingleton.elim _ _)
+  rw [Algebra.adjoin_range_eq_range_aeval, AlgHom.range_eq_top] at h
+  have hcast : algebraMap ℤ _ = castRingHom (HomogeneousLocalization.Away
+      (homogeneousSubmodule ι ℤ) (X i)) := Subsingleton.elim _ _
+  simpa only [Function.Surjective, aeval_eq_eval₂Hom, coordFraction,
+    TauCeti.MvPolynomial.isLocalizationElem_X, hcast] using h
 
 /-- Two ring maps from the sections over the chart D₊(X_i) that agree on all X_j/X_i are equal. -/
 lemma _root_.New.ProjSpace.hom_ext_of_coordSection_eq
