@@ -397,14 +397,22 @@ lemma isUnimodular_latticeMiddleGram [StarRing A] (𝔰 : Shape) {N : A} (hN : N
       grind
   -- hermitian, as `N` is fixed by `star`; the entries of both matrices are `0`, `±1`, `±N`
   have h_herm : (latticeMiddleGram 𝔰 N)ᴴ = latticeMiddleGram 𝔰 N := by
-    ext (i | ⟨⟩) (j | ⟨⟩) <;>
-      simp [latticeMiddleGram, Filling.scaleAt, diagonal_apply, Function.swap, hN.2] <;>
-      split_ifs <;> simp_all
+    ext (i | ⟨⟩) (j | ⟨⟩)
+    · rcases eq_or_ne i j with rfl | hij
+      · simp [latticeMiddleGram, Filling.scaleAt, apply_ite star]
+      · simp [latticeMiddleGram, Filling.scaleAt, hij, hij.symm]
+    · simp [latticeMiddleGram, apply_ite star]
+    · simp [latticeMiddleGram, apply_ite star]
+    · simp [latticeMiddleGram, hN.2]
   have h_mem (a b : 𝔰.MiddleIndex) : latticeMiddleGram 𝔰 N a b ∈ R ∧ inv a b ∈ R := by
-    rcases a with i | ⟨⟩ <;> rcases b with j | ⟨⟩ <;>
-      simp [inv, latticeMiddleGram, Filling.scaleAt, diagonal_apply, Pi.single_apply,
-        Function.swap, apply_ite (· ∈ R), zero_mem, one_mem, neg_mem_iff, hN.1]
-    split_ifs <;> simp [zero_mem, one_mem, hN.1]
+    rcases a with i | ⟨⟩ <;> rcases b with j | ⟨⟩
+    · rcases eq_or_ne i j with rfl | hij
+      · simp [inv, latticeMiddleGram, Filling.scaleAt, Pi.single_apply, apply_ite (· ∈ R),
+          zero_mem, one_mem, add_mem, hN.1]
+      · simp [inv, latticeMiddleGram, Filling.scaleAt, hij, zero_mem]
+    · simp [inv, latticeMiddleGram, apply_ite (· ∈ R), zero_mem, one_mem, neg_mem_iff]
+    · simp [inv, latticeMiddleGram, apply_ite (· ∈ R), zero_mem, one_mem, neg_mem_iff]
+    · simp [inv, latticeMiddleGram, zero_mem, neg_mem_iff, hN.1]
   let u : GL 𝔰.MiddleIndex A := ⟨latticeMiddleGram 𝔰 N, inv, h_inv, mul_eq_one_comm.1 h_inv⟩
   exact ⟨h_herm, u, mem_intGL.2 ⟨fun a b ↦ (h_mem a b).1, fun a b ↦ (h_mem a b).2⟩, rfl⟩
 

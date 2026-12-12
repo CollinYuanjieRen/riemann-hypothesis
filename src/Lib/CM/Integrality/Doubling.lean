@@ -147,7 +147,10 @@ private lemma sigma_two_mul_add_t (z : ℂ) :
   rw [mul_add, two_mul C.t, C.sigma_add_two_t, h_exponent, exp_natCast_mul, shiftExp]
 
 /-- Doubling for the sigma function `σ` of `C`: `σ(2 z) = x'(z) θ(z) ^ 4` away from the poles
-`t + Λ` of `x(z) = ℘(z + t) - ℘(t)`, where `θ` is the normalised twisted translate of `σ` by `t`. -/
+`t + Λ` of `x(z) = ℘(z + t) - ℘(t)`, where `θ` is the normalised twisted translate of `σ` by `t`.
+
+The proof uses [Olver et al., *NIST Digital Library of Mathematical Functions*
+(Equation 23.10.10)][dlmf]. -/
 lemma sigma_two_mul_eq {z : ℂ} (hz : z + C.t ∉ C.Λ) :
     C.σ (2 * z) = deriv C.translatedX z * C.θ z ^ 4 := by
   -- This is the duplication formula `σ(2 w) = -℘'(w) σ(w) ^ 4` at `w = z + t`. The exponential
