@@ -6,7 +6,7 @@ import Mathlib.RingTheory.Henselian
 import Mathlib.RingTheory.RegularLocalRing.Defs
 import Mathlib.RingTheory.SimpleRing.Principal
 import Mathlib.Topology.Sheaves.Presheaf
-import TauCeti.LinearAlgebra.Matrix.Colength
+import TauCeti.NumberTheory.ThetaLift.FrobeniusCycle.EdgeColength
 public import New.UpperBound.ElementaryDivisors.NearInverse
 import Lib.General.LinearAlgebra.HermiteForm
 import New.UpperBound.ElementaryDivisors.AveragingMap
@@ -45,7 +45,8 @@ there are conditions modulo `w ^ c`, with the precision `c = T.congruencePrecisi
    span of `Add M_all` and these generators contains `p ^ (2 N c₀) 𝒩`
    (`New.exists_finset_card_le_smul_top_le_sup_span`).
 3. Both ends have small colength (`New.FrobeniusCycle.IsLargeDegree.exists_basis_det_dvd`, used
-   twice), and the colengths add along the chain (`New.colengthDvd_mul_mul_of_smul_top_le`).
+   twice). The bound for the three factors is
+   `TauCeti.FrobeniusCycle.exists_colengthDvd_edge_mul_of_le_sup_span`.
 
 The three steps are put together in
 `New.FrobeniusCycle.exists_colengthDvd_range_pairingMap_mul_edgeRestriction`.
@@ -575,9 +576,8 @@ lemma exists_colengthDvd_range_pairingMap_mul_edgeRestriction [CharZero O]
   obtain ⟨Q', R', d', hQ' : Q'.mulVecLin.range = T.originFunctions n r src' g', hR' : R' * Q' = 1,
       hQd' : Q' * d' = T.edgeRestriction n r src' g',
       hd' : d'.det ∣ T.sqrtPrime ^ (Fintype.card V * D)⟩ := h_large.exists_basis_det_dvd hp h_dual
-  have h_end_det_dvd : d'ᵀ.det * d.det ∣ (T.p : O) ^ (Fintype.card V * D) := by
-    simpa only [← pow_add, ← two_mul, pow_mul T.sqrtPrime 2, T.sqrtPrime_sq, det_transpose] using
-      mul_dvd_mul hd' hd
+  have h_end_det_dvd : d'.det * d.det ∣ T.sqrtPrime ^ (2 * (Fintype.card V * D)) := by
+    simpa only [← pow_add, ← two_mul] using mul_dvd_mul hd' hd
   -- The defect count and near inverse give at most θ times the dimension extra generators.
   -- Each such generator will cost at most m in the truncated colength.
   obtain ⟨s, hs : (#s : ℝ) ≤ θ * (Fintype.card V * Fintype.card (Exponents N k n)),
@@ -587,29 +587,20 @@ lemma exists_colengthDvd_range_pairingMap_mul_edgeRestriction [CharZero O]
       (fun ψ hψ ↦ mem_valuedIn.2 (T.apply_mem_allEdgesForms h_dual (hQ'.le hψ))) h_card
   have h_middle_budget : (c₂ : ℝ) ≤ 2 * T.divisorConstant k n r := by
     simpa [c₂] using h_large.mul_multinomialExponent_le_divisorConstant
-  refine ⟨Fintype.card V * D + (c₂ * Fintype.card (V × Exponents N k n) + m * #s), ?_, ?_⟩
-  · push_cast [Fintype.card_prod]
-    calc (Fintype.card V * D +
-          (c₂ * (Fintype.card V * Fintype.card (Exponents N k n)) + m * #s) : ℝ)
-        ≤ Fintype.card V * (T.divisorConstant k n r * Fintype.card (Exponents N k n)) +
-            (2 * T.divisorConstant k n r * (Fintype.card V * Fintype.card (Exponents N k n)) +
-              m * (θ * (Fintype.card V * Fintype.card (Exponents N k n)))) := by gcongr
-      _ = (3 * T.divisorConstant k n r + θ * m) *
-            (Fintype.card V * Fintype.card (Exponents N k n)) := by ring
-  · have h_edge_factorization :
-        pairingMap u b (T.edgeRestriction n r src' g') * T.edgeRestriction n r src g =
-          d'ᵀ * (pairingMap u b Q' * Q) * d := by
-      simp only [pairingMap, ← hQd, ← hQd', transpose_mul, Matrix.mul_assoc]
-    rw [h_edge_factorization]
-    refine (colengthDvd_mul_mul_of_smul_top_le d'ᵀ _ d h_extra_generators_span (T.p ^ m)).of_dvd ?_
-    -- The two end determinants, the middle scalar and the exceptional generators contribute
-    -- respectively the three terms in the exponent bound.
-    rw [pow_add _ (Fintype.card V * D)]
-    calc d'ᵀ.det * (((T.p : O) ^ c₂) ^ Fintype.card (V × Exponents N k n) *
-          (d.det * ((T.p : O) ^ m) ^ #s))
-        = d'ᵀ.det * d.det * (T.p : O) ^ (c₂ * Fintype.card (V × Exponents N k n) + m * #s) := by
-          ring
-      _ ∣ _ := mul_dvd_mul_right h_end_det_dvd _
+  have h_const : T.toTauCeti.divisorConstant k n r = T.divisorConstant k n r := by
+    rw [TauCeti.FrobeniusCycle.divisorConstant_def, TauCeti.FrobeniusCycle.P_def]
+    rfl
+  obtain ⟨l, hl, hcol⟩ := T.toTauCeti.exists_colengthDvd_edge_mul_of_le_sup_span
+    (k := k) (n := n) (r := r) (pairingMap u b Q' * Q) d d' (c := c₂)
+    (d := Fintype.card V * D) (θ := θ) m h_end_det_dvd h_extra_generators_span
+    (by
+      rw [h_const, Fintype.card_prod, Nat.cast_mul, Nat.cast_mul, mul_left_comm]
+      gcongr)
+    (by simpa only [h_const] using h_middle_budget)
+    (by simpa only [Fintype.card_prod, Nat.cast_mul] using hs)
+  refine ⟨l, by simpa only [h_const, Fintype.card_prod, Nat.cast_mul] using hl, ?_⟩
+  simpa only [ColengthDvd, toTauCeti, pairingMap, ← hQd, ← hQd', transpose_mul, Matrix.mul_assoc]
+    using Submodule.colengthDvd_iff.1 hcol
 
 end PairingColength
 

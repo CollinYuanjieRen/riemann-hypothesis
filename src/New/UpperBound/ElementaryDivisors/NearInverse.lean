@@ -12,7 +12,6 @@ import Mathlib.RingTheory.SimpleRing.Principal
 import Mathlib.RingTheory.TotallySplit
 import Mathlib.Topology.Sheaves.Presheaf
 import Std.Tactic.BVDecide.Normalize.Bool
-import TauCeti.LinearAlgebra.Matrix.Colength
 public import New.Reduction.Lattices.Colength
 public import New.UpperBound.ElementaryDivisors.Depth
 public import New.UpperBound.ElementaryDivisors.Edges
@@ -27,8 +26,7 @@ This file provides the linear-algebraic and coordinate setup for
 
 * Linear algebra over a valuation domain: extracting elementary divisors modulo a direct summand,
   applying Nakayama's lemma to show that the span of `Add M_all` and few further generators
-  contains `p ^ (2 N c₀) 𝒩` (`New.exists_finset_card_le_smul_top_le_sup_span`), and adding
-  colengths along a chain (`New.colengthDvd_mul_mul_of_smul_top_le`).
+  contains `p ^ (2 N c₀) 𝒩` (`New.exists_finset_card_le_smul_top_le_sup_span`).
 * Coordinates for edges: the map `New.pairingMap` (`Add : M_edge → 𝒩`), its near inverse
   `New.nearInverse` (`Inv`), and the coordinate package `New.EdgeCoordinates` for the edges of a
   Hecke operator.
@@ -36,8 +34,6 @@ This file provides the linear-algebraic and coordinate setup for
   `New.FrobeniusCycle.congruencePrecision`, and the numerical inequalities that follow from them.
 
 Notions from other files:
-* `New.ColengthDvd`: colength divisibility, taking the place of lengths because the ring of
-  coefficients need not be discrete.
 * `New.FrobeniusCycle N W O`: a prime `p` with a square root `w` in `O`, a power `P` of `p` such
   that the residue field of `W` has `q = P ^ N` elements, and `N` maps `W → O` (the letters), each
   the `P`-th power of the one before modulo `p`.
@@ -251,15 +247,6 @@ lemma exists_finset_card_le_smul_top_le_sup_span [Fintype X] [Fintype I]
     card_add_card_le_mul_finrank hR (fun j hj ↦ h_ker j (hJ.1 hj).right)
       (fun j ↦ h_reduce (hQ_col j)) fun j hj ↦ h_reduce (hU_col j hj)
   exact (Nat.add_le_add_left card_image_le _).trans h_count
-
-/-- The colengths add along a product. If `a • O ^ E` lies in the span of the image of `A` and of a
-finite set `s`, then the colength of the image of `d' * A * d` plus `z • O ^ E` in `O ^ E` divides
-`det d' * a ^ #E * det d * z ^ #s`. -/
-lemma colengthDvd_mul_mul_of_smul_top_le (d' A d : Matrix E E O) {a : O} {s : Finset (E → O)}
-    (h_le : a • (⊤ : Submodule O (E → O)) ≤ A.mulVecLin.range ⊔ span O (s : Set (E → O))) (z : O) :
-    ColengthDvd ⊤ ((d' * A * d).mulVecLin.range ⊔ z • ⊤)
-      (d'.det * (a ^ Fintype.card E * (d.det * z ^ #s))) :=
-  Submodule.colengthDvd_iff.1 (A.colengthDvd_range_mul_mul_sup_smul_of_le_sup_span d d' h_le z)
 
 end LinearAlgebra
 
