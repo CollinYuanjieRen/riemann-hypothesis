@@ -313,7 +313,8 @@ The heads of these files give an overview of a theory: `Lib/ClassField/Global/Ar
 - `New/Determinant/AuxiliaryForms/Turns` (643): Turning path data, and turns off the diagonal
 - `New/Determinant/AuxiliaryForms/DiagonalTurns` (459): Turns on the diagonal, and the transfer of periods from the first path to the last
 - `New/Determinant/AuxiliaryForms/FirstPath` (262): The maps `Θ^♭` and `res^♭`, and the first path
-- `New/Determinant/AuxiliaryForms/LastPath` (743): The branching pairing and the periods on the last path
+- `New/Determinant/AuxiliaryForms/InterlacingBranching` (194): Branching pairing of interlacing weights of GL(n+1) and GL(n)
+- `New/Determinant/AuxiliaryForms/LastPath` (594): The periods on the last path (re-exporting `InterlacingBranching`)
 - `New/Determinant/AuxiliaryForms/SpanningForms` (531): Denominators and sizes on the last path, and the auxiliary forms
 
 ### Lower bound: one lift
@@ -354,7 +355,8 @@ The heads of these files give an overview of a theory: `Lib/ClassField/Global/Ar
 - `New/OneLift/HeckeValues/AlgebraicPartIntegrality` (192): The lift of a character: denominators, and one group ring element for all twists
 - `New/OneLift/HeckeValues/AlgebraicPartSize` (357): Archimedean bounds and heights of squared norms of rank-one theta lifts
 - `New/OneLift/HeckeValues/CentralAction` (217): Central action on lifts from U(1) and a rank-one denominator bound
-- `New/OneLift/HeckeValues/TwistedValueHeights` (783): Heights of ratios of twisted to untwisted Hecke values via rank-one theta lifts
+- `New/OneLift/HeckeValues/TwistedSeesaw` (598): Twisted class sums and seesaw test forms for Hecke values
+- `New/OneLift/HeckeValues/TwistedValueHeights` (415): Heights of ratios of twisted to untwisted Hecke values via rank-one theta lifts (re-exporting `TwistedSeesaw`)
 - `New/OneLift/HeckeValues/PeriodAtOne` (172): The period of a determinant theta kernel (used in rank two for the L-value at z = 1)
 
 ### Lower bound: congruences
