@@ -492,20 +492,18 @@ lemma New.U.mul_star_eq_one_of_isRoot_charpoly {K n : Type} [Field K] [NumberFie
 
 open scoped Classical in
 /-- Distinct prime factors of a polynomial remain coprime after changing coefficients. -/
-private lemma pairwise_isCoprime_map_primeFactors {K S : Type} [Field K] [CommRing S]
-    (f : K →+* S) (P : K[X]) :
-    (primeFactors P : Set K[X]).Pairwise fun q q' ↦ IsCoprime (q.map f) (q'.map f) :=
+private lemma coprime_map_primeFactors {K S : Type} [Field K] [CommRing S] (f : K →+* S)
+    (P : K[X]) : (primeFactors P : Set K[X]).Pairwise fun q q' ↦ IsCoprime (q.map f) (q'.map f) :=
   pairwise_primeFactors_isRelPrime.imp fun _ _ h ↦ h.isCoprime.map (mapRingHom f)
 
 open scoped Classical in
 /-- The Chinese remainder theorem for the prime factors of `P`, after a change of coefficients. -/
 lemma New.exists_forall_map_dvd_sub {K S : Type} [Field K] [CommRing S] (f : K →+* S) (P : K[X])
     (x : primeFactors P → S[X]) : ∃ r : S[X], ∀ q : primeFactors P, q.val.map f ∣ r - x q := by
-  have h_coprime : Pairwise fun q q' : primeFactors P ↦
-      IsCoprime (span {q.val.map f}) (span {q'.val.map f}) := by
-    exact fun q q' h ↦ (isCoprime_span_singleton_iff _ _).2 <|
-      pairwise_isCoprime_map_primeFactors f P q.property q'.property (Subtype.val_injective.ne h)
-  simpa only [mem_span_singleton] using exists_forall_sub_mem_ideal h_coprime x
+  obtain ⟨r, hr⟩ : ∃ r : S[X], ∀ q : primeFactors P, r - x q ∈ span {q.val.map f} :=
+    exists_forall_sub_mem_ideal (fun q q' h ↦ (isCoprime_span_singleton_iff _ _).2
+      (coprime_map_primeFactors f P q.2 q'.2 (Subtype.val_injective.ne h))) x
+  exact ⟨r, fun q ↦ mem_span_singleton.mp (hr q)⟩
 
 open scoped Classical in
 /-- Polynomials congruent modulo every prime factor of `P` agree at an element killed by the
@@ -514,11 +512,13 @@ lemma New.aeval_eq_of_forall_map_dvd_sub {K S A : Type} [Field K] [CommRing S] [
     [Algebra S A] (f : K →+* S) {P : K[X]} {a : A}
     (ha : aeval a ((UniqueFactorizationMonoid.radical P).map f) = 0) {g g' : S[X]}
     (hg : ∀ q ∈ primeFactors P, q.map f ∣ g - g') : aeval a g = aeval a g' := by
+  have h_dvd : ∏ q ∈ primeFactors P, q.map f ∣ g - g' :=
+    Finset.prod_dvd_of_coprime (coprime_map_primeFactors f P) hg
   -- the radical of `P` is the product of its prime factors
   have h_rad_dvd : (radical P).map f ∣ g - g' := by
-    simpa only [UniqueFactorizationMonoid.radical, Polynomial.map_prod, id_eq] using
-      Finset.prod_dvd_of_coprime (pairwise_isCoprime_map_primeFactors f P) hg
-  simpa only [map_sub, sub_eq_zero] using aeval_eq_zero_of_dvd_aeval_eq_zero h_rad_dvd ha
+    rwa [UniqueFactorizationMonoid.radical, Polynomial.map_prod]
+  have h_zero : aeval a (g - g') = 0 := aeval_eq_zero_of_dvd_aeval_eq_zero h_rad_dvd ha
+  exact sub_eq_zero.mp ((map_sub (aeval a) g g').symm.trans h_zero)
 
 /-- Each orbit of a permutation `τ` of a finite type has a representative `r a`, and the position
 `j a` of `a` on its orbit, counted from `r a`, grows by one modulo the period under `τ`. -/
