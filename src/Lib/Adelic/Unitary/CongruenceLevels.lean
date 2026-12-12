@@ -155,9 +155,7 @@ lemma reduceGL_surjective : Surjective (reduceGL (n := n) (w := w)) := fun s ↦
   -- The matrix `g`, read in GL_n(E_w), is integral, and its reduction is by definition that of `g`.
   exact ⟨⟨GeneralLinearGroup.map (LocInt w).subtype g, g, rfl⟩, rfl⟩
 
-/-- A nonzero integer `a` of `E` is a unit in the finite adeles, used in
-`Variety.isOpen_congruenceGL_span`, `mem_levelGU_of_torsionClass_mulVec_eq`, and
-`IsLastColumn.mem_baseLattice_of_smul_eq_sub`. -/
+/-- A nonzero integer `a` of `E` is a unit in the finite adeles. -/
 lemma isUnit_algebraMap_finAdele (ha_ne : a ≠ 0) : IsUnit (a : 𝔸f E) :=
   (RingOfIntegers.coe_ne_zero_iff.2 ha_ne).isUnit.map (algebraMap E (𝔸f E))
 
