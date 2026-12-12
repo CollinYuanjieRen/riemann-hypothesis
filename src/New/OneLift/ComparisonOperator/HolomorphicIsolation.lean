@@ -17,6 +17,10 @@ between the two sign blocks (`New.HasHolGap`) it is a matrix coefficient of a ho
 series. Below, `u`, `u'` are two such weights, the entries of `u` at most `5 b` in modulus, and
 `b = D.b`, `n_* = New.Data.nStar D` for admissible data `D`.
 
+These bounds for integrals of matrix coefficients of holomorphic discrete series then give the
+isolation estimate `New.Data.norm_apply_one_le_of_forall_isPeak`, the last step of the proof that
+products span: the mean over a circle of peaks.
+
 ## Main definitions and results
 
 * `New.Data.integral_norm_holMinorsPi_mul_pow_le`: `∫ |m_u|²` is positive, and
