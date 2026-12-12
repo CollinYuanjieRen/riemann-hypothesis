@@ -78,18 +78,6 @@ lemma mem_centeredBlock {e y : ℤ} {d : ℕ} :
     Finset.mem_range, Function.comp_apply]
   exact exists_congr fun b ↦ and_congr_right fun _ ↦ by omega
 
-/-- An integer `y` is an entry of the doubled block `e + [d]` of length `d` and centre `e` if and
-only if its distance from `2 * e` is less than `d` and `y + d` is odd. -/
-lemma mem_centeredBlock_iff_abs_lt_and_odd {e y : ℤ} {d : ℕ} :
-    y ∈ centeredBlock e d ↔ |y - 2 * e| < d ∧ Odd (y + d) := by
-  simp only [centeredBlock_def, mem_image, mem_doubledBlock, Int.even_iff, Int.odd_iff]
-  constructor
-  · rintro ⟨x, ⟨hx, _⟩, rfl⟩
-    rw [add_sub_cancel_left]
-    exact ⟨hx, by omega⟩
-  · rintro ⟨hy, _⟩
-    exact ⟨y - 2 * e, ⟨hy, by omega⟩, by omega⟩
-
 section BlockRule
 variable {n n' : Type} [Fintype n'] {s : n → ℤˣ} {t : n' → ℤˣ}
   {γ γ' : ℤ} {l : HCParam s} {l' : HCParam t}
