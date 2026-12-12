@@ -460,7 +460,6 @@ private lemma exists_colengthDvd_gaugeLe_compositeLift_of_isExceptional {P : Par
       ∀ (ϑ : D.Twist) (Ψ : D.Translations →₀ ℂ), IsChainDatum ϑ Ψ → p.Coprime ϑ.normQ →
         ∀ φ ∈ S, φ ∈ D.ramifiedSourceForms →
           GaugeLe 1 (p ^ (D.allowedLoss p - D.gain p)) (compositeLift ϑ Ψ φ) := by
-  have h_loss : 0 ≤ D.loss p := le_trans (by positivity) (D.le_loss p)
   rw [allowedLoss, ite_eq_left h_mem]
   obtain ⟨Λ, hΛ⟩ : ∃ Λ : Finset (FinPlace D.E), D.IsFullMark Λ :=
     D.exists_isFullMark (mem_smallNonsplitPrimes_iff_isSmallNonsplit.1 h_mem).1 h_exc
@@ -470,10 +469,8 @@ private lemma exists_colengthDvd_gaugeLe_compositeLift_of_isExceptional {P : Par
       ((Λ.attach.toList.map hΛ.scaledHeckeOperator).prod ^ D.m)
         (D.loss p * finrank ℂ D.SourceForm) :=
     hΛ.isOntoUpToColength_prod_scaledHeckeOperator_pow
-  have h_colength_budget :
-      D.loss p * finrank ℂ D.SourceForm ≤ 2 * D.loss p * finrank ℂ D.SourceForm := by
-    gcongr
-    linarith
+  have h_colength_budget := le_mul_of_one_le_left ((Nat.cast_nonneg l).trans hl) one_le_two
+  simp only [← mul_assoc] at h_colength_budget
   exact ⟨l, _, hl.trans h_colength_budget, h_colength, fun ϑ Ψ hΨ hQ φ hφ _ ↦
     hΨ.gaugeLe_compositeLift_of_isFullMark hQ hΛ hφ⟩
 
@@ -494,11 +491,8 @@ private lemma exists_colengthDvd_gaugeLe_compositeLift_at_N {P : Parameters} {D 
   obtain ⟨l, hl, h_colength⟩ : ∃ l : ℕ, l ≤ D.m * D.f * D.b * finrank ℂ D.SourceForm ∧
       ColengthDvd (integralFormsAt D.SourceForm 1) D.upIntegralForms (D.N ^ l) :=
     D.exists_colengthDvd_upIntegralForms_pow
-  have h_colength_budget :
-      D.m * D.f * D.b * finrank ℂ D.SourceForm ≤ 2 * D.m * D.f * D.b * finrank ℂ
-        D.SourceForm := by
-    gcongr
-    linarith
+  have h_colength_budget := le_mul_of_one_le_left ((Nat.cast_nonneg l).trans hl) one_le_two
+  simp only [← mul_assoc] at h_colength_budget
   refine ⟨l, D.upIntegralForms.comap (D.SourceForm.subtype.restrictScalars embValRing),
     hl.trans h_colength_budget, h_colength.comap _ le_rfl fun _ _ ↦ mem_comap.2,
     fun ϑ Ψ hΨ _ φ hφ h_ram ↦ ?_⟩
