@@ -242,16 +242,6 @@ lemma descentPairing_levelTranslate (h : O.levelGroup) (Ψ : (n × r → 𝔸f E
     _ = descentPairing u P g Ψ' (O.levelChar h • y) := by simp
     _ = descentPairing u P g Ψ y := descentPairing_translate u P g k Ψ h_level
 
-/-- The block datum `O.blockDatum` is the vector `Ψ_bl ⊗ vac` with the function
-`Ψ_bl = residueDatum O.placeAt O.residueBlockDatum` at the places of `O` and the vacuum
-elsewhere. -/
-lemma blockDatum_val :
-    O.blockDatum.val = schrodingerOp (O.W.hom (stdSpace E n)) O.places
-      (residueDatum O.placeAt O.residueBlockDatum) (vacElem (O.W.hom (stdSpace E n))) := by
-  have h_places : (O.levelModulus 2).places = O.places := places_levelModulus
-  rw [← liftFn_eq_residueDatum h_places, ← h_places]
-  rfl
-
 /-- Let `O` be a descent pair, `W = O.W` its hermitian space of rank `r` and `V = stdSpace E n` the
 standard space of rank `n`. The group `U(W) × U(V)` acts by the Weil representation `pairWeil`,
 twisted by the character `O.charW` of `U(1)`, on data on `Hom(W, V)`; the argument `((1, A), 1, 1)`

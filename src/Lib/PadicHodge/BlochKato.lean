@@ -481,12 +481,14 @@ lemma nsmul_zmodPowToUnits (x : QuotSpan ((p : ℤ_[p]) ^ m)) : p ^ m • zmodPo
 
 include hj h
 
+omit [IsTopologicalGroup Γ] in
 /-- Let j: Γ → G_p be an open embedding and T potentially crystalline, finite free over ℤ_p. For an
 additive map q from T to an additive group with any topology, with values killed by p^m, and x in
 `crysCocycles ρ`, the map q∘x is continuous. -/
 lemma crysCocycles.continuous_comp [TopologicalSpace μ] (q : T →+ μ) (hq : ∀ y : T, p ^ m • q y = 0)
     {x : Γ → T} (hx : x ∈ crysCocycles ρ) :
     Continuous (q ∘ x) := by
+  have := hj.isInducing.isTopologicalGroup 𝒥.toGp
   -- For `u` near `1`, `p ^ m` divides `x u` (`eventually_eq_pow_smul`), so `q` kills
   -- `x (g * u) - x g = ρ g (x u)`: the function `q ∘ x` is locally constant.
   refine (isLocallyConstant_of_eventually_mul ?_).continuous
@@ -497,6 +499,7 @@ lemma crysCocycles.continuous_comp [TopologicalSpace μ] (q : T →+ μ) (hq : �
 variable (e : ∀ (g : Γ) (x : T), q (ρ g x) = V.ρ g (q x))
   (k : q.ker = pPowMultiples T m)
 
+omit [IsTopologicalGroup Γ] in
 include e k in
 /-- For an additive map `q : T → V` that is equivariant (`e`) and has kernel `p ^ m T` (`k`), the
 reduction `q ∘ c` of a crystalline cocycle `c` is a continuous cocycle of `V`. Here `𝒥.toGp` is an
@@ -512,6 +515,7 @@ lemma IsPotentiallyCrystalline.comp_mem_Z1 {c : Γ → T} (hc : c ∈ crysCocycl
   intro g g'
   simp [apply_mul hc, e]
 
+omit [IsTopologicalGroup Γ] in
 /-- For an additive map q: T → V that is equivariant (`e`) and has kernel p^m T (`k`), the additive
 map sending a crystalline cocycle c to the continuous cocycle q∘c in Z¹(V). Here `𝒥.toGp` is an
 open embedding (`hj`) and `T` is potentially crystalline (`h`). -/
@@ -519,6 +523,7 @@ abbrev IsPotentiallyCrystalline.reducedCocycle : crysCocycles ρ →+ Z1 V.ρ :=
   AddMonoidHom.codRestrict ((q.compLeft Γ).domRestrict (crysCocycles ρ)) (Z1 V.ρ) fun ⟨_, hx⟩ ↦
     h.comp_mem_Z1 hj e k hx
 
+omit [IsTopologicalGroup Γ] in
 /-- The kernel of `New.Period.IsPotentiallyCrystalline.reducedCocycle` is `p ^ m` times the
 crystalline cocycles: a crystalline cocycle that is `p ^ m` times a function is `p ^ m` times a
 crystalline cocycle. Here `ρ` is the action of `Γ` on `T`, `q : T →+ V` maps to a discrete
