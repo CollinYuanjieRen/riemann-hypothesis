@@ -11,6 +11,12 @@ import New.OneLift.HeckeValues.CentralAction
 /-!
 # Twisted class sums and seesaw test forms for Hecke values
 
+This file builds a test form (`New.DescentPair.IsTestForm`: integral above `ℓ` and orthogonal to the
+false lifts) from class sums on four blocks of indices. Its pairing with the lift of a main pair has
+small valuation at `ℓ`; combined in `New.OneLift.HeckeValues.TwistedValueHeights` with the bound for
+the denominators of the projections to the line of the lift, this bounds the valuation of the
+squared norm of the twisted lift from above.
+
 Helper lemmas for `New.OneLift.HeckeValues.TwistedValueHeights`:
 * Local class-sum and integrality bounds (`New.exists_norm_le_norm_twisted_classSum`,
   `New.Data.pointForm_mem_integralForms`, `New.Data.CriticalPair.trivialLiftClassSum`).
