@@ -135,13 +135,10 @@ lemma discriminant_colLattice {x : Matrix κ (Fin r) E} (hx : HasLeftInv x) (a :
     discriminant r (colLattice (Ô E) (finAdeleMatrix x * a.val)) =
       √(genIndex ((finAdeleMatrix x * a.val)ᴴ * (finAdeleMatrix x * a.val)).det) := by
   have h_star : (⇑(NumberField.IsCMField.finiteAdeleConj E)) = (star : 𝔸f E → 𝔸f E) := by
-    refine denseRange_algebraMap_finAdele.equalizer ?_ continuous_star ?_
-    · rw [NumberField.IsCMField.finiteAdeleConj_def]
-      exact TauCeti.GlobalNumberFields.continuous_finiteAdeleEquiv E E _
-    · funext x
-      rw [Function.comp_apply, Function.comp_apply,
-        NumberField.IsCMField.finiteAdeleConj_algebraMap, star_algebraMap_finAdele]
-      rfl
+    refine (adeleMap_eq_of_continuous (starRingEnd E) _ ?_
+      NumberField.IsCMField.finiteAdeleConj_algebraMap).symm
+    rw [NumberField.IsCMField.finiteAdeleConj_def]
+    fun_prop
   simpa only [discriminant, colLattice_eq_span, genIndex_eq_finiteAdeleGenIndex, finAdeleMatrix, Ô,
     NumberField.IsCMField.gramDet_def, h_star, Matrix.conjTranspose, Matrix.transpose_map] using!
     NumberField.IsCMField.latticeDiscriminant_span_col
