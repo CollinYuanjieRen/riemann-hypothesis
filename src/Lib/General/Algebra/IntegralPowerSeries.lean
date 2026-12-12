@@ -86,8 +86,7 @@ lemma mem_range_seriesToCp {f : ℂ_[p]⟦X⟧} :
       exact hf (d ())
     exact ⟨fun d ↦ ⟨f d, h_mem d⟩, rfl⟩
 
-/-- `MvPowerSeries.map Ψ` commutes with `pderiv i`, used in `derivative_seriesToCp`,
-`pderiv_mem_multiSeriesRing`, and `exists_pderiv_mul_expSubst`. -/
+/-- `MvPowerSeries.map Ψ` commutes with `pderiv i`. -/
 lemma map_pderiv (Ψ : R →+* S) (i : σ) (f : MvPowerSeries σ R) :
     MvPowerSeries.map Ψ (pderiv i f) = pderiv i (MvPowerSeries.map Ψ f) := by
   ext
