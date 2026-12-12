@@ -427,9 +427,7 @@ lemma lCoord_mul_iAdelic : D.lCoord * D.iAdelic = 0 := by
   rw [lCoord, kAdelic, iAdelic, ratMap, ← Matrix.mul_assoc, V.gram_at_point_eq_map, D.gram_ki]
   simp
 
-/-- The coordinate matrix `iCoord` times the adelic embedding `kAdelic` is zero, used in
-`exists_radical_prod_actsOnFrame_quasiReflection`, `actsOnFrame_lineShift`, and
-`coord_mul_frame`. -/
+/-- The coordinate matrix `iCoord` times the adelic embedding `kAdelic` is zero. -/
 lemma iCoord_mul_kAdelic : D.iCoord * D.kAdelic = 0 := by
   simp [iCoord, kAdelic, iAdelic, ratMap, ← V.gram_point, conjTranspose_nonsing_inv,
     Matrix.mul_assoc, ← Matrix.map_mul]
