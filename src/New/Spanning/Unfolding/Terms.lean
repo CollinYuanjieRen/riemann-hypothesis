@@ -474,6 +474,13 @@ lemma frameImage_translateByClassReps :
   exact frameImage_mul_of_mem_agreeWithOneOn (by simp [classBasis, toBesselH, besselLatticeBasis,
     Matrix.mul_apply, Matrix.one_apply]) _
 
+/-- Changing to the class lattice bases preserves the first-block coordinates of the frame. -/
+lemma translateByClassReps_inl_besselFrame (a : Fin 𝔰.ϱ) (b : Fin (𝔰.ϱ + 1)) :
+    (S.translateByClassReps c c' γ).val (.inl a) (𝔰.besselFrame b) =
+      algebraMap E (𝔸f E) (γ.val (.inl a) (𝔰.besselFrame b)) := by
+  simpa [classCoord, classBasis, toBesselH, besselLatticeBasis, Matrix.mul_apply, Matrix.one_apply]
+    using congrFun₂ (frameImage_translateByClassReps (c := c) (c' := c') (γ := γ)) (.inl a) b
+
 /-- The Gram matrix of the adelic element `h_c⁻¹ γ h_c'` in the lattice basis is that of `γ`. -/
 lemma frameGram_translateByClassReps :
     (S.latticeMiddle (𝔸f E)).frameGram (S.translateByClassReps c c' γ) = finAdeleMatrix
