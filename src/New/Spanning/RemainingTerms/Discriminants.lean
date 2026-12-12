@@ -144,9 +144,11 @@ lemma discriminant_colLattice {x : Matrix κ (Fin r) E} (hx : HasLeftInv x) (a :
     NumberField.IsCMField.latticeDiscriminant_span_col
       (Matrix.mulVec_injective_iff.1 hx.injective_mulVec) a
 
+omit [HasEnoughRootsOfUnity E 5040] in
 open ComplexOrder in
-/-- Let `E` be a CM field with a primitive 5040th root of unity, `𝔸f E` its finite adeles and `Ô E`
-the integral ones. Let `L` be a lattice of rank `r` in `(𝔸f E) ^ κ`: the `Ô E`-span of the columns
+/-- Let `E` be a CM field, `𝔸f E` its finite adeles and `Ô E` the integral ones.
+Let `L` be a lattice
+of rank `r` in `(𝔸f E) ^ κ`, the `Ô E`-span of the columns
 of `x a`, where `x` has `r` independent columns over `E` and `a` is invertible over `𝔸f E`. Then
 the discriminant of `L`, the square root of the generalised index `genIndex` of the Gram
 determinant of such a basis, is positive. -/
