@@ -293,7 +293,7 @@ lemma IsFrameSet.encard_le_of_sharedVectors_eq [HasEnoughRootsOfUnity E 5040]
   calc (B.encard : ℝ≥0∞)
       ≤ ENNReal.ofReal (submoduleIndex (d • intVectors (Ô E) (Fin 𝔰.n))
           (intVectors (Ô E) (Fin 𝔰.n)) ^ card (Fin 𝔰.ϱ)) * 1 := by
-        refine encard_le_of_coloring block (submoduleIndex_smul_ne_zero hd_int) h_block_int
+        refine encard_le_of_coloring block (submoduleIndex_smul_ne_zero (c := d)) h_block_int
           fun C hC _ _ h_congr ↦ ?_
         exact_mod_cast Set.encard_le_one_iff.2 fun p q hp hq ↦
           h_unique p (hC hp) q (hC hq) (h_congr q hq p hp)
