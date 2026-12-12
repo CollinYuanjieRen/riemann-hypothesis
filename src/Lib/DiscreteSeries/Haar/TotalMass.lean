@@ -373,9 +373,7 @@ instance : ProperSpace (U J) where
   isCompact_closedBall x r :=
     isClosedEmbedding_U.isCompact_preimage (isCompact_closedBall (x : Matrix n n ℂ) r)
 
-/-- Norm-bounded subsets `{y : U J | ‖(y : Matrix n n ℂ)‖ ≤ T}` are compact, used in
-`measurePreserving_conj_bessel`, `isCompact_homogeneousBall`, and
-`exists_smear_dsCoeffSmooth_eq`. -/
+/-- Norm-bounded subsets `{y : U J | ‖(y : Matrix n n ℂ)‖ ≤ T}` are compact. -/
 theorem New.isCompact_U_norm_le (T : ℝ) : IsCompact {y : U J | ‖(y : Matrix n n ℂ)‖ ≤ T} := by
   simpa [Set.preimage] using
     isClosedEmbedding_U.isCompact_preimage (isCompact_closedBall (0 : Matrix n n ℂ) T)
