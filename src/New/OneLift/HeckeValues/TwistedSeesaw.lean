@@ -425,6 +425,17 @@ private lemma pointFormDatum_testColumn_eq_mul (hq : q.HasEmptyRow (Fin (2 * p.z
     simp [tamePart_eq_one, h_not_chosen]
     rfl
 
+/-- The point form at `diag (1, h₂, h₃, h₁)` with datum `testColumn` at the chosen places,
+row `twistRow` at the twist places, and coefficient vector `c`. -/
+noncomputable abbrev testPointForm (hq : q.HasEmptyRow (Fin (2 * p.z - 20))) {j : ℕ}
+    (hp : p.IsMainPair j) (ϑ : D.Twist)
+    (x₀ : Matrix (Fin 12) Unit ((lValueData hp.hasLiftRank ϑ).levelModulus 1 false).ResidueRing)
+    (c : WeylIndex (RankOneIndex p.z) (lValueData hp.hasLiftRank ϑ).descentPair.columnCount → ℤ)
+    (h₂ h₃ : Gf D.E (Fin 4)) (h₁ : Gf D.E (Fin (2 * p.z - 20))) :
+    (lValueData hp.hasLiftRank ϑ).descentPair.FormV :=
+  pointForm (U.blockSumOne (U.blockSumOne (1, U.blockSumOne (h₂, h₃)), h₁))
+    (testColumn_injective hq hp ϑ x₀) (twistRow p.z) ((↑) ∘ c)
+
 open MvPolynomial Ideal.Quotient Selmer Nat LevelPlaces in
 /-- Seesaw factorisation at one point. Let `X` be the lift data of a main pair `p`, with point
 `z = p.z`, at the twist `ϑ`; its `2 z` indices form blocks of sizes `12`, `4`, `4`, `2 z - 20`. Let
@@ -457,8 +468,7 @@ theorem inner_pointForm_kernelForm (hq : q.HasEmptyRow (Fin (2 * p.z - 20)))
     let X : LValueData D.E (RankOneIndex p.z) := lValueData hp.hasLiftRank ϑ
     let u : D.TameChar := TameChar.one
     innerSLFlip ℂ (X.kernelForm g)
-        (pointForm (U.blockSumOne (U.blockSumOne (1, U.blockSumOne (h₂, h₃)), h₁))
-          (testColumn_injective hq hp ϑ x₀) (twistRow p.z) ((↑) ∘ c)) =
+        (testPointForm hq hp ϑ x₀ c h₂ h₃ h₁) =
       a * (modKernel (stdSpace D.E Unit) (stdSpace D.E (Fin 12)) 1 χ (X.levelModulus 1 false)
           (Pi.single x₀ 1) (monomial α 1) (1, g) (1, 1) *
         (lValueData hq₂.hasLiftRank ϑ).kernelForm g h₂ i₂ *
@@ -500,17 +510,6 @@ theorem inner_pointForm_kernelForm (hq : q.HasEmptyRow (Fin (2 * p.z - 20)))
   · simp only [map_one, mul_one, rename_rename]
     rfl
   · rfl -- the block identity, which `congr!` now leaves open
-
-/-- The point form at `diag (1, h₂, h₃, h₁)` with datum `testColumn` at the chosen places,
-row `twistRow` at the twist places, and coefficient vector `c`. -/
-private noncomputable abbrev testPointForm (hq : q.HasEmptyRow (Fin (2 * p.z - 20))) {j : ℕ}
-    (hp : p.IsMainPair j) (ϑ : D.Twist)
-    (x₀ : Matrix (Fin 12) Unit ((lValueData hp.hasLiftRank ϑ).levelModulus 1 false).ResidueRing)
-    (c : WeylIndex (RankOneIndex p.z) (lValueData hp.hasLiftRank ϑ).descentPair.columnCount → ℤ)
-    (h₂ h₃ : Gf D.E (Fin 4)) (h₁ : Gf D.E (Fin (2 * p.z - 20))) :
-    (lValueData hp.hasLiftRank ϑ).descentPair.FormV :=
-  pointForm (U.blockSumOne (U.blockSumOne (1, U.blockSumOne (h₂, h₃)), h₁))
-    (testColumn_injective hq hp ϑ x₀) (twistRow p.z) ((↑) ∘ c)
 
 open scoped Classical in
 open MvPolynomial Ideal.Quotient Selmer Nat LevelPlaces in
@@ -630,9 +629,7 @@ theorem isTestForm_trivialLiftClassSum_pointForm {l : ℕ} [Fact l.Prime]
         g *ᵥ ((↑) ∘ c) = (↑) ∘ c)
     (h₂ h₃ : Gf D.E (Fin 4)) :
     (lValueData hp.hasLiftRank ϑ).descentPair.IsTestForm l
-      (trivialLiftClassSum hq .one fun h₁ : Gf D.E (Fin (2 * p.z - 20)) ↦
-        pointForm (U.blockSumOne (U.blockSumOne (1, U.blockSumOne (h₂, h₃)), h₁))
-          (testColumn_injective hq hp ϑ x₀) (twistRow p.z) ((↑) ∘ c)) := by
+      (trivialLiftClassSum hq .one (testPointForm hq hp ϑ x₀ c h₂ h₃)) := by
   let X : LValueData D.E (RankOneIndex p.z) := lValueData hp.hasLiftRank ϑ
   let u : D.TameChar := TameChar.one
   have hu : l.Coprime u.normQ := .prod_right nofun
@@ -752,15 +749,12 @@ theorem exists_isTestForm_inner_kernelForm_eq {l : ℕ} [Fact l.Prime]
   obtain ⟨c, h_pol, h_fix⟩ := exists_int_weylRep_invariant_fockPoly_eq_smul_monomial X
     (.trans .inl .inl) hα
   let F (h₁ : Gf D.E (Fin (2 * p.z - 20))) (h₂ h₃ : Gf D.E (Fin 4)) : X.descentPair.FormV :=
-    pointForm (U.blockSumOne (U.blockSumOne (1, U.blockSumOne (h₂, h₃)), h₁))
-      (testColumn_injective hq hp ϑ x₀) (twistRow p.z) ((↑) ∘ c)
+    testPointForm hq hp ϑ x₀ c h₂ h₃ h₁
   -- The class sum over the last block is a test form, and the two outer class sums keep both
   -- integrality and orthogonality to the false lifts.
   have h_test (h₂ h₃ : Gf D.E (Fin 4)) :
-      X.descentPair.IsTestForm l (trivialLiftClassSum hq u fun h₁ ↦ F h₁ h₂ h₃) := by
-    -- `h_fix` is stated with `X`: unfold it there too, so that `exact` compares equal terms
-    dsimp only [F, X, u] at h_fix ⊢
-    exact isTestForm_trivialLiftClassSum_pointForm hq hp ϑ x₀ h_fix h₂ h₃
+      X.descentPair.IsTestForm l (trivialLiftClassSum hq u fun h₁ ↦ F h₁ h₂ h₃) :=
+    isTestForm_trivialLiftClassSum_pointForm hq hp ϑ x₀ h_fix h₂ h₃
   refine ⟨trivialLiftClassSum hq₂ ϑ fun h₂ ↦ trivialLiftClassSum hq₃ u fun h₃ ↦
     trivialLiftClassSum hq u fun h₁ ↦ F h₁ h₂ h₃, fun g ↦ ?_,
     fun v ↦ trivialLiftClassSum_mem hq₂ hl fun h₂ ↦ trivialLiftClassSum_mem hq₃ hu fun h₃ ↦
