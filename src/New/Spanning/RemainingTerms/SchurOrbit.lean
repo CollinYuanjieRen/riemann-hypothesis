@@ -2,6 +2,7 @@ module
 
 import Mathlib.Algebra.Order.Star.Int
 import Mathlib.Tactic.Monotonicity.Lemmas
+import TauCeti.GroupTheory.DoubleCoset.Inv
 import TauCeti.MeasureTheory.Integral.Pi
 import TauCeti.MeasureTheory.Measure.Haar.Matrix.Complex
 import TauCeti.Topology.Algebra.Group.Units
@@ -914,13 +915,12 @@ theorem sq_tsum_amplitudeMajorant_doubleCoset_le [S.IsAdmissible] [HasEnoughRoot
     let : MeasurableSpace (S.G E) := ⊤
     simp only [← lintegral_count]
     exact sq_lintegral_le .of_discrete .of_discrete fun δ ↦ amplitudeMajorant_sq_le _
-  -- Inversion maps the orbit of `γ` into that of `γ⁻¹`, which has the same cell rank and minor.
-  have h_inverse : ∑' δ : orbit, S.schurIntegral c' c δ.val⁻¹ (min 𝔰.ϱ j) ≤
+  -- Inversion maps the orbit of `γ` onto that of `γ⁻¹`, which has the same cell rank and minor.
+  have h_inverse : ∑' δ : orbit, S.schurIntegral c' c δ.val⁻¹ (min 𝔰.ϱ j) =
       ∑' δ : doubleCoset γ⁻¹ (S.classUnipotent₀ c') (S.classUnipotent₀ c),
         S.schurIntegral c' c δ (min 𝔰.ϱ j) := by
-    rw [← tsum_image (S.schurIntegral c' c · (min 𝔰.ϱ j)) inv_injective.injOn]
-    refine tsum_mono_subtype (S.schurIntegral c' c · (min 𝔰.ϱ j)) ?_
-    simp [h_orbit, doubleCoset, mul_assoc, -Set.mul_singleton, -Set.singleton_mul]
+    rw [← tsum_image (S.schurIntegral c' c · (min 𝔰.ϱ j)) inv_injective.injOn,
+      Set.image_inv_eq_inv, h_orbit, doubleCoset_inv]
   have h_translate_inv : S.translateByClassReps c' c γ⁻¹ = (S.translateByClassReps c c' γ)⁻¹ := by
     simp [translateByClassReps, mul_assoc]
   have h_ratio : S.N ^ numInfPlaces E / S.minorGauge j c c' γ =
