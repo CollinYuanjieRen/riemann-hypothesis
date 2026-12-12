@@ -120,8 +120,9 @@ lemma formAdjoint_sub (A A' : Matrix n m ℂ) :
   simp only [← formAdjoint_signMatrix, Matrix.formAdjoint_sub]
 
 lemma formAdjoint_formAdjoint (A : Matrix n m ℂ) : formAdjoint η ε (formAdjoint ε η A) = A := by
-  simp only [← formAdjoint_signMatrix, Matrix.formAdjoint_formAdjoint IsHermitianInvolution.isHermitian
-    IsHermitianInvolution.isHermitian (signMatrix_det_isUnit η) (signMatrix_det_isUnit ε)]
+  simp only [← formAdjoint_signMatrix, Matrix.formAdjoint_formAdjoint
+    IsHermitianInvolution.isHermitian IsHermitianInvolution.isHermitian
+    (signMatrix_det_isUnit η) (signMatrix_det_isUnit ε)]
 
 /-- An integer diagonal matrix `intDiagonal w` is fixed by
 `formAdjoint ε ε`. -/
