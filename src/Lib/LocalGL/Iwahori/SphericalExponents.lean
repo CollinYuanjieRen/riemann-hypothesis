@@ -509,6 +509,15 @@ lemma New.IsExponent.apply_swap_diagGL_mulSingle (hl : IsExponent ρ (torusChar 
   rw [← mul_apply_eq_comp, ← map_mul, h_prod, ← h_char]
   exact hl.apply_monomial_translate hϖ hz And.left σ h_val_le
 
+omit [Valued F ℤᵐ⁰] [CompactSpace 𝒪[F]] [New.IsSmoothRep ρ.ρ] in
+/-- If `l x ≠ 0` and the swapped values above `j` all vanish, then `m ≤ j`, since
+the swap `(m m)` acts as the identity. -/
+private lemma New.le_of_swap_eq_zero_above {m j : Fin N} {x : ρ} (h_ne : l x ≠ 0)
+    (h_swap : ∀ i : Fin N, j.succ ≤ i.castSucc → l (ρ.ρ (permGL (Equiv.swap m i)) x) = 0) :
+    m ≤ j :=
+  le_of_not_gt fun h_lt ↦ h_ne (by
+    simpa [← Perm.one_def] using h_swap m (Fin.succ_le_castSucc_iff.mpr h_lt))
+
 /-- Single descent step for `New.IsExponent.eq_zero_of_apply_permGL_swap_eq_zero`: if `l x ≠ 0`
 while `l ((m i) x) = 0` for all `i > j` with `m ≤ j`, and the descent property holds at level `j`
 (`ih`), then `θ_j(ϖ) = q · θ_m(ϖ)` where `q = Nat.card 𝓀[F]`. -/
@@ -591,8 +600,7 @@ lemma New.IsExponent.eq_zero_of_apply_permGL_swap_eq_zero (hl : IsExponent ρ (t
   | zero => simpa [← Perm.one_def] using h_swap m bot_le
   | succ j ih =>
     by_contra h_ne
-    have hmj : m ≤ j :=
-      le_of_not_gt fun h_lt ↦ h_ne (by simpa [← Perm.one_def] using h_swap m (by grind))
+    have hmj : m ≤ j := le_of_swap_eq_zero_above h_ne h_swap
     have hq_lt : 1 < Nat.card 𝓀[F] := Finite.one_lt_card
     -- Applying `ih` to the shifted vector built from `x` forces `θ_j(ϖ) = q θ_m(ϖ)`.
     have h_root : (θ j ϖ).val = (Nat.card 𝓀[F] : ℂ) * (θ m ϖ).val :=
