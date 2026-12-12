@@ -152,7 +152,8 @@ The heads of these files give an overview of a theory: `Lib/ClassField/Global/Ar
 - `New/UpperBound/ElementaryDivisors/FrobeniusFactors` (516): The substitution by Frobenius powers of generic matrices; weight and defect
 - `New/UpperBound/ElementaryDivisors/AveragingMap` (356): Averaging: removing the terms of large defect in all Levi translates at once
 - `New/UpperBound/ElementaryDivisors/DefectCount` (635): The dimension of the forms of bounded defect
-- `New/UpperBound/ElementaryDivisors/ElementaryDivisorTheorem` (818): Elementary divisors of the edge Hecke operator
+- `New/UpperBound/ElementaryDivisors/NearInverse` (406): Near inverses, edge coordinates and size assumptions for the elementary divisor theorem
+- `New/UpperBound/ElementaryDivisors/ElementaryDivisorTheorem` (433): Elementary divisors of the edge Hecke operator
 
 ### Spanning: a second moment
 
