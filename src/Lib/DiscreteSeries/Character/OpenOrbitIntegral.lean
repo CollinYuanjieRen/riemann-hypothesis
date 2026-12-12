@@ -302,12 +302,8 @@ lemma le_norm_weightMinors_twoPowDiagConj (h : ℕ) (u : GL n ℂ) (l f : n → 
   have expand (v : GL n ℂ) (hv : vᴴ = v.val⁻¹) :
       ‖weightMinors l (twoPowDiagConj v f)‖ = ‖(twoPowDiagConj 1 f).det ^ l a‖ *
         ∏ t ∈ Ioc (l a) b, ‖principalMinor (twoPowDiagConj v f) (t ≤ l ·)‖ := by
-    simp (disch := simp only [twoPowDiagConj, det_twoPowDiagConj v f hv, Units.val_one,
-        conjTranspose_one, one_mul, mul_one, det_diagonal, ne_eq, prod_eq_zero_iff, mem_univ,
-        OfNat.ofNat_ne_zero, not_false_eq_true, zpow_ne_zero, and_false, exists_false,
-        ha, hb, and_self, implies_true])
-      only [weightMinors_eq_det_zpow_mul_prod _ (l a) b, det_twoPowDiagConj v f hv,
-        norm_mul, norm_prod]
+    rw [weightMinors_eq_det_zpow_mul_prod (posDef_twoPowDiagConj v f).det_pos.ne' (l a) b
+      (fun k ↦ ⟨ha.2 k (mem_univ k), hb k⟩), det_twoPowDiagConj v f hv, norm_mul, norm_prod]
   -- expand both sides; the powers of the determinant agree, so compare the minors for each `t`
   rw [expand u hu, expand 1 (by simp only [Units.val_one, conjTranspose_one, inv_one]),
     card_eq, ← prod_const, ← prod_ite_mem, mul_assoc,
