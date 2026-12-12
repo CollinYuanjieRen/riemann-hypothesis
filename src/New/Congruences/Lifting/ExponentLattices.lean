@@ -769,7 +769,9 @@ lemma valueAt_mem_valueField (hμ : μ ∈ L.forms) (hx : x ∈ L.kisinLoc) :
   have h_mem : tau ^ L.jumpBound • r • (φ ^ a)⁻¹ • x ∈ L.kisinLocAinf :=
     mem_saturateBy_of_mem (tau_pow_jumpBound_smul_mem_kisinAinf_of_mem_ainfLattice hrx)
   rw [← span_kisinLoc] at h_mem
-  obtain ⟨n, t, v, hv⟩ := mem_span_set'.1 h_mem
+  obtain ⟨n, t, v, hv⟩ : ∃ (n : ℕ) (t : Fin n → Ainf) (v : Fin n → L.kisinLoc),
+      ∑ l : Fin n, t l • (v l).val = tau ^ L.jumpBound • r • (φ ^ a)⁻¹ • x :=
+    mem_span_set'.1 h_mem
   let ρ : Ainf := φ ^ a • (tau ^ L.jumpBound * r)
   have hρx : ρ • x = ∑ l : Fin n, (φ ^ a • t l) • φ ^ a • (v l).val := by
     simpa [ρ, smul_sum, frobGroup_smul_smul, smul_smul] using

@@ -172,7 +172,9 @@ variable (ψ e L S d) in
 /-- Kolyvagin's derivative followed by the character sum, with values in `O/lⁿ`
 (`QuotSpan (l ^ n : O)`). For each `q ∈ S`, a function on `ℚ/ℤ` is translated by `u/q` with weight
 `L q u - d q` and summed over the units `u` mod `q`; the values of the result at `a / N lⁿ` are
-then summed against `aᵉ ψ(a)` over the units `a` mod `N lⁿ`. -/
+then summed against `aᵉ ψ(a)` over the units `a` mod `N lⁿ`.
+
+Reference: [Rubin, *Euler Systems* (Chapter IV, §4, Definition 4.1, p. 62)][rubin1999]. -/
 noncomputable def derivativeSum : (QZ → ZMod (l ^ n)) →ₗ[ZMod (l ^ n)] QuotSpan (l ^ n : O) :=
   (∑ a : (ZMod (N * l ^ n))ˣ,
       LinearMap.smulRight
@@ -747,15 +749,12 @@ private lemma derivativeSum_commutatorLog_mul_eq_of_isJacobiFamily
       (rootPowHom_commutatorLog_of_isJacobiFamily hJ hx g')
       (rootPowHom_commutatorLog_of_isJacobiFamily hJ hax (g * g'))
       (rootPowHom_commutatorLog_of_isJacobiFamily hJ hax g)
-  have a_unit {q : Nat.Primes} (hq : q ∈ I) : IsUnit (a : ZMod q) :=
-    ⟨unitsMap (hI_dvd q hq) (cyclotomicCharMod Ω M g),
-      by rw [unitsMap_val, ha, cast_natCast (hI_dvd q hq) a]⟩
-  let v (q : Nat.Primes) : (ZMod q)ˣ := invFun Units.val (a : ZMod q)
-  let f (q : Nat.Primes) : ZMod (l ^ n) := (L q (v q)).toAdd
+  let f (q : Nat.Primes) : ZMod (l ^ n) := (L q (cyclotomicCharMod Ω q g)).toAdd
   have h_equiv : (cyclotomicPowDirichlet l e ψ g : O) • derivativeSum e ψ L I 0 (a • F g') =
       derivativeSum e ψ L I f (F (g * g') - F g) :=
     cyclotomicPowDirichlet_smul_derivativeSum hM hI_dvd ha_N
-      (fun q hq ↦ ⟨v q, by simp [f], invFun_eq (a_unit hq)⟩) h_exponent
+      (fun q hq ↦ ⟨cyclotomicCharMod Ω q g, by simp [f],
+        cyclotomicCharMod_eq_of_dvd (hI_dvd q hq) ha⟩) h_exponent
   have h_shift (h : Gal(Ω/ℚ)) : derivativeSum e ψ L I f (F h) = derivativeSum e ψ L I 0 (F h) :=
     derivativeSum_commutatorLog_eq_of_isJacobiFamily hJ hM hI_dvd hI_one h le_rfl f 0
   rw [cyclotomicPowDirichlet_succ_smul ha_N killed, ← map_nsmul, h_equiv, map_sub, h_shift,

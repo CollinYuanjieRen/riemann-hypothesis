@@ -8,7 +8,7 @@ import TauCeti.Topology.Algebra.Group.Units
 import TauCeti.Topology.Instances.Matrix
 public import Lib.DiscreteSeries.FlenstedJensen.Defs
 import Lib.DiscreteSeries.FlenstedJensen.PsiKTypes
-import Lib.DiscreteSeries.FlenstedJensen.SquareIntegrability
+import Lib.DiscreteSeries.FlenstedJensen.CoefficientDecay
 import Lib.DiscreteSeries.Holomorphic.HighestVectorExtension
 import Lib.DiscreteSeries.Holomorphic.MaximalCompactMinors
 import Lib.General.Analysis.MeanValueAndTaylor
