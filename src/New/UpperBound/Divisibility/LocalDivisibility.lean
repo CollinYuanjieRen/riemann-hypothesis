@@ -469,8 +469,9 @@ private lemma exists_colengthDvd_gaugeLe_compositeLift_of_isExceptional {P : Par
       ((Λ.attach.toList.map hΛ.scaledHeckeOperator).prod ^ D.m)
         (D.loss p * finrank ℂ D.SourceForm) :=
     hΛ.isOntoUpToColength_prod_scaledHeckeOperator_pow
-  have h_colength_budget := le_mul_of_one_le_left ((Nat.cast_nonneg l).trans hl) one_le_two
-  simp only [← mul_assoc] at h_colength_budget
+  have h_colength_budget :
+      D.loss p * finrank ℂ D.SourceForm ≤ 2 * D.loss p * finrank ℂ D.SourceForm := by
+    simpa only [← mul_assoc] using le_mul_of_one_le_left ((Nat.cast_nonneg l).trans hl) one_le_two
   exact ⟨l, _, hl.trans h_colength_budget, h_colength, fun ϑ Ψ hΨ hQ φ hφ _ ↦
     hΨ.gaugeLe_compositeLift_of_isFullMark hQ hΛ hφ⟩
 
@@ -491,8 +492,10 @@ private lemma exists_colengthDvd_gaugeLe_compositeLift_at_N {P : Parameters} {D 
   obtain ⟨l, hl, h_colength⟩ : ∃ l : ℕ, l ≤ D.m * D.f * D.b * finrank ℂ D.SourceForm ∧
       ColengthDvd (integralFormsAt D.SourceForm 1) D.upIntegralForms (D.N ^ l) :=
     D.exists_colengthDvd_upIntegralForms_pow
-  have h_colength_budget := le_mul_of_one_le_left ((Nat.cast_nonneg l).trans hl) one_le_two
-  simp only [← mul_assoc] at h_colength_budget
+  have h_colength_budget :
+      D.m * D.f * D.b * finrank ℂ D.SourceForm ≤ 2 * D.m * D.f * D.b * finrank ℂ
+        D.SourceForm := by
+    simpa only [← mul_assoc] using le_mul_of_one_le_left ((Nat.cast_nonneg l).trans hl) one_le_two
   refine ⟨l, D.upIntegralForms.comap (D.SourceForm.subtype.restrictScalars embValRing),
     hl.trans h_colength_budget, h_colength.comap _ le_rfl fun _ _ ↦ mem_comap.2,
     fun ϑ Ψ hΨ _ φ hφ h_ram ↦ ?_⟩
