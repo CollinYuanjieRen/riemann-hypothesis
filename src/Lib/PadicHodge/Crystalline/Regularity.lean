@@ -576,7 +576,8 @@ lemma IsPotentiallyCrystalline.eventually_linearFrob_eq_one [Module.Finite R T] 
 include hB_equiv
 
 /-- Pairing with a fixed period in the second variable intertwines the actions along `F`. -/
-lemma baseChangePairing_map_of_mem_fixedPeriods {y : Bmax ⊗[ℤ_[p]] T} (hy : y ∈ fixedPeriods ρ Bmax F) :
+lemma baseChangePairing_map_of_mem_fixedPeriods {y : Bmax ⊗[ℤ_[p]] T}
+    (hy : y ∈ fixedPeriods ρ Bmax F) :
     ∀ᶠ g in F, ∀ x : Bmax ⊗[ℤ_[p]] T'', baseChangePairing B (tensorAction Bmax (toGp g) (σ g) x) y =
       tensorAction Bmax (toGp g) (ρ' g) (baseChangePairing B x y) := by
   filter_upwards [hy] with g hg x
