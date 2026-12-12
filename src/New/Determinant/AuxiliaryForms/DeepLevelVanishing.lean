@@ -121,7 +121,8 @@ lemma norm_prod_conj_dsCoeff_inv_mul_sub_le {β δ : ℝ}
         (fun w _ ↦ norm_le_one _ w) (fun w _ ↦ norm_le_one _ w)
     _ ≤ ∑ _ : NumberField.InfinitePlace D.E, β * δ := sum_le_sum fun w _ ↦ factor_le w
     _ ≤ β * (β * δ) := by
-      simpa [nsmul_eq_mul] using mul_le_mul_of_nonneg_right hfβ (mul_nonneg β_nonneg (dist_nonneg.trans hu))
+      simpa [nsmul_eq_mul] using
+        mul_le_mul_of_nonneg_right hfβ (mul_nonneg β_nonneg (dist_nonneg.trans hu))
 
 variable {n A} {β m : ℝ}
 
