@@ -548,29 +548,27 @@ private abbrev unitsIncludeRight : Lˣ →* (k' ⊗[k] L)ˣ :=
   Units.map (includeRight : L →ₐ[k] k' ⊗[k] L).toRingHom.toMonoidHom
 
 omit [Finite k'] [Finite L] in
-/-- Let `b` be a basis of `L` over `k`, and `σ ∈ Gal(k'/k)`. Applying `σ` to the factor `k'` of
-`k' ⊗[k] L` applies `σ` to the coordinates in the basis of `k' ⊗[k] L` over `k'` induced by `b`. -/
-private lemma basis_repr_congr_one_apply (b : Basis (Fin m) k L) (σ : Gal(k'/k))
-    (x : k' ⊗[k] L) (j : Fin m) :
-    (basis k' b).repr (galTensorAut k k' σ x) j =
-      σ ((basis k' b).repr x j) := by
-  rw [show basis k' b = b.baseChange k' by ext i; simp]
-  exact (b.map_baseChange_repr σ.toLinearEquiv.toLinearMap x j).symm
-
 /-- Let `σ ∈ Gal(k'/k)` have fixed field `k` and act on `k' ⊗[k] L` through the factor `k'`. A unit
 of `k' ⊗[k] L` is `1 ⊗ y` for a unit `y` of `L` exactly when `σ` fixes it. -/
 private lemma mem_range_unitsMap_includeRight_iff {σ : Gal(k'/k)} (hσ : HasFixedField k σ)
     (x : (k' ⊗[k] L)ˣ) :
     x ∈ (unitsIncludeRight k k').range ↔
       galTensorAut k k' σ x.val = x.val := by
-  let b := Module.finBasis k L
   refine ⟨fun ⟨y, hy⟩ ↦ by simp [← hy], fun hx ↦ ?_⟩
-  -- the coordinates of `x` in `basis k' b` are fixed by `σ`, so they lie in `k`
-  obtain ⟨c, hc⟩ := Classical.axiomOfChoice fun j ↦
-    hσ.ge (hx ▸ (basis_repr_congr_one_apply k k' b σ x j).symm)
-  have h_eq : (1 : k') ⊗ₜ[k] b.equivFun.symm c = x.val :=
-    (basis k' b).ext_elem fun _ ↦ by simp [hc, Finsupp.single_apply]
-  exact ⟨Units.mk0 _ fun h0 ↦ x.ne_zero (by simp [← h_eq, h0]), Units.ext h_eq⟩
+  -- The kernel of `σ - 1` is the image of `k` in `k'`. Tensoring with the vector space `L`
+  -- preserves this exact sequence.
+  let d : k' →ₗ[k] k' := σ.toLinearEquiv.toLinearMap - LinearMap.id
+  have he : Function.Exact (Algebra.linearMap k k') d := fun a ↦ by
+    change σ a - a = 0 ↔ a ∈ Set.range (algebraMap k k')
+    rw [sub_eq_zero, hσ]
+    rfl
+  have h_zero : d.rTensor L x.val = 0 := by
+    rw [rTensor_sub, LinearMap.sub_apply, rTensor_id_apply]
+    exact sub_eq_zero.mpr hx
+  obtain ⟨y, hy⟩ : ∃ y : L, (1 : k') ⊗ₜ[k] y = x.val := by
+    simpa [(TensorProduct.lid k L).symm.surjective.exists, h_zero] using
+      Module.Flat.rTensor_exact L he x.val
+  exact ⟨Units.mk0 _ fun h0 ↦ x.ne_zero (by simp [← hy, h0]), Units.ext hy⟩
 
 /-- Let `L` be an extension of `k` of degree `m` with basis `b`. Let `β` be the action of
 `Gal(k'/k)` on `(k' ⊗[k] L)ˣ` through the factor `k'`, and let `ρ` map `(k' ⊗[k] L)ˣ ⋊ Gal(k'/k)` to
