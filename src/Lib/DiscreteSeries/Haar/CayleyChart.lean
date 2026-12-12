@@ -343,9 +343,11 @@ theorem gram_two_smul_inv_cayleyDenom_sub_one
     (hJ : J.IsHermitian := by exact IsHermitianInvolution.isHermitian) :
     ((2 : ℂ) • (cayleyDenom J y)⁻¹ - 1)ᴴ * J * ((2 : ℂ) • (cayleyDenom J y)⁻¹ - 1) = J := by
   by_cases h : IsUnit (cayleyDenom J y)
-  · rw [← matrixChart_eq J y h]
+  · -- The Cayley transform of a skew-adjoint operator preserves the form.
+    rw [← matrixChart_eq J y h]
     exact Matrix.unitaryGroupOf.star_cayleyChart_mul_mul_cayleyChart hJ h
-  · rw [Matrix.nonsing_inv_apply_not_isUnit _ (mt (Matrix.isUnit_iff_isUnit_det _).mpr h)]
+  · -- At a singular denominator the project formula gives `-1`, which also preserves `J`.
+    rw [Matrix.nonsing_inv_apply_not_isUnit _ (mt (Matrix.isUnit_iff_isUnit_det _).mpr h)]
     simp
 
 attribute [local simp] cayleyDenom in
