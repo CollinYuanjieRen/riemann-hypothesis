@@ -758,7 +758,7 @@ theorem Haar.lintegral_chart_rotate_le [FiniteDimensional ℝ V] [MeasureSpace V
 /-! ### Invariance -/
 
 open Haar in
-/-- For almost every scalar rotation, the rotated transport by φ satisfies the Haar integral bound. -/
+/-- Almost every scalar rotation gives a Haar integral bound for the transport by φ. -/
 private lemma ae_lintegral_rotate_comp_le_haarU (a b : GL n ℂ) (ε : ℝˣ) (φ : U J ≃ U J')
     (hb : (b : Matrix n n ℂ)ᴴ * ε • J * b = J') (hφ : ∀ g : U J, (φ g : GL n ℂ) = a * g * b) :
     ∀ᵐ t : ℝ, ∀ f : U J' → ENNReal,
