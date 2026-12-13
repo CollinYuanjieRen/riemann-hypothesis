@@ -663,8 +663,13 @@ lemma eq_mul_of_integral_pairTheta (J : Space E n 1) (γ : AutChar E) (f : 𝒮 
       (J.isAutomorphic_const 1).mem_rapidFunctions fun _ _ ↦ rfl
     simpa [lift, pairTheta] using
       (pairThetaKer J J γ γ).integral_mul_lift_eq_integral_mul_lift_swap (φ := f) h_one h_one
-  have h_mean := congrArg (c * ·) h_swap
-  simp only [h_target, ← integral_const_mul, ← h_source] at h_mean
+  have h_mean : ∫ _, b ∂J.quotMeasure = c * ∫ _, a ∂J.quotMeasure := calc
+    _ = ∫ g, c * ∫ h, pairTheta J J γ γ f (h, g) ∂J.quotMeasure ∂J.quotMeasure :=
+        congrArg _ (funext h_source)
+    _ = c * ∫ h, ∫ g, pairTheta J J γ γ f (h, g) ∂J.quotMeasure ∂J.quotMeasure := by
+        rw [integral_const_mul, h_swap]
+    _ = _ := by simp only [h_target]
+  rw [← integral_const_mul] at h_mean
   simpa [integral_const, Complex.real_smul, measureReal_univ_ne_zero] using h_mean
 
 section EqualRankExchange
