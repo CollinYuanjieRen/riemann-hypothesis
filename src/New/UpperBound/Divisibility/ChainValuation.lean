@@ -4,6 +4,7 @@ import Mathlib.Analysis.CStarAlgebra.CStarMatrix
 public import New.UpperBound.Divisibility.MarkedPrimes
 public import New.UpperBound.Kernels.ThetaLiftGauge
 import Lib.General.LinearAlgebra.MatrixNormBounds
+import New.Derivatives.Vacuum.JetIntegrality
 
 /-!
 # p-adic gauge bounds for chains of theta lifts and restrictions to `Y_m`
@@ -185,8 +186,7 @@ lemma IsWeakChainDatum.translateDatum_mem_standardData (h_weak : IsWeakChainDatu
     (hδ : δ = D.piMBar ∨ ¬p ∣ D.M) :
     (D.translateDatum x j).val ∈ Parameters.standardData (homX j) δ := by
   -- The datum is the translate of the vacuum by `x j`, which `δ` has to make integral above `p`.
-  suffices h_int : x j ∈ Parameters.integralAfter δ fun w ↦ ↑p ∈ w.asIdeal from
-    Submodule.subset_span ⟨x j, h_int, rfl⟩
+  refine finHeisenbergOp_intVacuum_mem_standardData (x := x j) ?_
   refine D.mem_integralAfter_of_mem_admissibleTranslations (h_weak.support_subset x hx) fun w hw ↦
     ⟨?_, ?_⟩
   · -- `w` lies above `p`, which is prime to `ϑ.normQ` and to `N`
