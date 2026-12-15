@@ -185,7 +185,7 @@ lemma IsWeakChainDatum.translateDatum_mem_standardData (h_weak : IsWeakChainDatu
     (hx : x ∈ Ψ.support) (j : ℕ) {δ : NumberField.RingOfIntegers P.K}
     (hδ : δ = D.piMBar ∨ ¬p ∣ D.M) :
     (D.translateDatum x j).val ∈ Parameters.standardData (homX j) δ := by
-  -- The datum is the translate of the vacuum by `x j`, which `δ` has to make integral above `p`.
+  -- Check that `δ` clears `x j` above `p`.
   suffices h_int : x j ∈ Parameters.integralAfter δ fun w ↦ ↑p ∈ w.asIdeal from
     finHeisenbergOp_intVacuum_mem_standardData h_int
   refine D.mem_integralAfter_of_mem_admissibleTranslations (h_weak.support_subset x hx) fun w hw ↦

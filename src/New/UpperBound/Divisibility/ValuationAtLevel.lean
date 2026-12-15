@@ -158,11 +158,13 @@ lemma projOn_translateDatum_mem_standardData (x : D.Translations) (j : ℕ) (δ 
     {𝔪 : Modulus D.E} (h_places : 𝔪.places = Set.range ((↑) : D.nonInducedPlaces → FinPlace D.E)) :
     (D.homX j).projOn 𝔪.places (D.translateDatum x j).val ∈
       Parameters.standardData (p := D.N) (D.homX j) δ := by
-  erw [projOn_finHeisenbergOp _ (by simp [intVacuum]), boxIndicator_apply]
+  change (D.homX j).projOn 𝔪.places
+    ((D.homX j).finHeisenbergOp (x j) (P.intVacuum (D.homX j))) ∈ _
+  rw [projOn_finHeisenbergOp _ (by simp [intVacuum]), boxIndicator_apply]
   split_ifs with h_box
   · rw [one_smul]
     refine finHeisenbergOp_intVacuum_mem_standardData fun l w hw ↦ ?_
-    -- Every place above `N` is in the box on which `x j` is integral.
+    -- The box covers all places above `N`.
     have hw_box : w ∈ 𝔪.places.conjClosure := by
       simp_all [D.isSplitLevel_nonInducedPlaces.natCast_mem_iff]
     have hx_box : idem 𝔪.places.conjClosure * x j l ∈ Ô D.E := h_box l
